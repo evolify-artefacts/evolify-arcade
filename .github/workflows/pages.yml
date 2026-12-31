@@ -14,9 +14,6 @@ jobs:
     # seule la branche principale du dépôt est publiée
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.pub.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,5 +21,13 @@ jobs:
       - run: node outils/assembler.mjs --verifier
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
+  # à part : relancer cette étape seule republie sans tout réassembler
+  publier:
+    needs: site
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pub.outputs.page_url }}
+    steps:
       - id: pub
         uses: actions/deploy-pages@v4
