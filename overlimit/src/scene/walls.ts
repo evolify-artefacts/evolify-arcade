@@ -9,6 +9,8 @@ export const WALLS: Wall[] = [
   { id: 'forge', n: 'Forge', pm: 4, p0: '#2b211d', p1: '#ff6a1f', c0: '#5b463c', c1: '#140d0a', rim: '#8e7365', hole: '#ffd9b8' },
   { id: 'glacier', n: 'Glacier', pm: 5, p0: '#9fd3ea', p1: '#d9f2fb', c0: '#86aabb', c1: '#2a4e63', rim: '#ffffff', hole: '#0a2a44' },
   { id: 'chrome', n: 'Chrome', pm: 7, p0: '#aab1ba', p1: '#eef1f4', c0: '#7c848e', c1: '#23262b', rim: '#ffffff', hole: '#15181c' },
+  { id: 'capiton', n: 'Cuir', pm: 8, p0: '#3a1509', p1: '#a4481f', c0: '#5c3a26', c1: '#190a04', rim: '#e6bd6c', hole: '#ffe2b0' },
+  { id: 'bassin', n: 'Bassin', pm: 9, p0: '#0b6d92', p1: '#4fc3d6', c0: '#2b7f96', c1: '#06303f', rim: '#ffffff', hole: '#ffffff' },
 ];
 /** r : du calme au brûlant (trois couleurs) ; l : force du motif, vers clair ou sombre ; on : texte */
 export interface Ground { id: string; n: string; mode: number; r: [string, string, string]; to: string; l: number; on: string; vs: string }
@@ -21,10 +23,13 @@ export const GROUNDS: Ground[] = [
   { id: 'lave', n: 'Lave', mode: 4, r: ['#2f2623', '#4a2418', '#6a1c10'], to: '#ff7a1f', l: 1, on: '#fff1e4', vs: '#1a0f0c' },
   { id: 'glace', n: 'Glace', mode: 5, r: ['#7cc6e8', '#d3b9ef', '#ff9a94'], to: '#ffffff', l: .55, on: '#08253c', vs: '#ffffff' },
   { id: 'arcenciel', n: 'Irisé', mode: 7, r: ['#bfc6cf', '#ffd6a0', '#ff8a7a'], to: '#ffffff', l: .8, on: '#15181c', vs: '#ffffff' },
+  { id: 'lagon', n: 'Lagon', mode: 8, r: ['#22b9c8', '#f7a94e', '#f4503f'], to: '#ffffff', l: 1, on: '#04242c', vs: '#ffffff' },
+  { id: 'tweed', n: 'Tweed', mode: 9, r: ['#dcb67e', '#eb9a45', '#e2502f'], to: '#7a4a22', l: .75, on: '#1f1006', vs: '#fff3dc' },
 ];
 export const wall = (id: string) => WALLS.find(x => x.id === id) || WALLS[0], ground = (id: string) => GROUNDS.find(x => x.id === id) || GROUNDS[0];
 /** ce qui va ensemble : cartes, dos, enceintes, fond, musique */
 export const UNIVERS: { id: string; n: string; back: string; wall: string; ground: string; kit: string }[] = [
   { id: 'onde', n: 'Plein air', back: 'cible', wall: 'scene', ground: 'ondes', kit: 'sono' }, { id: 'noyer', n: 'Hi-fi 1973', back: 'marqueterie', wall: 'salon', ground: 'placage', kit: 'salon' }, { id: 'atelier', n: 'Studio blanc', back: 'membrane', wall: 'studio', ground: 'trame', kit: 'salon' }, { id: 'puce', n: 'Borne d’arcade', back: 'cassette', wall: 'borne', ground: 'barres', kit: 'puces' },
   { id: 'opera', n: 'Opéra', back: 'rideau', wall: 'loge', ground: 'eventails', kit: 'orchestre' }, { id: 'magma', n: 'Volcan', back: 'faille', wall: 'forge', ground: 'lave', kit: 'sono' }, { id: 'banquise', n: 'Banquise', back: 'vertige', wall: 'glacier', ground: 'glace', kit: 'orchestre' }, { id: 'laser', n: 'Laser', back: 'prisme', wall: 'chrome', ground: 'arcenciel', kit: 'puces' },
+  { id: 'cuir', n: 'Cuir', back: 'capiton', wall: 'capiton', ground: 'tweed', kit: 'blues' }, { id: 'lagon', n: 'Lagon', back: 'vagues', wall: 'bassin', ground: 'lagon', kit: 'lagune' },
 ];

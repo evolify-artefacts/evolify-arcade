@@ -25,7 +25,7 @@ export function think(P: Pub, p: number, lv = 1, peek: Card | null = null, r: ()
 /** le jeu de base : une carte de plus rapporte-t-elle, en moyenne, plus qu'elle ne risque ? */
 function thinkBase(P: Pub, p: number, lv: number, r: () => number): Act {
   const T = P.ps.map((_, q) => tally(P.racks[q], P.cfg)), t = T[p], need = P.cfg.need, sum = (q: number) => P.sc[q] + T[q].pts;
-  if (P.aim) { const L = targets(P, p, P.aim.c), f = BKIND[bkind(P.aim.c)].f, foes = L.filter(q => q !== p); if (!foes.length || (!lv && r() < .5)) return { k: 'aim', p, q: L[r() * L.length | 0] }; const by = (g: (q: number) => number, l = foes) => [...l].sort((a, b) => g(b) - g(a))[0];
+  if (P.aim) { const L = targets(P, p, P.aim.c), f = BKIND[bkind(P.aim.c)].f, foes = L.filter(q => q !== p); if (!foes.length || (!lv && r() < .5)) return { k: 'aim', p, q: L[r() * L.length | 0] }; /* un peu de hasard : à égalité, les robots ne visent pas toujours la première personne de la table */ const by = (g: (q: number) => number) => foes.map(q => ({ q, v: g(q) + r() * 5 })).sort((a, b) => b.v - a.v)[0].q;
     if (f === LIFE) return { k: 'aim', p, q: by(q => -sum(q)) }; if (f === STOP) { if (L.includes(p) && !t.fuse && t.pts > 24 && danger(P, p) > .3) return { k: 'aim', p, q: p }; return { k: 'aim', p, q: by(q => T[q].lit * 6 + sum(q) * .12 - (T[q].pts > 30 ? 12 : 0)) }; }
     if (L.includes(p) && (t.lit < 2 || t.fuse) && danger(P, p, false) < .12) return { k: 'aim', p, q: p }; return { k: 'aim', p, q: by(q => danger(P, q) * 90 + sum(q) * .1) }; }
   const go: Act = { k: 'go', p }, safe: Act = { k: 'safe', p }; if (!P.racks[p].length || t.fuse || !t.lit) return go; const d = danger(P, p); if (!lv) return d * (.5 + r()) > .3 ? safe : go;

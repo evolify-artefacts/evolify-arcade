@@ -47,6 +47,10 @@ Modes : **Mur de son** ; **Express** (tout le monde choisit en même temps, huit
 
 `npm run equilibre` fait jouer des robots entre eux, 300 parties par cas. Jeu de base : huit à neuf manches, environ 6 minutes à deux, 10 à quatre, 17 à huit. En Mur de son : quatre à cinq manches, environ 5 minutes à deux, 8 à quatre, 12 à huit, d'après un temps moyen supposé par choix. Une manche sur quatre environ finit en surcharge. Sur 2 500 parties à quatre robots de même niveau, chaque place gagne entre 24 et 26 % du temps.
 
+## Le toucher
+
+`src/ui/toucher.ts` lit le doigt qui se lève sur l'écran de jeu, l'accueil et les gros boutons : un doigt qui glisse un peu n'annule plus le geste. Les zones qui défilent gardent le comportement du navigateur.
+
 ## Lancer et modifier
 
 ```bash

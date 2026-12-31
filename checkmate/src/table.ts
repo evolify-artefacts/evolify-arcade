@@ -1,5 +1,5 @@
 /* CHECKMATE — la table : relie une partie, la scène, les sons et la liaison à distance. L'interface ne fait que lire et demander. */
-import { K, type Move, type Side, castleSquares, fromFen, inCheck, kingOf, legal, pack, play, Q, START, targets, unpack } from './engine/chess.ts';
+import { K, type Move, type Side, castleSquares, fromFen, inCheck, kingOf, legal, pack, play, Q, refuse, START, targets, unpack } from './engine/chess.ts';
 import { Game, type Clock, type Saved, type Why } from './engine/game.ts';
 import { type Opt, HILL, startOf } from './engine/modes.ts'; import type { Stage } from './scene/stage.ts'; 
 import { haptic, sound } from './audio/sound.ts'; import { store, type Prof } from './store.ts'; import { longMoves, shortMoves } from './envoi.ts'; import type { Act, Link } from './net/link.ts';
@@ -18,7 +18,7 @@ export class Table {
     this.iv = window.setInterval(() => this.tick(), 100); document.addEventListener('visibilitychange', this.vis); st.onCue = c => { const m = st.m, b = st.bd; if (c.kind === 'pose') sound.place(m.snd, b.snd, c.piece, c.x); else if (c.kind === 'prise') { sound.capture(st.level > 1 ? st.fxOf(c.side) : 'dissolution', m.snd, c.piece, c.x); haptic.tap([10, 24, 14]); } else if (c.kind === 'saut') sound.jump(); else if (c.kind === 'glisse') sound.slide(500); else if (c.kind === 'choc') { sound.place(m.snd, b.snd, 4, c.x, 1.2); haptic.tap(14); } else if (c.kind === 'promo') sound.promo(); else if (c.kind === 'roque') sound.castle(); else if (c.kind === 'chute') { sound.thud(); haptic.tap([30, 40, 12]); } };
     st.setPosition(this.g.now.b); this.view(); this.marks(); if (o.saved && this.mode !== 'guest') this.g.resume();
   }
-  destroy() { this.dead = true; this.st.turn = 0; this.st.rush = false; clearInterval(this.iv); document.removeEventListener('visibilitychange', this.vis); this.keep(); this.link?.close(); this.subs.clear(); this.st.onCue = () => { }; }
+  destroy() { this.dead = true; clearTimeout(this.mt); this.st.turn = 0; this.st.rush = false; clearInterval(this.iv); document.removeEventListener('visibilitychange', this.vis); this.keep(); this.link?.close(); this.subs.clear(); this.st.onCue = () => { }; }
   on(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; }
   emit() { this.v++; this.subs.forEach(f => f()); }
   /* sur un seul appareil, l'horloge s'arrête si l'application passe en arrière-plan */
@@ -46,16 +46,19 @@ export class Table {
   mine(s: number) { return s >= 0 && this.g.now.b[s] * this.g.turn > 0; }
   /** touche : pièce visée et case visée, telles que vues à l'écran */
   tap(piece: number, square: number, near = true) {
-    if (!this.can) { if (!this.live) this.go(null); return; } const cf = this.cf; this.cf = -1; const d = this.sel >= 0 ? this.dests(this.sel) : null, hit = !d ? -1 : d.has(piece) && (near || !d.has(square)) ? piece : d.has(square) ? square : -1;
-    if (hit >= 0) { if (store.d.confirm && this.mode !== 'exercice' && cf !== hit) { this.cf = hit; haptic.tap(6); this.marks(); this.emit(); return; } this.choose(this.sel, hit, false); return; } if (this.held) { this.marks(); this.emit(); return; } const s = this.mine(piece) ? piece : this.mine(square) ? square : -1; if (s >= 0 && s !== this.sel) { this.sel = s; sound.tap(); haptic.tap(6); } else { this.sel = -1; } this.marks(); this.emit();
+    this.tell(''); if (!this.can) { if (!this.live) this.go(null); return; } const cf = this.cf; this.cf = -1; const d = this.sel >= 0 ? this.dests(this.sel) : null, hit = !d ? -1 : d.has(piece) && (near || !d.has(square)) ? piece : d.has(square) ? square : -1;
+    if (hit >= 0) { if (store.d.confirm && this.mode !== 'exercice' && cf !== hit) { this.cf = hit; haptic.tap(6); this.marks(); this.emit(); return; } this.choose(this.sel, hit, false); return; } if (this.sel >= 0 && !this.mine(piece)) this.tell(this.no(this.sel, square)); if (this.held || this.msg) { this.marks(); this.emit(); return; } const s = this.mine(piece) ? piece : this.mine(square) ? square : -1; if (s >= 0 && s !== this.sel) { this.sel = s; sound.tap(); haptic.tap(6); this.tell(this.no(s)); } else { this.sel = -1; } this.marks(); this.emit();
   }
+  /** une phrase courte quand un coup est refusé, plutôt qu'un silence */
+  private no(from: number, to = -1) { const r = refuse(this.g.now, from, to), chk = this.g.check; return !r ? '' : r === 'bloque' ? 'Cette pièce est bloquée pour l’instant.' : r === 'roi' ? to < 0 ? 'Ton roi n’a aucune case sûre.' : 'Ton roi serait en échec sur cette case.' : r === 'cloue' ? to < 0 ? 'Cette pièce protège ton roi : elle doit rester là.' : 'Ce coup mettrait ton roi en échec.' : to < 0 ? 'Ton roi est en échec : protège-le.' : chk ? 'Ton roi est encore en échec avec ce coup.' : ''; }
+  private tell(s: string) { clearTimeout(this.mt); if (s) { haptic.tap([10, 30, 10]); this.mt = window.setTimeout(() => { this.msg = ''; this.emit(); }, 2800); } this.msg = s; } private mt = 0;
   /** coup montré, en attente d'une seconde touche */ cf = -1;
   /** pièce touchée, pièce jouée */ get held() { return store.d.touch && (this.mode === 'local' || this.far) && this.sel >= 0 && this.dests(this.sel).size > 0; }
   grab(s: number) { if (!this.can || !this.mine(s) || (this.held && s !== this.sel)) return false; this.cf = -1; this.sel = s; this.marks(); if (!this.st.dragStart(s)) return false; haptic.tap(8); this.emit(); return true; }
   hover(s: number) { const h = this.sel >= 0 && this.dests(this.sel).has(s) ? s : -1; if (h !== this.hov) { this.hov = h; if (h >= 0) haptic.tap(4); this.marks(); } } private hov = -1;
   /** curseur du clavier */
   cur = -1; cursor(s: number) { this.cur = s; this.marks(); }
-  release(s: number) { this.hov = -1; if (this.sel >= 0 && this.dests(this.sel).has(s)) this.choose(this.sel, s, true); else { void this.st.dragEnd(-1); this.marks(); } }
+  release(s: number, tapped = false) { this.hov = -1; this.tell(tapped ? this.no(this.sel) : this.sel >= 0 && s >= 0 && s !== this.sel ? this.no(this.sel, s) : ''); if (this.sel >= 0 && this.dests(this.sel).has(s)) this.choose(this.sel, s, true); else { void this.st.dragEnd(-1); this.marks(); this.emit(); } }
   private choose(from: number, to: number, drop: boolean) { const ms = this.dests(from).get(to); if (!ms) return; if (ms.length > 1 && store.d.autoq && this.mode !== 'exercice') { this.commit(ms.find(m => m.promo === Q)!, drop); return; } if (ms.length > 1) { this.promo = { from, to, ms, drop }; if (drop) void this.st.dragEnd(to); this.emit(); return; } this.commit(ms[0], drop); }
   pickPromo(p: number) { const o = this.promo; if (!o) return; this.promo = null; const m = o.ms.find(x => x.promo === p); if (!m) { this.st.setPosition(this.g.now.b); this.sel = -1; this.marks(); this.emit(); return; } this.commit(m, o.drop); }
 
@@ -78,7 +81,7 @@ export class Table {
     if (this.g.opt.mode === 'colline') o.hill = HILL;
     if (this.live && this.sel >= 0) { o.sel = this.sel; if (store.d.hints) { const d = this.dests(this.sel); o.dots = []; o.caps = []; for (const [t, m] of d) (m[0].capt || p.b[t] ? o.caps : o.dots).push(t); } if (this.hov >= 0) o.hover = this.hov; else if (this.cf >= 0) o.hover = this.cf; } if (this.cur >= 0 && o.hover === undefined) o.hover = this.cur; if (this.pz && this.hintLv && this.live) { const m = this.next(); if (m) o.hint = this.hintLv > 1 ? [m.from, m.to] : [m.from]; } this.st.setMarks(o);
   }
-  private reset() { this.busy = false; this.sel = -1; this.cf = -1; this.promo = null; this.q = Promise.resolve(); this.st.setPosition((this.seek === null ? this.g.now : this.g.pos[this.seek]).b); this.marks(); }
+  private reset() { this.busy = false; this.tell(''); this.sel = -1; this.cf = -1; this.promo = null; this.q = Promise.resolve(); this.st.setPosition((this.seek === null ? this.g.now : this.g.pos[this.seek]).b); this.marks(); }
 
   /* ——— parcours des coups ——— */
   go(i: number | null) { if (i !== null && (i < 0 || i >= this.g.moves.length)) i = i < 0 ? 0 : null; const was = this.seek ?? this.g.moves.length, to = i ?? this.g.moves.length; this.seek = i; this.sel = -1; if (to === was + 1) { const m = this.g.moves[was]; this.st.setMarks(this.lastMarks(m)); void this.st.move(m, this.g.pos[to].b).then(() => this.marks()); } else { this.st.setPosition(this.g.pos[to].b); this.marks(); } this.busy = false; this.emit(); }
@@ -123,7 +126,7 @@ export class Table {
     const me = -this.hs as Side; if (a.k === 'mv') { if (this.g.res || this.g.turn !== me || a.i !== this.g.moves.length) { this.sync(); return; } const m = unpack(this.g.now, String(a.m)); if (!m) { this.sync(); return; } const el = this.g.since ? Date.now() - this.g.since : 0; if (this.seek !== null) { this.seek = null; this.reset(); } this.apply(m, false, Math.max(el - 600, Math.min(el, +(a.ms as number) || 0))); this.sync(); }
     else if (a.k === 'ask' && (a.a === 'nulle' || a.a === 'undo' || a.a === 'revanche')) { if ((a.a === 'revanche') === !this.g.res) return; this.setAsk({ k: a.a, by: me }); } else if (a.k === 'rep' && this.ask && this.ask.by !== me && this.ask.k === a.a) this.settle(!!a.ok); else if (a.k === 'abandon') this.end(this.hs, 'abandon'); else if (a.k === 'claim' && this.g.claim && this.g.turn === me) this.end(0, this.g.claim);
   }
-  setGuest(p: unknown) { if (this.mode !== 'host') return; const q = okProf(p), c = -this.hs as Side, o = this.prof(c); if (o.id === q.id && o.name === q.name && o.av === q.av) return; if (c === 1) this.w = q; else this.b = q; this.sync(); this.emit(); }
+  setGuest(p: unknown) { if (this.mode !== 'host') return; const q = okProf(p), c = -this.hs as Side, o = this.prof(c), h = this.prof(this.hs); /* deux téléphones neufs portent le même nom et le même avatar : on les distingue */ if (q.name === h.name) q.name = /^Joueur \d$/.test(q.name) ? h.name === 'Joueur 1' ? 'Joueur 2' : 'Joueur 1' : q.name.slice(0, 14) + ' 2'; if (q.av === h.av) q.av = h.av === 'fusee' ? 'licorne' : 'fusee'; if (o.id === q.id && o.name === q.name && o.av === q.av) return; if (c === 1) this.w = q; else this.b = q; this.sync(); this.emit(); }
   /** l'invité se cale sur l'état de l'hôte */
   follow(raw: Wire | ReturnType<Table['brief']>) {
     if (!raw?.s || typeof raw.s.moves !== 'string') return; const S: Wire = { ...raw, s: { ...raw.s, moves: longMoves(raw.s.moves) } }; const fresh = S.sid !== this.sid, w = okProf(S.w), b = okProf(S.b); this.w = w; this.b = b; this.hs = S.hs === -1 ? -1 : 1; this.score = [+S.sc?.[0] || 0, +S.sc?.[1] || 0, +S.sc?.[2] || 0]; const hadAsk = this.ask?.k; this.ask = S.ask && ['nulle', 'undo', 'revanche'].includes(S.ask.k) ? { k: S.ask.k, by: S.ask.by === -1 ? -1 : 1 } : this.link?.pending && this.ask?.by === this.side ? this.ask : null; if (this.ask && this.ask.by !== this.side && hadAsk !== this.ask.k) { sound.join(); haptic.tap(12); }

@@ -63,7 +63,7 @@ export function play(p: Position, m: Move): Position {
   return n;
 }
 
-function pseudo(p: Position): Move[] {
+export function pseudo(p: Position): Move[] {
   const { b, turn: c } = p, out: Move[] = [];
   const add = (from: number, to: number, flag: Flag = '', promo = 0) => out.push({ from, to, piece: b[from], capt: flag === 'ep' ? -P * c : flag === 'oo' || flag === 'ooo' ? 0 : b[to], promo, flag });
   const pawn = (from: number, to: number, flag: Flag = '') => { const r = rank(to); if (r === 0 || r === 7) for (const x of [Q, N, R, B]) add(from, to, flag, x); else add(from, to, flag); };
@@ -167,6 +167,12 @@ export function fromSan(p: Position, s: string): Move | null { const t = s.repla
 /** forme courte pour l'enregistrement et le réseau : case, case, promotion */
 export const pack = (m: Move) => name(m.from) + name(m.to) + (m.promo ? LET[m.promo].toLowerCase() : '');
 export const unpack = (p: Position, s: string): Move | null => legal(p).find(m => pack(m) === s) || null;
+/** pourquoi cette pièce ne peut pas bouger, ou pas aller là : pour l'expliquer au joueur. Vide si le coup est permis ou n'existe pas */
+export type No = '' | 'bloque' | 'echec' | 'cloue' | 'roi';
+export function refuse(p: Position, from: number, to = -1): No {
+  const mine = (m: Move) => m.from === from && (to < 0 || targets(p, m, []).includes(to)); if (legal(p).some(mine)) return ''; const king = Math.abs(p.b[from]) === K;
+  if (!pseudo(p).some(mine)) return to >= 0 ? '' : inCheck(p) ? 'echec' : 'bloque'; return king ? 'roi' : inCheck(p) ? 'echec' : 'cloue';
+}
 /** cases à toucher pour jouer ce coup : pour un roque, l'arrivée du roi et la tour */
 export function targets(p: Position, m: Move, all: Move[]): number[] {
   if (m.flag !== 'oo' && m.flag !== 'ooo') return [m.to];

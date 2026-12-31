@@ -19,7 +19,7 @@ export class Table {
   }
   static local(st: Stage, ps: Player[], cfg: Cfg, meId: string, passe: boolean) { const S = create(ps, cfg); return new Table(st, passe ? 'passe' : 'solo', S, pub(S), meId, null, true); }
   private vis = () => { if (document.hidden) music.play(false); else { this.hub?.wake(); this.stg.touch(1); if (!this.running && !this.hidden && this.P.ph === 'jeu') { music.play(true); this.stg.sync(this.P, this.view); } } };
-  destroy() { this.dead = true; clearInterval(this.loop); clearTimeout(this.bot); this.hub?.close(); this.subs.clear(); this.stg.onChange = null; document.removeEventListener('visibilitychange', this.vis); }
+  destroy() { this.dead = true; clearInterval(this.loop); clearTimeout(this.bot); this.stg.hurry = this.stg.call = false; this.stg.run = 0; this.hub?.close(); this.subs.clear(); this.stg.onChange = null; document.removeEventListener('visibilitychange', this.vis); }
   sub(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; } emit() { this.subs.forEach(f => f()); }
   get far() { return this.mode === 'host' || this.mode === 'guest'; } get N() { return this.P.ps.length; }
   /** ma place ; sur un seul téléphone, celle de la personne dont c'est le tour */
@@ -33,6 +33,9 @@ export class Table {
   get lost() { const P = this.P; if (!this.far || P.ph !== 'jeu') return -1; if (P.cfg.sync) return P.ps.findIndex((_, p) => P.st[p] === 'in' && !P.ch[p] && !this.here(p)); return this.here(P.turn) ? -1 : P.turn; }
   /** est-ce à moi de choisir, là, maintenant ? */
   get myTurn() { const P = this.P, p = this.me; return !this.running && !this.pend && p >= 0 && !this.isAuto(p) && (P.aim ? P.aim.p === p : can(P, { k: 'go', p })); }
+  /** plus personne d'humain ne joue cette manche : on peut accélérer */
+  get idle() { const P = this.P; return !this.far && P.ph === 'jeu' && !P.ps.some((_, p) => !this.isAuto(p) && P.st[p] === 'in') && !(P.aim && !this.isAuto(P.aim.p)); }
+  rush() { this.stg.hurry = !this.stg.hurry; this.emit(); this.plan(); }
   get peek(): Card { return this.mine.c; }
   /** ce que montre l'écran, au rythme des animations */
   get shownView() { return this.stg.P ? this.stg.view : this.view; }
@@ -55,8 +58,8 @@ export class Table {
     this.running = false; this.after();
   }
   private after() {
-    const P = this.P; if (P.ph !== 'jeu') { if (!this.panel) { this.panel = true; if (this.S) { this.at = now() + REST; this.stop = false; this.rdy = []; this.sync(); } } this.ask = null; this.eye = -1; if (!this.hidden) this.stg.clear(); this.finish(); }
-    else { const mine = P.cfg.sync ? this.me >= 0 && P.st[this.me] === 'in' && !P.ch[this.me] : P.turn === this.me && !this.isAuto(P.turn); if (mine && this.eye >= 0) this.eye = -1; this.ask = mine && P.aim ? 'aim' : null; if (!this.hidden && this.stg.view !== this.view) this.stg.sync(P, this.view); if (mine && this.kick !== P.n && !this.hidden) { this.kick = P.n; if (this.mode !== 'passe') sound.turn(); if (this.far) haptic.tap([14, 40, 14]); } if (this.S) { const c = P.cfg.clock; this.at = c ? now() + c * 1000 + 400 : 0; if (this.mode === 'host') this.sync(); } }
+    const P = this.P; if (P.ph !== 'jeu') { this.stg.hurry = false; if (!this.panel) { this.panel = true; if (this.S) { this.at = now() + REST; this.stop = false; this.rdy = []; this.sync(); } } this.ask = null; this.eye = -1; if (!this.hidden) this.stg.clear(); this.finish(); }
+    else { const mine = P.cfg.sync ? this.me >= 0 && P.st[this.me] === 'in' && !P.ch[this.me] : P.turn === this.me && !this.isAuto(P.turn); if (this.stg.hurry && (this.far || !this.idle)) this.stg.hurry = false; if (mine && this.eye >= 0) this.eye = -1; this.ask = mine && P.aim ? 'aim' : null; if (!this.hidden && this.stg.view !== this.view) this.stg.sync(P, this.view); if (mine && this.kick !== P.n && !this.hidden) { this.kick = P.n; if (this.mode !== 'passe') sound.turn(); if (this.far) haptic.tap([14, 40, 14]); } if (this.S) { const c = P.cfg.clock; this.at = c ? now() + c * 1000 + 400 : 0; if (this.mode === 'host') this.sync(); } }
     this.emit(); this.plan();
   }
   private finish() {
@@ -88,7 +91,7 @@ export class Table {
   force() { const S = this.S; if (!S || S.ph !== 'score') return; this.onForce?.(S); if (next(S)) { this.stop = false; this.at = 0; this.rdy = []; this.commit(); } }
   /** le robot qui doit agir, après un temps de réflexion lisible */
   private plan() {
-    clearTimeout(this.bot); const S = this.S; if (!S || this.dead || this.running || S.ph !== 'jeu' || (this.hidden && !this.far)) return; const sy = S.cfg.sync, p = sy ? S.st.findIndex((s, q) => s === 'in' && !S.ch[q] && this.isAuto(q)) : S.turn; if (p < 0 || !this.isAuto(p)) return; const n = S.n, P = pub(S), hot = tally(P.racks[p]).hot, d = (S.todo?.length ? 900 : 0) + (sy ? 160 + Math.random() * 340 : 420 + hot * 260 + Math.random() * 420) * (store.d.level ? 1 : .6);
+    clearTimeout(this.bot); const S = this.S; if (!S || this.dead || this.running || S.ph !== 'jeu' || (this.hidden && !this.far)) return; const sy = S.cfg.sync, p = sy ? S.st.findIndex((s, q) => s === 'in' && !S.ch[q] && this.isAuto(q)) : S.turn; if (p < 0 || !this.isAuto(p)) return; const n = S.n, P = pub(S), hot = tally(P.racks[p]).hot, d = (S.todo?.length ? 900 : 0) + (sy ? 160 + Math.random() * 340 : 420 + hot * 260 + Math.random() * 420) * (store.d.level ? 1 : .6) * (this.stg.hurry ? .15 : 1);
     this.bot = window.setTimeout(() => { if (this.dead || this.S !== S || S.n !== n || this.running) { if (!this.dead) this.plan(); return; } if (act(S, think(P, p, store.d.skill, S.peek?.p === p ? S.peek.c : null))) this.commit(); }, d);
   }
   /** chez l'invité : un geste resté sans réponse est repris, pour ne jamais bloquer */

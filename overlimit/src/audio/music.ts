@@ -7,6 +7,8 @@ export const KITS: (Kit & { d: string })[] = [
   { id: 'salon', n: 'Salon', d: 'Un groupe des années 70, chaud et un peu en retard.', bpm: 102, roots: [0, 5, 10, 3], third: [3, 3, 4, 4], lead: 'triangle', pad: 'triangle', dirt: 1.4, swing: .16, drum: 'peau', long: .34 },
   { id: 'puces', n: 'Puces', d: 'Une vieille console qui s’emballe.', bpm: 138, roots: [0, 8, 3, 10], third: [3, 4, 4, 4], lead: 'square', pad: 'square', dirt: 1, swing: 0, drum: 'puce', long: .1 },
   { id: 'orchestre', n: 'Orchestre', d: 'Cordes pincées, timbales et chœur.', bpm: 108, roots: [0, 8, 5, 7], third: [3, 4, 3, 4], lead: 'triangle', pad: 'sawtooth', dirt: 1, swing: 0, drum: 'timbale', long: .5 },
+  { id: 'blues', n: 'Blues', d: 'Une guitare qui sature dans un club enfumé.', bpm: 104, roots: [0, 5, 0, 7], third: [4, 4, 4, 4], lead: 'sawtooth', pad: 'triangle', dirt: 2.4, swing: .24, drum: 'peau', long: .3 },
+  { id: 'lagune', n: 'Lagune', d: 'Des notes rondes et lentes, au bord de l’eau.', bpm: 92, roots: [0, 5, 3, 7], third: [4, 4, 4, 4], lead: 'sine', pad: 'triangle', dirt: 1, swing: .1, drum: 'club', long: .46 },
 ];
 /* motifs sur seize temps : force de 1 à 9, un point pour le silence. [une carte, deux cartes] */
 const PAT: [string, string][] = [['9.....7...6.....', '9..7..9.7.6.9.7.'], ['9.......9.......', '9..5.39.9.73.59.'], ['....7.......7...', '..7..7..7..7..76'], ['..............7.', '7.57.57.7.57.5.7'], ['7...............', '7..6..7...6.7...']];

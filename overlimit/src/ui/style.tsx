@@ -1,8 +1,8 @@
 /* OVERLIMIT — changer les cartes, les dos, les enceintes, le fond et la musique ; l'aperçu est la vraie scène */
-import { useEffect, useRef, useState } from 'react'; import type * as React from 'react'; import { KITS, music } from '../audio/music.ts'; import { BACKS, FAMILIES } from '../scene/cards.ts'; import type { Stage } from '../scene/stage.ts'; import { GROUNDS, UNIVERS, WALLS } from '../scene/walls.ts'; import { store } from '../store.ts'; import { Shot } from './images.tsx'; import { Icon, Slider, tap, useStore } from './kit.tsx';
+import { useEffect, useRef, useState } from 'react'; import type * as React from 'react'; import { bcard } from '../engine/base.ts'; import { KITS, music } from '../audio/music.ts'; import { BACKS, FAMILIES } from '../scene/cards.ts'; import type { Stage } from '../scene/stage.ts'; import { GROUNDS, UNIVERS, WALLS } from '../scene/walls.ts'; import { store } from '../store.ts'; import { Shot } from './images.tsx'; import { Icon, Slider, tap, useStore } from './kit.tsx';
 type T = 'univers' | 'cartes' | 'dos' | 'mur' | 'fond' | 'son' | 'fin'; const VIC = [['confettis', 'Confettis', 'Une pluie aux couleurs des cinq voies.'], ['ondes', 'Ondes de choc', 'Le mur entier se met à vibrer.'], ['fumigenes', 'Fumigènes', 'Des nuages montent des deux côtés.']];
-/* une basse, une voix, un boost et un dos */
-const SHOW = [2, 27, 66, 47, -1];
+/* trois numéros, un bonus et un dos */
+const SHOW = [bcard(7), bcard(12), bcard(18), bcard(4), -1];
 export function StylePage({ stage, back }: { stage: Stage; back: () => void }) {
   const d = useStore(), [t, setT] = useState<T>('univers'), hole = useRef<HTMLDivElement>(null), wall = useRef<HTMLDivElement>(null), l = d.look;
   useEffect(() => { stage.clear(); stage.present(SHOW); const f = () => { const r = (e: HTMLElement) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }, a = r(hole.current!); stage.setAreas({ ...a, x: a.x + 20, w: a.w - 40 }, r(wall.current!)); }; const o = new ResizeObserver(f); o.observe(hole.current!); f(); return () => { o.disconnect(); music.play(false); stage.clear(); }; }, []);

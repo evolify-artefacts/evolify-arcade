@@ -43,7 +43,7 @@ export class Stage {
     this.lamp = new T.Mesh(new T.PlaneGeometry(8.84, .115).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffb02e', toneMapped: false, transparent: true })); this.lamp.position.y = .034; this.lamp.renderOrder = 1; this.lamp.visible = false; this.world.add(this.lamp);
     this.coord.rotation.x = -Math.PI / 2; this.coord.position.y = .030; this.world.add(this.coord);
     this.fx = new Fx(this.world); this.run = this.run.bind(this); this.raf = requestAnimationFrame(this.run);
-    cv.addEventListener('webglcontextrestored', () => this.touch(4));
+    cv.addEventListener('webglcontextrestored', () => { this.r.shadowMap.needsUpdate = true; this.touch(8); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.touch(4); });
   }
   destroy() { this.dead = true; cancelAnimationFrame(this.raf); this.r.dispose(); }
   touch(n = 2) { this.dirty = Math.max(this.dirty, n); this.r.shadowMap.needsUpdate = true; }

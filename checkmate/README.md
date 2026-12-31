@@ -8,6 +8,8 @@ Les échecs entre amis, en 3D : autour d'un seul téléphone, ou chacun le sien.
 - Échecs classiques par défaut : règles officielles, position officielle. L'écran de préparation y revient à chaque ouverture.
 - Trois modes à part, choisis exprès : Chess960, Roi de la colline, Trois échecs.
 - Partie personnalisable : handicap (pion, cavalier, tour ou dame), reprise de coup, pièce touchée pièce jouée, confirmation, promotion directe, aides affichées, horloge réglable joueur par joueur.
+- Page « Les règles » : chaque pièce à essayer sur un petit échiquier, coups spéciaux rejoués, ouverte depuis « S'entraîner » ou le menu de partie.
+- Un coup refusé est expliqué (roi en échec, pièce clouée, pièce bloquée). Un doigt qui glisse un peu reste un toucher.
 - Style personnalisable : pièces et matière par camp, couleurs des pièces, des cases et du cadre, taille des pièces, effet de prise et de victoire, douze styles à garder.
 - 80 exercices de mat à solution unique, un échiquier libre, trois parties de légende.
 - 10 formes de pièces, 23 matières, 19 plateaux et 18 décors, à mélanger librement.

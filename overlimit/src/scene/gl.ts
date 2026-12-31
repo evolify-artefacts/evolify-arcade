@@ -27,8 +27,10 @@ float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(
 float fb(vec2 p){ return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15; }
 /* fissures : distance au bord de la cellule la plus proche */
 vec2 vor(vec2 p){ vec2 g=floor(p),f=fract(p); float a=9.,b=9.,id=0.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 q=vec2(float(x),float(y)); vec2 r=q+vec2(h(g+q),h(g+q+5.3))-f; float d=dot(r,r); if(d<a){ b=a; a=d; id=h(g+q+2.7); } else if(d<b) b=d; } return vec2(sqrt(b)-sqrt(a),id); }
+/* reflets de soleil au fond de l'eau */
+float eau(vec2 p,float S,float T){ vec2 q=mod(p/S*6.2832,6.2832)-250.,i=q; float c=1.; for(int n=0;n<4;n++){ float t=T*(1.-3.5/float(n+1)); i=q+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x)); c+=1./length(vec2(q.x/(sin(i.x+t)/.005),q.y/(cos(i.y+t)/.005))); } c=1.17-pow(c/4.,1.4); return clamp(pow(abs(c),8.),0.,1.); }
 /* le champ : des ondes qui partent des cinq enceintes et se fondent entre elles */
-vec2 field(vec2 p){ float f=0.,e=0.; for(int i=0;i<5;i++){ float d=length(p-uSp[i].xy)/uSp[i].z; float w=exp(-d*.62); f+=w; e+=w*uSp[i].w; } return vec2(-log(f)/.62,e/f); }
+vec2 field(vec2 p){ float f=0.,e=0.; for(int i=0;i<5;i++){ float d=min(length(p-uSp[i].xy)/max(uSp[i].z,1.),40.); float w=exp(-d*.62); f+=w; e+=w*uSp[i].w; } return vec2(-log(f)/.62,e/f); }
 vec3 ground(vec2 p){
  vec2 F=field(p); float d=F.x,e=F.y; float loud=clamp(e,0.,1.); vec3 c=uG0;
  if(uMode<.5){ float u=d*2.6-uT*.9*uLive-e*1.1; float w=.5+.5*sin(u*3.14159); float aa=fwidth(u)*3.14159*.6; float t=.42+loud*.3; float b=smoothstep(t+aa,t-aa,w); c=mix(uG0,uG1,b); }
@@ -38,7 +40,9 @@ vec3 ground(vec2 p){
  else if(uMode<4.5){ vec2 q=p/72.; q+=vec2(fb(q+uT*.05*uLive),fb(q+9.-uT*.04*uLive))*1.2; vec2 v=vor(q); float cr=smoothstep(.26+loud*.12,.0,v.x); float hot=.65+.35*sin(uT*.8*uLive+v.y*20.); c=uG0*(.72+.5*v.y)+uG1*pow(cr,1.6)*hot*(1.+loud*.5); }
  else if(uMode<5.5){ vec2 v=vor(p/96.+vec2(0.,e*.05)); vec2 v2=vor(p/34.); float cr=smoothstep(.07,.0,v.x); c=mix(uG0,uG1,v.y*.55+v2.y*.18); c=mix(c,vec3(1.),cr*.6+.16*smoothstep(.05,0.,v2.x)); }
  else if(uMode<6.5){ float S=15.; vec2 g=mod(p,S)-S*.5; float k=.17+.3*loud+.13*(.5+.5*sin(d*3.-uT*2.4*uLive-e*3.)); float l=length(g)/S; float a=fwidth(l); c=mix(uG0,uG1,smoothstep(k+a,k-a,l)); }
- else { float u=d*.55+fb(p/260.)*1.7-uT*.07*uLive+e*.16; vec3 r=.5+.5*cos(6.2832*(u+vec3(0.,.33,.67))); float st=.5+.5*sin(d*24.-e*4.); c=mix(uG0,uG0*.35+r*.75,.75)+uG1*.12*st; }
+ else if(uMode<7.5){ float u=d*.55+fb(p/260.)*1.7-uT*.07*uLive+e*.16; vec3 r=.5+.5*cos(6.2832*(u+vec3(0.,.33,.67))); float st=.5+.5*sin(d*24.-e*4.); c=mix(uG0,uG0*.35+r*.75,.75)+uG1*.12*st; }
+ else if(uMode<8.5){ float r=sin(d*9.-uT*2.2*uLive-e*4.)*exp(-d*.35)*(.35+loud); vec2 q=p+vec2(r*7.,r*9.); float k=eau(q,230.,uT*.45*uLive+20.),k2=eau(q*1.35+61.,230.,uT*.3*uLive+4.); c=uG0*(.8+.24*fb(q/190.))+uG1*(k*.55+k2*.18)+r*.05; c=mix(c,uG0*.62,.45*smoothstep(uBox.y,0.,p.y)); }
+ else { vec2 g=floor(p/3.2); float k=mod(g.x+g.y+floor(mod(g.x,16.)/8.)*2.,4.); float w=step(k,1.5); float n=h(g); c=mix(uG0,uG1,w*.5+.35*(n-.5)); float lx=smoothstep(1.6,.8,abs(mod(p.x,92.)-46.))+smoothstep(1.6,.8,abs(mod(p.y,92.)-46.)); c=mix(c,vec3(.72,.2,.12),clamp(lx,0.,1.)*.4*w); c*=.93+.09*sin(d*4.-uT*1.6*uLive-e*3.)*(.4+loud); }
  return c; }
 vec3 panel(vec2 p){
  vec2 q=p-uBox.xy; vec3 c=uP0;
@@ -49,7 +53,9 @@ vec3 panel(vec2 p){
  else if(uPm<4.5){ vec2 v=vor(p/38.); float cr=smoothstep(.1,0.,v.x); c=uP0*(.7+.6*v.y)+uP1*cr*(.25+.7*uFlash+.25*sin(uT*1.4*uLive+v.y*9.)); }
  else if(uPm<5.5){ vec2 v=vor(p/70.); c=mix(uP0,uP1,v.y); c=mix(c,vec3(1.),.45*smoothstep(.05,0.,v.x)); }
  else if(uPm<6.5){ float S=9.; vec2 g=mod(p,S)-S*.5; c=mix(uP0,uP1,smoothstep(2.3,1.5,length(g))); }
- else { c=mix(uP0,uP1,.5*ns(vec2(p.x*.012,p.y*1.6))+.35*ns(vec2(p.x*.05,p.y*.9)))+.12*pow(.5+.5*sin(p.x/uView.x*9.),6.); }
+ else if(uPm<7.5){ c=mix(uP0,uP1,.5*ns(vec2(p.x*.012,p.y*1.6))+.35*ns(vec2(p.x*.05,p.y*.9)))+.12*pow(.5+.5*sin(p.x/uView.x*9.),6.); }
+ else if(uPm<8.5){ float S=62.; vec2 k=vec2(q.x+q.y,q.x-q.y)/S; vec2 f=fract(k)-.5; float bx=cos(f.x*3.1416)*cos(f.y*3.1416); float sh=(f.x+f.y*-.2)*.9; c=mix(uP0,uP1,bx*.62-sh*.32); c*=.93+.12*ns(p*.9)+.05*ns(p*2.3); float m=.5-max(abs(f.x),abs(f.y)); c*=.45+.55*smoothstep(0.,.07,m); vec2 b=abs(f)-.5; float l=length(b)*S*.707; c=mix(c,vec3(.9,.7,.36)*(.65+.5*smoothstep(4.,-3.,(b.x+b.y)*20.+l)),smoothstep(5.2,4.2,l)); }
+ else { float S=24.; vec2 g=floor(q/S),f=fract(q/S); float j=min(min(f.x,1.-f.x),min(f.y,1.-f.y)); vec2 w=q+vec2(sin(q.y/26.+uT*uLive)*3.,cos(q.x/31.+uT*.8*uLive)*3.); c=mix(uP0,uP1,h(g)*.55+.18*step(.88,h(g+3.))); c=mix(uP1*1.05,c,smoothstep(.03,.07,j)); c+=eau(w,190.,uT*.5*uLive+9.)*.34*vec3(.8,1.,1.); }
  float ed=min(q.y,uBox.w-p.y); c*=1.-.35*smoothstep(10.,0.,ed); c+=.22*smoothstep(1.6,.4,abs(q.y-1.)); return c; }
 void main(){
  vec2 p=s*uView.xy; if(uShock.w>.001){ vec2 q=p-uShock.xy; float l=length(q); p-=q/max(l,1.)*uShock.w*30.*exp(-pow((l-uShock.z)/46.,2.)); }

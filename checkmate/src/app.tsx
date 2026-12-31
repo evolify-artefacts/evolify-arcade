@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'; import { createRoot } from 'react-dom/client';
 import { fromSan, kingOf, type Side } from './engine/chess.ts'; import { Game } from './engine/game.ts'; import { modeName } from './engine/modes.ts'; import { LEGENDS } from './content/legendes.ts'; import { Stage } from './scene/stage.ts'; import { getDecor } from './scene/themes.ts';
 import { haptic, sound } from './audio/sound.ts'; import { clockOf, optOf, store, type Data, type Prof } from './store.ts'; import { Table } from './table.ts'; import { Link } from './net/link.ts'; import { Peer } from './net/rtc.ts'; import { cleanCode, inClaude, newCode } from './net/bus.ts';
-import { Ava, Icon, Logo, tap, useStore } from './ui/kit.tsx'; import { GameScreen, type Extra } from './ui/game.tsx'; import { History, PUZZLES, Settings, Train } from './ui/more.tsx'; import { Lobby, Online, type Net } from './ui/online.tsx'; import { Setup } from './ui/setup.tsx'; import { StylePage } from './ui/style.tsx';
+import { Ava, Icon, Logo, tap, useStore } from './ui/kit.tsx'; import { GameScreen, type Extra } from './ui/game.tsx'; import { History, PUZZLES, Settings, Train } from './ui/more.tsx'; import { Lobby, Online, type Net } from './ui/online.tsx'; import { Setup } from './ui/setup.tsx'; import { StylePage } from './ui/style.tsx'; import { keepTaps } from './ui/touch.ts';
 
 type Screen = 'home' | 'setup' | 'online' | 'game' | 'style' | 'train' | 'history' | 'settings';
 const IMM = (() => { const g = new Game(); for (const s of LEGENDS[0].san.split(' ')) { const m = fromSan(g.now, s); if (m) g.play(m); } return g; })();
@@ -75,7 +75,7 @@ function App({ stage }: { stage: Stage }) {
 }
 
 /* ——— démarrage ——— */
-const boot = async () => {
+const boot = async () => { keepTaps();
   const cv = document.getElementById('scene') as HTMLCanvasElement, root = document.getElementById('app')!; let stage: Stage; if (!store.d.seen) { const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; store.up({ seen: true, ...(calm ? { level: 1, ambient: false } : {}) }); }
   try { stage = new Stage(cv); } catch { root.innerHTML = '<main class="nogl"><h1>Checkmate</h1><p>Ce navigateur n’affiche pas la 3D (WebGL). Mets-le à jour ou essaie avec un autre.</p></main>'; document.body.classList.add('ok'); return; }
   const size = () => stage.size(innerWidth, innerHeight); size(); addEventListener('resize', size); await Promise.race([document.fonts?.load('700 20px "Schibsted Grotesk"'), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
