@@ -42,7 +42,8 @@ export class Table {
   private commit() { this.P = pub(this.S!); this.mine = this.part(this.me); this.clock(); this.finish(); this.sync(); this.keep(); this.emit(); }
   private clock() { if (!this.S) return; const S = this.S, k = S.ph === 'talk' ? S.sid + S.rd + '.' + S.tour : S.ph === 'clue' && S.cfg.tic ? [S.sid, S.rd, S.tour, S.lap, S.spk, S.cand ? 'e' : ''].join('.') : '', d = S.ph === 'talk' ? S.cfg.clock : S.cfg.tic; if (k !== this.wasTalk) { this.wasTalk = k; this.until = k && d ? now() + d * 1000 : 0; } }
   private tick() { if (this.S && this.until && (this.S.ph === 'talk' || this.S.ph === 'clue') && now() > this.until && !document.hidden) this.step(); else if (this.until) this.emit(); }
-  wire(): Wire { return { P: packPub(this.P), ps: packPs(this.P.ps), on: this.on, host: this.meId, left: this.until ? Math.max(1, Math.round(this.until - now())) : 0 }; }
+  wire(): Wire { return { P: packPub(this.P), ps: packPs(this.P.ps), on: this.on, host: this.meId, left: this.left() }; }
+  /** millisecondes restantes, 0 sans compte à rebours */ left() { return this.until ? Math.max(1, Math.round(this.until - now())) : 0; }
   sync() { if (this.mode !== 'host' || !this.hub || !this.S) return; const show = !['end', 'fin'].includes(this.S.ph); this.hub.set(this.wire(), new Map(show ? this.P.ps.flatMap((p, i) => p.id === this.meId ? [] : [[p.id, this.part(i)!] as [string, Secret]]) : [])); }
   keep() { if (!this.S) return; if (!this.far) store.up({ resume: this.S.ph === 'fin' ? null : { S: structuredClone(this.S) } }); this.onKeep?.(); }
   private finish() {
