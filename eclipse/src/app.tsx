@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'; import { createRoot } from 'react-dom/client';
 import type { Side } from './engine/reversi.ts'; import { demoGame } from './content/demo.ts'; import { Stage } from './scene/stage.ts'; import { sky } from './scene/places.ts';
 import { haptic, sound } from './audio/sound.ts'; import { clockOf, rulesOf, store, type Data, type Prof } from './store.ts'; import { Table } from './table.ts'; import { Link } from './net/link.ts'; import { Peer } from './net/rtc.ts'; import { cleanCode, inClaude, newCode } from './net/bus.ts';
-import { Ava, Icon, Logo, tap, useStore } from './ui/kit.tsx'; import { GameScreen } from './ui/game.tsx'; import { History, Settings } from './ui/more.tsx'; import { Lobby, Online, type Net } from './ui/online.tsx'; import { LEVELS, Setup } from './ui/setup.tsx'; import { StylePage } from './ui/style.tsx'; import { Learn } from './ui/learn.tsx';
+import { Ava, Icon, Logo, tap, useStore } from './ui/kit.tsx'; import { GameScreen } from './ui/game.tsx'; import { History, Settings } from './ui/more.tsx'; import { Lobby, Online, type Net } from './ui/online.tsx'; import { LEVELS, Setup } from './ui/setup.tsx'; import { StylePage } from './ui/style.tsx'; import { Learn } from './ui/learn.tsx'; import { tolerant } from './ui/doigt.ts';
 
 type Screen = 'home' | 'setup' | 'bot' | 'online' | 'game' | 'style' | 'learn' | 'history' | 'settings';
 const NKEY = 'eclipse.partie'; interface Kept { role: 'host' | 'guest'; kind: Net['kind']; code: string; w?: ReturnType<Table['wire']> }
@@ -33,7 +33,7 @@ function App({ stage }: { stage: Stage }) {
   const demo = () => { const g = DEMO, i = 30; stage.setBoard(8, []); stage.setPosition(g.pos[i].b); const m = [...Array(4)].map((_, k) => g.moves[i + k]).reduce((a, b) => b.flipped.length > a.flipped.length ? b : a), k = g.moves.indexOf(m); stage.setPosition(g.pos[k].b); void stage.drop(m.at, m.side, m.flipped, g.pos[k + 1].b); };
   const swap = (n: Table | null) => { tr.current?.destroy(); tr.current = n; setT(n); }, clear = () => { peer.current?.close(); peer.current = null; setNet(null); setLobby(false); setErr(''); };
   const home = () => { const k = tr.current; if (k?.far && (k.g.res || !k.g.moves.length)) keepNet(null); if (k?.auto) void k.play(false); swap(null); clear(); setScr('home'); };
-  const enter = (n: Table, show = true) => { swap(n); setScr('game'); if (show) { void stage.arrive(); sound.start(); } };
+  const enter = (n: Table, show = true) => { swap(n); setScr('game'); if (show) { void stage.arrive().then(() => { if (tr.current === n && !n.g.moves.length) n.opening(); }); sound.start(); } };
   /* ——— un téléphone, ou seul ——— */
   const local = () => { const A = store.prof(d.me), B = store.prof(d.vs), me = coin(d); keepNet(null); clear(); enter(new Table(stage, { mode: 'local', a: me === 1 ? A : B, b: me === 1 ? B : A, clock: clockOf(d), rules: rulesOf(d) })); };
   const solo = () => { const A = store.prof(d.me), L = LEVELS[d.bot - 1], B: Prof = { id: 'robot' + L.l, name: L.n, av: L.av }, me = coin(d); keepNet(null); clear(); enter(new Table(stage, { mode: 'bot', a: me === 1 ? A : B, b: me === 1 ? B : A, hs: me, bot: L.l, clock: clockOf(d), rules: rulesOf(d) })); };
@@ -81,4 +81,4 @@ const boot = async () => {
   stage.nums(); createRoot(root).render(<App stage={stage} />); requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('ok'); (window as any).ready = true; })); if (location.search.includes('essai')) (window as any).ec = { stage, store };
   if (!inClaude() && 'serviceWorker' in navigator && isSecureContext && !location.search.includes('essai')) navigator.serviceWorker.register('sw.js').catch(() => { });
 };
-void boot();
+tolerant(); void boot();

@@ -1,5 +1,5 @@
 /* LABYRINTH — régler une partie : modes, règles à la carte, solo et téléphone partagé */
-import { useState } from 'react'; import { type Cfg, cfgText, custom, modeOf, MODES, nameOf, share, store } from '../store.ts'; import { Ava, Btn, Icon, Page, Seg, Switch, tap, useStore } from './kit.tsx'; import { newProf, PlayerSheet } from './players.tsx';
+import { useEffect, useState } from 'react'; import { type Cfg, cfgText, custom, modeOf, MODES, nameOf, share, store } from '../store.ts'; import { Ava, Btn, Icon, Page, Seg, Switch, tap, useStore } from './kit.tsx'; import { newProf, PlayerSheet } from './players.tsx';
 const setCfg = (o: Partial<Cfg>) => { const d = store.d, cfg = { ...d.cfg, ...o }; store.up({ cfg, perso: { ...d.perso, [d.mode]: cfg } }); };
 const pickMode = (id: string) => store.up({ mode: id, cfg: { ...modeOf(id).cfg, ...store.d.perso[id] } });
 /** le plan de chaque mode, dessiné au trait */
@@ -29,10 +29,11 @@ export function Solo({ back, start }: { back: () => void; start: () => void }) {
   const d = useStore(); return <Page title="Solo" back={back} foot={<Btn k="p big" on={start}>Commencer</Btn>}><Me /><h2>Sur le plateau</h2><Seg l="Nombre de coureurs" o={[[2, 'Un robot'], [3, 'Deux'], [4, 'Trois']]} v={d.solo} on={v => store.up({ solo: v })} /><Bots /><Modes /></Page>;
 }
 export function Passe({ back, start }: { back: () => void; start: (ids: string[], bots: number) => void }) {
+  /* on est toujours le premier autour de la table */ useEffect(() => { if (!store.d.table.some(i => store.d.profiles.some(p => p.id === i))) store.up({ table: [store.d.me] }); }, []);
   const d = useStore(), ids = d.table.filter(i => d.profiles.some(p => p.id === i)).slice(0, 4), [bots, setBots] = useState(0), [pick, setPick] = useState(-1), n = ids.length + bots, set = (l: string[]) => store.up({ table: l });
   return <Page title="Un seul téléphone" back={back} foot={<Btn k="p big" off={ids.length < 2} on={() => start(ids, bots)}>{ids.length < 2 ? 'Il faut deux joueurs' : 'Commencer'}</Btn>}>
     <ul className="gens">{ids.map((id, i) => { const p = store.prof(id); return <li key={id}><button onClick={tap(() => setPick(i))}><Ava p={p} s={76} /><b>{nameOf(p)}</b></button><button className="x" aria-label={`Retirer ${nameOf(p)}`} onClick={tap(() => set(ids.filter(x => x !== id)))}><Icon n="close" s={16} /></button></li>; })}{n < 4 && <li><button className="plus" onClick={tap(() => { const free = d.profiles.find(p => !ids.includes(p.id)); if (free) { set([...ids, free.id]); if (!free.name) setPick(ids.length); } else { const p = newProof(ids); setPick(p); } })}><i><Icon n="plus" s={28} /></i><b>Ajouter</b></button></li>}</ul>
-    <Switch l="Tourner le plateau" d="Celui qui joue a toujours son départ en bas." v={d.follow} on={v => store.up({ follow: v, ...(v ? { face: false } : {}) })} />{n < 3 && <Switch l="Face à face" d="Le téléphone est posé entre vous : les textes d’en haut se lisent d’en face." v={d.face} on={v => store.up({ face: v, ...(v ? { follow: false } : {}) })} />}
+    <Switch l="Plateau face à celui qui joue" d="Celui qui joue a toujours son départ en bas." v={d.follow} on={v => store.up({ follow: v, ...(v ? { face: false } : {}) })} />{n < 3 && <Switch l="Face à face" d="Le téléphone est posé entre vous : les textes d’en haut se lisent d’en face." v={d.face} on={v => store.up({ face: v, ...(v ? { follow: false } : {}) })} />}
     {ids.length < 4 && ids.length > 1 && <><h2>Robots en plus</h2><Seg l="Robots en plus" o={[0, 1, 2].filter(b => ids.length + b <= 4).map(b => [b, b ? String(b) : 'Aucun'] as [number, string])} v={bots} on={setBots} /></>}{bots > 0 && <Bots />}<Modes />
     {pick >= 0 && ids[pick] && <PlayerSheet cur={ids[pick]} title="Qui joue ici ?" taken={ids} pick={id => set(ids.map((x, i) => i === pick ? id : x))} close={() => setPick(-1)} edit={!store.prof(ids[pick]).name} />}</Page>;
 }

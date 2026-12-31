@@ -6,7 +6,7 @@ export type Mode = 'passe' | 'solo' | 'host' | 'guest';
 /** un seul téléphone : posé au centre, une voix appelle les rôles ; sinon il passe de main en main */
 export const centre = () => store.d.nuit ? store.d.nuit === 'centre' : voice.has;
 export class Table {
-  P: Pub; hub: Hub<Wire, Secret> | null = null; on: string[] = []; host = ''; dead = false; /** fin du débat, en temps de cet appareil */ until = 0; sent = false; uni = store.d.uni; /** paroles des joueurs simples, pour l'essai */ says: Say[] = []; seats = 0; fresh = true; /** sur un seul téléphone : quelqu'un lit encore son secret, la nuit attend */ busy = false;
+  P: Pub; hub: Hub<Wire, Secret> | null = null; on: string[] = []; host = ''; dead = false; /** fin du débat, en temps de cet appareil */ until = 0; sent = false; uni = store.d.uni; /** paroles des joueurs simples, pour l'essai */ says: Say[] = []; seats = 0; fresh = true; /** partie reprise : on ne rejoue pas l'annonce */ revu = false; /** sur un seul téléphone : quelqu'un lit encore son secret, la nuit attend */ busy = false;
   /** gestes d'un seul téléphone au centre */ fais(f: (S: State) => void) { if (this.S) { f(this.S); this.S.n++; this.commit(); } }
   onKeep: (() => void) | null = null; nextPs: (() => Player[]) | null = null;
   private subs = new Set<() => void>(); private loop = 0; private rec = ''; private was = ''; private ready = 0; private M: Memory = { says: [], outs: [], salt: Math.random() * 99 }; private due = new Map<string, number>();

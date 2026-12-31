@@ -8,7 +8,7 @@ function useHold(seen?: () => void) {
 }
 const Battants = () => <span className="battants" aria-hidden="true">{store.d.uni && Array.from({ length: 8 }, (_, i) => <i key={i} style={{ '--i': i } as any} />)}</span>;
 /** la lune en anneaux de papier, et un rôle devant */
-export const Lune = ({ r, u, k = '' }: { r: Role; u: string; k?: string }) => <div className={'lune ' + k}><div><i /><i /><i /><Figure r={r} u={u} /></div></div>;
+export const Lune = ({ r, u, k = '' }: { r: Role; u: string; k?: string }) => <div className={`lune o1 r1-${r} ${k}`}><div><i /><i /><i /><Figure r={r} u={u} /></div></div>;
 const ONE: Record<string, string> = { v: 'Ta nuit t’a laissé un rêve. Raconte-le, compare avec les autres, puis votez une seule fois.', s: 'Tu n’as pas rêvé, tu étais dehors. Invente un rêve et détourne le vote.', p: 'Tu joues pour toi. Tu gagnes si le vote te désigne. Raconte un rêve qui sonne faux.' };
 /** tout ce que je sais, en phrases */
 export function infos(s: Secret, P: Pub, u: string): string[] {
@@ -26,4 +26,7 @@ export function Chambre({ who, s, P, u, ok, close }: { who: string; s: Secret; P
   return <section className={'chambre' + (h.o ? ' o' : '')}><h1>{who}</h1><div className="baie" aria-label="Volets, maintiens pour ouvrir" {...h.p}><div className="dedans" aria-hidden={!h.o}>{(h.o || !store.d.level) && h.o && <><Lune r={s.r} u={f} /><div className="fiche"><strong>{w.r[s.r]!.n}</strong><p>{P.cfg.one ? ONE[s.r] || ONE.v : w.r[s.r]!.d}</p>{L.map((x, i) => <p key={i} className="info">{x}</p>)}</div></>}</div><Battants /><span className="consigne">{store.d.easy ? 'Touche pour ouvrir tes volets' : 'Maintiens le doigt pour ouvrir tes volets'}</span></div><footer><Btn k="p big" off={!vu} on={close}>{ok}</Btn></footer></section>;
 }
 /** la même chose en petit, dans le bas de l'écran */
-export function Tenir({ children }: { children: ReactNode }) { const h = useHold(); return <div className={'tenir' + (h.o ? ' o' : '')} aria-label="Mon secret, maintiens pour lire" {...h.p}><div className="dedans" aria-hidden={!h.o}>{h.o && children}</div><Battants /><span className="consigne">{store.d.easy ? 'Touche pour lire ton secret' : 'Maintiens pour lire ton secret'}</span></div>; }
+export function Tenir({ children, clair }: { children: ReactNode; /** partie d'essai : personne d'autre ne regarde */ clair?: boolean }) { const h = useHold(); if (clair) return <div className="tenir clair o"><div className="dedans">{children}</div></div>; return <div className={'tenir' + (h.o ? ' o' : '')} aria-label="Mon secret, maintiens pour lire" {...h.p}><div className="dedans" aria-hidden={!h.o}>{h.o && children}</div><Battants /><span className="consigne">{store.d.easy ? 'Touche pour lire ton secret' : 'Maintiens pour lire ton secret'}</span></div>; }
+
+/** avant un geste qui se voit : tout le monde ouvre ses volets, même qui n'a rien à faire. De loin, les écrans se ressemblent */
+export const Ouvrir = ({ on }: { on: () => void }) => <button className="tenir" onClick={() => { sound.unlock(); sound.volets(true); haptic.tap(12); on(); }}><Battants /><span className="consigne">Touche pour ouvrir tes volets</span></button>;

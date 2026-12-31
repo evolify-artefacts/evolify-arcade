@@ -53,10 +53,10 @@ export const BV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; uniform mat4 uVP; out vec3 wp,wn; void main(){ wp=aP; wn=aN; gl_Position=uVP*vec4(aP,1.); }`;
 export const PV = `#version 300 es
 layout(location=0) in vec2 q; layout(location=1) in vec4 iP; layout(location=2) in vec4 iC; layout(location=3) in vec4 iS; uniform mat4 uVP; uniform vec2 uAs; out vec2 v; out vec4 c; flat out vec2 s;
-void main(){ vec4 p=uVP*vec4(iP.xyz,1.); float a=iS.y,k=cos(a),z=sin(a); vec2 e=q*vec2(iS.z,1.); e=vec2(e.x*k-e.y*z,e.x*z+e.y*k)*iP.w; p.xy+=e*uAs; v=q; c=iC; s=vec2(iS.x,iS.w); gl_Position=p; }`;
+void main(){ vec4 p=uVP*vec4(iP.xyz,1.); float a=iS.y,k=cos(a),z=sin(a); vec2 e=q*vec2(1.,iS.z); e=vec2(e.x*k-e.y*z,e.x*z+e.y*k)*iP.w; p.xy+=e*uAs; v=q; c=iC; s=vec2(iS.x,iS.w); gl_Position=p; }`;
 export const PF = `#version 300 es
 precision highp float; in vec2 v; in vec4 c; flat in vec2 s; out vec4 o; void main(){ float r=length(v),a=0.; int k=int(s.x+.5);
  if(k==0) a=pow(max(0.,1.-r),2.2); else if(k==1){ a=smoothstep(.1,0.,abs(r-.86))*.9; a+=pow(max(0.,1.-r),3.)*.0; }
  else if(k==2){ /* bague de diamant : un anneau fin et un éclat */ float g=smoothstep(.07,0.,abs(r-.5)); vec2 q=v-vec2(.35,.35); float d=length(q); g+=.9*pow(max(0.,1.-d*2.2),3.)*2.; g+=max(0.,1.-abs(q.x)*22.)*max(0.,1.-abs(q.y)*1.9)*.8+max(0.,1.-abs(q.y)*22.)*max(0.,1.-abs(q.x)*1.9)*.8; a=g*smoothstep(1.,.8,r); }
- else if(k==3) a=max(0.,1.-abs(v.y))*smoothstep(-1.,1.,v.x)*step(r,1.4); else if(k==4) a=smoothstep(1.,.86,r); else { vec2 q=abs(v); a=step(q.x,.9)*step(q.y,.62); }
+ else if(k==3) a=max(0.,1.-abs(v.y))*smoothstep(-1.,1.,v.x)*step(r,1.4); else if(k==4) a=smoothstep(1.,.86,r); else if(k==6){ float y=abs(v.y),e=smoothstep(1.,.86,abs(v.x)); float co=smoothstep(.30,.12,y)*e; a=(pow(max(0.,1.-y),2.)*.75+co*.6)*e; a=clamp(a,0.,1.)*c.a; o=vec4(mix(c.rgb,vec3(1.),co*.85)*a,a*(1.-s.y)); return; } else { vec2 q=abs(v); a=step(q.x,.9)*step(q.y,.62); }
  a=clamp(a,0.,1.6)*c.a; o=vec4(c.rgb*a,a*(1.-s.y)); }`;

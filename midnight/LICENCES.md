@@ -9,7 +9,7 @@ Le code de Midnight est sous licence MIT (voir `LICENSE`). Les textes de licence
 | React et React DOM | 18.3.1 | MIT | `vendor/react.js` |
 | qrcode-generator (Kazuhiko Arase) | 2.0.4 | MIT | dans `js/app.js` |
 | jsQR (Cosmo Wolfe) | 1.4.0 | Apache-2.0 | `vendor/scan.js`, chargé seulement pour scanner |
-| Grenze Gotisch, Alegreya Sans, Federo, Metamorphous, Krona One, Tektur | Fontsource | SIL OFL 1.1 | `fonts/` |
+| Grenze Gotisch, Alegreya Sans, Federo, Metamorphous, Krona One, Tektur, Pirata One, Rye | Fontsource | SIL OFL 1.1 | `fonts/` |
 
 Les modules `src/net` et `src/audio/core.ts` viennent d'Incognito, un autre jeu de la même collection, sous licence MIT.
 

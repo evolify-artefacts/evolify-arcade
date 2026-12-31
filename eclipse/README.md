@@ -6,6 +6,7 @@ Le Reversi entre amis, en 3D : la nuit contre le jour, autour d'un seul téléph
 
 - Les règles classiques du Reversi (Othello) : encadrement dans les huit directions, passe automatique, décompte final. Règles vérifiées sur le [règlement de la fédération mondiale](https://www.worldothello.org/about/about-othello/othello-rules/official-rules/english) et sur le nombre connu de positions jusqu'à sept coups.
 - Coups possibles, nombre de jetons retournés, aperçu sous le doigt, dernier coup : chaque aide se coupe.
+- Chaque pose vole depuis le côté du joueur, un trait de lumière relie les jetons qui encadrent, le nombre retourné s’affiche près du plateau, dont le bord s’allume devant qui doit jouer. On peut faire tourner le plateau, et demander un conseil contre le téléphone.
 - Le Reversi classique est le jeu proposé à chaque ouverture, sans aucune règle ajoutée. Les autres modes sont à part (`src/content/modes.ts`) : express, grand, géant, à l'envers, cratères, sans coins, bords percés, ouverture libre, face à face, et sur mesure.
 - L'allure se compose sans toucher aux règles : 12 couples de jetons à croiser, jetons à créer (24 couleurs, 8 matières, 12 motifs), 13 plateaux à teinter, 10 ciels et un ciel à composer, taille, vitesse, inclinaison, repères, sons, et 18 styles personnels à garder.
 - Quatre leçons jouables, trois robots locaux, reprise de la partie, historique et relecture coup par coup.

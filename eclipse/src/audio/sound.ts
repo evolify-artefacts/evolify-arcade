@@ -23,7 +23,7 @@ const MAT: Record<Snd, { m: Mode[]; n: Mode; d: number }> = {
 const bell = (notes: number[], o: { gap?: number; g?: number; t?: number } = {}) => { if (!S.on || !ctx()) return; const t = o.t || .4; notes.forEach((n, i) => play(render('b' + t, 1.6, (d, sr, N) => modes(d, sr, N, [[392, .7, t], [784, .25, t * .6], [1176, .1, t * .35], [1571, .06, .06]], [.03, .003, 2000])), o.g || .16, 2 ** (n / 12), 0, 1, i * (o.gap || .09))); };
 export const sound = {
   set(on: boolean, vol: number) { S.on = on; S.vol = vol; if (ac) out.gain.value = on ? vol : 0; },
-  unlock() { const a = ctx(); if (a?.state === 'suspended') void a.resume().catch(() => { }); },
+  unlock() { const a = ctx(); /* iPhone : « interrupted » après un appel ou un passage en arrière-plan */ if (a && a.state !== 'running' && a.state !== 'closed') void a.resume().catch(() => { }); },
   /** jeton posé : sa matière et celle du plateau se répondent */
   place(p: Snd, b: Snd, x = 0, k = 1) { if (!S.on || !ctx()) return; const M = MAT[p], v = Math.random() * 3 | 0; play(render('p' + p + v, M.d, (d, sr, n) => modes(d, sr, n, M.m, M.n)), .34 * k, .96 + Math.random() * .05, x); const Q = MAT[b].m; play(render('q' + b, .25, (d, sr, n) => modes(d, sr, n, [[Q[Q.length - 1][0] * .7, 1, .06], [Q[0][0] * .45, .35, .03]])), .34 * k, 1, x); },
   /** retournement : chaque jeton de la chaîne monte d'une note, dans la matière du couple */

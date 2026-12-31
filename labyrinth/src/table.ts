@@ -23,7 +23,8 @@ export class Table {
   isBot(p: number) { const q = this.ps[p]; return !!q && (!!q.bot || this.stand.has(q.id)); } here(p: number) { return !this.far || this.isBot(p) || this.ps[p]?.id === this.meId || this.on.includes(this.ps[p]?.id); }
   get can() { return !this.busy && !this.g.over && this.live && this.mode !== 'revoir' && !this.learnt && (this.mode === 'lecon' ? this.g.turn === 0 : this.g.turn === this.me) && !this.isBot(this.g.turn); }
   /** celui qu'on attend alors qu'il n'est plus relié */ get lost() { return this.far && !this.g.over && !this.here(this.g.turn) ? this.g.turn : -1; }
-  /** joueur affiché en bas */ get bottom() { return this.mode === 'passe' ? (store.d.follow ? this.s.turn : 0) : Math.max(0, this.ps.findIndex(p => p.id === this.meId)); }
+  /** joueur affiché en bas */ get bottom() { return this.mode === 'passe' ? (store.d.follow ? this.facing : 0) : Math.max(0, this.ps.findIndex(p => p.id === this.meId)); }
+  /** pendant qu'un robot joue, le plateau reste face à la dernière personne */ private get facing() { const n = this.N; for (let k = 0; k < n; k++) { const p = (this.s.turn + n - k) % n; if (!this.isBot(p) && !this.s.out[p]) return p; } return 0; }
   /** la boussole montre l'arrivée du joueur du bas */ get goalYaw() { return sideOf(this.g.r.p, this.bottom) * Math.PI / 2; }
   dist(p: number) { return this.s.out[p] ? -1 : dist(this.s, p); }
   /* ——— affichage ——— */

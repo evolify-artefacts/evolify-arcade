@@ -48,7 +48,9 @@ Le mode **Midnight** se joue dès cinq personnes. Trois autres en découlent :
 
 ## Les univers
 
-Lune-Basse, Station Périgée, Les Douze-Coups, Néo-Minuit, Brumevieille. Chacun change le décor, les fenêtres, les volets, les coiffes des rôles, leurs noms, la narration, la musique et la police de titre. Les règles ne bougent pas. Les mots sont dans `src/content/worlds.ts`, les formes dans `src/scene/paint.ts`.
+Sept lieux : Lune-Basse, Station Périgée, Les Douze-Coups, Néo-Minuit, Brumevieille, Port-Salant (tout s'y reflète dans l'eau) et Cirque Obscur. Au Loup-Garou, ils changent le décor, les fenêtres, les volets et la musique ; dans les autres modes, aussi les rôles et les mots. Quatre matières au choix : papier, cuir, bois, velours.
+
+Les mots sont dans `src/content/worlds.ts`, les formes dans `src/scene/paint.ts`. Les grands moments (attaque, tir, chagrin, vote, Capitaine, matin sans victime…) sont dans `src/ui/choc.tsx`.
 
 ## Lancer et modifier
 
@@ -78,6 +80,8 @@ Un téléphone est l'hôte : il distribue les rôles et résout les nuits. Trois
 Une coupure se répare seule. Quelqu'un qui recharge sa page retrouve sa place, l'hôte retrouve la partie où elle en était, et un retardataire entre à la partie suivante. L'hôte peut retirer une personne partie ou passer une étape.
 
 ### Ce qui est secret, et la triche
+
+La nuit, tous les téléphones montrent le même écran : la question du rôle, les alliés et les choix interdits ne se lisent que derrière les volets. Seule la partie d'essai les affiche en clair.
 
 - Chaque téléphone ne reçoit que **son** rôle et ce que ce rôle a appris, chiffrés pour lui seul (ECDH P-256, AES-GCM). Les autres rôles, les gestes de la nuit et les votes en cours ne lui sont jamais envoyés. Des tests le vérifient.
 - **L'hôte, lui, a tout dans son téléphone.** Une personne qui sait ouvrir les outils de son navigateur pourrait le lire. Sans serveur, c'est inévitable : l'hôte doit être une personne de confiance.
