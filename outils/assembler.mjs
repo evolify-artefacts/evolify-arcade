@@ -38,6 +38,10 @@ for (const { id } of jeux) {
 const html = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const icone = id => ['icons/icon-maskable-512.png', 'icons/icon-512.png'].find(p => existsSync(`_site/${id}/${p}`) && (p.includes('maskable') ? ['after', 'la-cave', 'scoreboard'].includes(id) : true));
 cpSync('accueil', '_site', { recursive: true });
-writeFileSync('_site/index.html', readFileSync('accueil/index.html', 'utf8').replace('<!--JEUX-->', jeux.map(j =>
-  `<li><a href="${j.id}/"><img src="${j.id}/${icone(j.id)}" alt="" width="512" height="512"><span class="t"><b>${html(j.nom)}</b><span>${html(j.quoi)}</span>${j.joueurs ? `<small>${j.joueurs} joueurs</small>` : ''}</span></a></li>`).join('\n')));
+const vues = id => { let n = 0; while (existsSync(`_site/apercus/${id}-${n + 1}.webp`)) n++; return n; };
+const nom = j => `<b>${html(j.nom)}${j.origine ? ` <i>(${html(j.origine)})</i>` : ''}</b>`;
+writeFileSync('_site/index.html', readFileSync('accueil/index.html', 'utf8').replace('<!--JEUX-->', () => jeux.map(j => {
+  const n = vues(j.id);
+  return `<li><a href="${j.id}/" draggable="false"${n ? ` data-vues="${n}"` : ''}><img src="${j.id}/${icone(j.id)}" alt="" width="512" height="512" draggable="false"><span class="t">${nom(j)}<span>${html(j.quoi)}</span>${j.joueurs ? `<small>${j.joueurs} joueurs</small>` : ''}</span></a>${n ? `<button class="voir" aria-label="Aperçu de ${html(j.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>` : ''}</li>`;
+}).join('\n')));
 console.log(`\n${jeux.length} jeux dans _site/`);

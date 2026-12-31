@@ -6,17 +6,17 @@ Des jeux gratuits, open source, sans compte, sans publicité et sans abonnement.
 
 | Jeu | C'est quoi | Joueurs | Code |
 | --- | --- | --- | --- |
-| [Checkmate](https://evolify-artefacts.github.io/evolify-arcade/checkmate/) | Les échecs en 3D | 1 ou 2 | [`checkmate/`](checkmate/) |
+| [Checkmate](https://evolify-artefacts.github.io/evolify-arcade/checkmate/) | Un échiquier en 3D, beau et complet | 1 ou 2 | [`checkmate/`](checkmate/) |
 | [Lowkey](https://evolify-artefacts.github.io/evolify-arcade/lowkey/) | Le plus petit score gagne | 2 à 8 | [`lowkey/`](lowkey/) |
-| [Signal](https://evolify-artefacts.github.io/evolify-arcade/signal/) | Le Kem’s et ses signes secrets | 4 à 8 | [`signal/`](signal/) |
+| [Signal](https://evolify-artefacts.github.io/evolify-arcade/signal/) | Un carré, un signe secret, un cri | 4 à 8 | [`signal/`](signal/) |
 | [Chroma](https://evolify-artefacts.github.io/evolify-arcade/chroma/) | La défausse en couleurs | 2 à 8 | [`chroma/`](chroma/) |
 | [Overlimit](https://evolify-artefacts.github.io/evolify-arcade/overlimit/) | Une carte de plus, ou stop ? | 2 à 8 | [`overlimit/`](overlimit/) |
-| [Eclipse](https://evolify-artefacts.github.io/evolify-arcade/eclipse/) | Le Reversi en 3D | 1 ou 2 | [`eclipse/`](eclipse/) |
+| [Eclipse](https://evolify-artefacts.github.io/evolify-arcade/eclipse/) | Encercle les jetons pour les retourner | 1 ou 2 | [`eclipse/`](eclipse/) |
 | [Labyrinth](https://evolify-artefacts.github.io/evolify-arcade/labyrinth/) | Traverse avant les autres | 1 à 4 | [`labyrinth/`](labyrinth/) |
 | [Incognito](https://evolify-artefacts.github.io/evolify-arcade/incognito/) | Qui n’a pas le même mot ? | 3 à 20 | [`incognito/`](incognito/) |
-| [Bluff](https://evolify-artefacts.github.io/evolify-arcade/bluff/) | Le Perudo en 3D | 2 à 8 | [`bluff/`](bluff/) |
-| [Fleet](https://evolify-artefacts.github.io/evolify-arcade/fleet/) | La bataille navale en 3D | 1 ou 2 | [`fleet/`](fleet/) |
-| [Midnight](https://evolify-artefacts.github.io/evolify-arcade/midnight/) | Le Loup-Garou sans cartes | 4 à 16 | [`midnight/`](midnight/) |
+| [Bluff](https://evolify-artefacts.github.io/evolify-arcade/bluff/) | Des dés cachés et des menteurs | 2 à 8 | [`bluff/`](bluff/) |
+| [Fleet](https://evolify-artefacts.github.io/evolify-arcade/fleet/) | Des navires à couler, en 3D | 1 ou 2 | [`fleet/`](fleet/) |
+| [Midnight](https://evolify-artefacts.github.io/evolify-arcade/midnight/) | Chaque nuit, le village perd quelqu’un | 4 à 16 | [`midnight/`](midnight/) |
 | [Aplomb](https://evolify-artefacts.github.io/evolify-arcade/aplomb/) | Quatre jetons alignés, seize modes | 1 ou 2 | [`aplomb/`](aplomb/) |
 | [After](https://evolify-artefacts.github.io/evolify-arcade/after/) | Onze jeux de soirée, pour adultes |  | [`after/`](after/) |
 | [La Cave](https://evolify-artefacts.github.io/evolify-arcade/la-cave/) | Le suivi de vos parties de poker |  | [`la-cave/`](la-cave/) |
@@ -27,6 +27,8 @@ After, La Cave et Scoreboard sont des copies. Leurs dépôts d'origine restent l
 ## Comment c'est rangé
 
 Un dossier par jeu, autonome, avec son README. `jeux.json` liste les jeux publiés, `accueil/` contient la page d'accueil.
+
+Dans `jeux.json`, `origine` est le nom du jeu dont chacun s'inspire, affiché entre parenthèses sur l'accueil. Pour ne plus l'afficher, il suffit de retirer ce champ : il n'est écrit nulle part ailleurs sur la page. Les images de l'aperçu sont dans `accueil/apercus/<jeu>-1.webp`, `-2`, `-3` (540 px de large, format téléphone) : l'assemblage prend celles qu'il trouve.
 
 ## Travailler sur un jeu
 

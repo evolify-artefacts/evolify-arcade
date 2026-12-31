@@ -14,24 +14,72 @@
 body{background:#3b2a6b;color:#fff4e2;font:500 1rem/1.4 "Schibsted Grotesk",system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 header,ul{max-width:1080px;margin-inline:auto}
 h1{font:400 clamp(3.4rem,17vw,9rem)/.84 Staatliches,Impact,sans-serif}
-header p{margin:14px 0 28px;max-width:34ch}
+header p{margin:14px 0 28px;max-width:36ch;text-wrap:pretty}
 ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(154px,100%),1fr));gap:26px 14px}
 @media(min-width:700px){ul{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:36px 20px}}
-a{display:block;color:inherit;text-decoration:none;border-radius:22px;-webkit-tap-highlight-color:transparent}
+li{position:relative}
+li a{display:block;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;color:inherit;text-decoration:none;border-radius:22px;-webkit-tap-highlight-color:transparent}
 img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:22px;transition:transform .18s cubic-bezier(.2,.8,.3,1)}
-a:hover img{transform:translateY(-4px)}a:active img{transform:scale(.96)}
-a:focus-visible{outline:3px solid #ffb02e;outline-offset:5px}
+li a:hover img{transform:translateY(-4px)}li a:active img{transform:scale(.96)}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb02e;outline-offset:5px}
 .t{display:block;padding:10px 2px 0}.t>*{display:block}
-b{font:400 1.65rem/1 Staatliches,Impact,sans-serif}
+b{font:400 1.65rem/1.02 Staatliches,Impact,sans-serif}b i{font-style:normal;color:#ffc65c}
 .t span{font-size:.92rem;line-height:1.3;margin-top:3px}
 small{font-size:.82rem;color:#d3caea;margin-top:3px}
-@media(prefers-reduced-motion:reduce){img{transition:none}}
+.voir{position:absolute;right:0;top:0;width:52px;height:52px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;border-radius:22px}
+.voir svg{width:36px;height:36px;padding:7px;border-radius:50%;background:#1d1830;fill:none;stroke:#fff4e2;stroke-width:2.200;stroke-linejoin:round}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:none;max-height:100dvh;background:#fff4e2;color:#1d1830;border-radius:26px 26px 0 0;overflow:hidden auto;overscroll-behavior:contain}
+dialog[open]{animation:monte .3s cubic-bezier(.2,.9,.3,1)}dialog::backdrop{background:#160e2ec9}
+@keyframes monte{from{transform:translateY(60px);opacity:0}}
+.tete{display:flex;align-items:start;gap:12px;padding:18px 8px 12px 20px}.tete div{flex:1;min-width:0}.tete b{font-size:2.1rem;display:block}.tete b i{color:#a83a1c}.tete p{margin-top:5px;line-height:1.3}
+.fermer{width:48px;height:48px;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;border-radius:14px}.fermer svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round}
+.vues{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 max(20px,calc(50% - 21dvh))}.vues::-webkit-scrollbar{display:none}
+.vues img{height:min(56dvh,560px);width:auto;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:18px;flex:none;scroll-snap-align:center;background:#e6d8c0}
+.points{display:flex;justify-content:center;gap:7px;padding:12px}.points i{width:8px;height:8px;border-radius:9px;background:#1d183040;transition:width .2s}.points .la{width:22px;background:#1d1830}
+.jouer{display:block;margin:0 20px max(20px,env(safe-area-inset-bottom));padding:15px;border-radius:16px;background:#c93d18;color:#fff;text-align:center;text-decoration:none;font:400 1.5rem/1 Staatliches,Impact,sans-serif}
+@media(min-width:700px){dialog{margin:auto;width:fit-content;min-width:440px;border-radius:26px}.vues{padding:0 20px;justify-content:center}.points{visibility:hidden;padding:6px}}
+@media(prefers-reduced-motion:reduce){img,.points i{transition:none}dialog[open]{animation:none}}
 </style>
 </head>
 <body>
-<header><h1>Evolify Arcade</h1><p>Des jeux à partager, gratuits et sans compte. Choisis, ça s’ouvre tout de suite.</p></header>
+<header><h1>Evolify Arcade</h1><p>Des jeux à partager, gratuits et sans compte. Touche un jeu pour y jouer, reste appuyé dessus pour un aperçu.</p></header>
 <main><ul>
 <!--JEUX-->
 </ul></main>
+<dialog aria-labelledby="nom">
+<div class="tete"><div><b id="nom"></b><p id="quoi"></p></div><button class="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div class="vues" tabindex="0" aria-label="Images du jeu"></div><div class="points" aria-hidden="true"></div>
+<a class="jouer">Jouer</a>
+</dialog>
+<script>
+/* aperçu : appui long sur un jeu, ou bouton en forme d'œil */
+const D = document.querySelector('dialog'), V = D.querySelector('.vues'), P = D.querySelector('.points'), calme = matchMedia('(prefers-reduced-motion:reduce)');
+let attente = 0, defile = 0, long = false, x0 = 0, y0 = 0;
+const actuelle = () => { const m = V.scrollLeft + V.clientWidth / 2; let k = 0, e = 1e9; [...V.children].forEach((i, n) => { const d = Math.abs(i.offsetLeft - V.offsetLeft + i.offsetWidth / 2 - m); if (d < e) { e = d; k = n; } }); return k; };
+const montrer = n => { const i = V.children[n]; V.scrollTo({ left: i.offsetLeft - V.offsetLeft + i.offsetWidth / 2 - V.clientWidth / 2, behavior: calme.matches ? 'auto' : 'smooth' }); };
+const arreter = () => clearInterval(defile);
+function ouvrir(a) {
+  D.querySelector('#nom').innerHTML = a.querySelector('b').innerHTML;
+  D.querySelector('#quoi').textContent = [...a.querySelectorAll('.t > span, .t > small')].map(e => e.textContent).join(' · ');
+  D.querySelector('.jouer').href = a.href; const id = a.getAttribute('href').slice(0, -1), n = +a.dataset.vues;
+  V.replaceChildren(...Array.from({ length: n }, (_, i) => Object.assign(new Image(), { src: `apercus/${id}-${i + 1}.webp`, alt: `Image ${i + 1} sur ${n}`, draggable: false })));
+  P.replaceChildren(...Array.from({ length: n }, (_, i) => Object.assign(document.createElement('i'), { className: i ? '' : 'la' })));
+  D.showModal(); V.scrollLeft = 0; arreter();
+  if (!calme.matches) defile = setInterval(() => montrer((actuelle() + 1) % n), 2400);
+}
+V.addEventListener('scroll', () => { const k = actuelle(); [...P.children].forEach((p, i) => p.classList.toggle('la', i === k)); }, { passive: true });
+for (const e of ['pointerdown', 'wheel', 'keydown']) V.addEventListener(e, arreter, { passive: true });
+D.addEventListener('close', arreter);
+D.querySelector('.fermer').onclick = () => D.close();
+D.addEventListener('click', e => { if (e.target === D && !long) D.close(); });
+const L = document.querySelector('ul'), lacher = () => clearTimeout(attente);
+L.addEventListener('pointerdown', e => { long = false; const a = e.target.closest('a[data-vues]'); if (!a || e.button) return; x0 = e.clientX; y0 = e.clientY; lacher(); attente = setTimeout(() => { long = true; navigator.vibrate?.(12); ouvrir(a); }, 420); });
+addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) lacher(); }, { passive: true });
+/* le doigt qui se lève après l'appui long ne doit ni lancer le jeu ni refermer l'aperçu */
+for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { lacher(); if (long) setTimeout(() => { long = false; }, 350); });
+addEventListener('click', e => { if (long) { e.preventDefault(); e.stopPropagation(); } }, true);
+L.addEventListener('contextmenu', e => { if (e.pointerType !== 'mouse' && e.target.closest('a[data-vues]')) e.preventDefault(); });
+L.addEventListener('click', e => { const b = e.target.closest('.voir'); if (b) ouvrir(b.previousElementSibling); });
+</script>
 </body>
 </html>
