@@ -95,13 +95,17 @@ La nuit, tous les téléphones montrent le même écran : la question du rôle, 
 | `src/engine` | règles, joueurs simulés, format des messages. Ni écran, ni réseau |
 | `src/net` | relais, WebRTC, salle Claude, chiffrement. Ne connaît pas les règles |
 | `src/scene` | rendu WebGL 2 : papier découpé, lumière, caméra, univers |
-| `src/audio` | sons et musique calculés, voix de l'appareil |
+| `src/audio` | musique et bruitages calculés ; conteur et bêtes enregistrés (`banque.ts`) |
 | `src/content` | silhouettes, rôles dessinés, textes des univers |
 | `src/ui`, `src/app.tsx` | écrans React et mise en scène |
 | `src/table.ts` | relie le tout, chez l'hôte comme chez l'invité |
 | `src/store.ts` | ce qui est gardé sur l'appareil |
 
-La narration parlée utilise la synthèse vocale du téléphone, si une voix française y est installée. Le jeu fonctionne hors ligne une fois ouvert (un seul téléphone, ou en direct sur le même Wi-Fi). Les animations se règlent (aucune, courtes, complètes) ; le réglage du système qui réduit les mouvements est suivi à la première ouverture. Sans WebGL 2, les fenêtres sont dessinées en SVG.
+Le conteur est une voix enregistrée à l'avance et livrée avec le jeu (`public/voix`), donc sans service en ligne pendant la partie. Il ne dit pas les prénoms : l'écran les affiche, et la phrase dite les contourne (`src/content/conteur.ts`). Si un enregistrement manque, la voix de l'appareil prend le relais. Pour refaire les enregistrements après avoir changé un texte, voir `outils/voix/conteur.py` ; un test vérifie que chaque phrase a le sien.
+
+La nuit, rien de ce qu'on entend ne dépend de ce qui se passe : les bêtes crient au hasard, les loups mangent bruyamment même s'ils n'ont choisi personne, et les touchers sont muets quand le téléphone est au centre.
+
+Le jeu fonctionne hors ligne une fois ouvert (un seul téléphone, ou en direct sur le même Wi-Fi). Les animations se règlent (aucune, courtes, complètes) ; le réglage du système qui réduit les mouvements est suivi à la première ouverture. Sans WebGL 2, les fenêtres sont dessinées en SVG.
 
 `npm run artefact` prépare `dist-artefact/`, la version publiée dans Claude. Elle relie les téléphones par la salle de l'artefact, car WebRTC et les relais y sont bloqués.
 

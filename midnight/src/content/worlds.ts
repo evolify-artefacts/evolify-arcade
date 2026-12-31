@@ -1,5 +1,5 @@
 /* MIDNIGHT — les mots de chaque univers : rôles, gestes de la nuit, narration. {n} : un prénom, {l} : plusieurs. */
-import type { Job, Moon, Role } from '../engine/rules.ts';
+import type { Job, Moon, Role } from '../engine/rules.ts'; import { DITS, DITS_LG } from './conteur.ts';
 export interface RoleText { n: string; /** avec son article */ a: string; d: string }
 export interface World {
   lieu: string; pitch: string; camp: { v: string; s: string }; r: Partial<Record<Role, RoleText>> & Record<'v' | 's', RoleText>; ask: Partial<Record<Job, string>>; calm: string;
@@ -116,13 +116,14 @@ const L: Omit<World, 'lieu'> = {
   },
   ask: { b: 'Qui dévorer ? Mettez-vous d’accord.', l: 'De qui veux-tu voir la carte ?', g: 'Qui protéger cette nuit ?', w: 'Tu dors. Touche n’importe quelle fenêtre : ainsi, personne ne devine ton rôle.', o: 'Voici les deux cartes du milieu.', a: 'Désigne deux amoureux.', e: 'Touche ta fenêtre pour entrouvrir les yeux et entrevoir deux personnes, dont un loup. Touche-en une autre pour dormir.', p: '', z: '' }, calm: 'Reconnaissez-vous. Personne n’est dévoré cette nuit.',
   say: {
-    deal: ['Le village s’endort bientôt. Chacun regarde sa carte en secret.'], night: ['La nuit tombe, le village s’endort.', 'Les volets se ferment. Quelque chose gratte à la porte.', 'La lune se lève. Un hurlement, au loin.', 'Le village dort. Pas tout le monde.'], dead: ['Le village se réveille sans {n}.', 'Ce matin, {n} ne se réveille pas.', 'On a retrouvé des griffures chez {n}.'], none: ['Le village se réveille, et personne n’est mort cette nuit.'], held: [''], calmN: ['Personne n’est mort cette nuit, mais les loups se connaissent.'], talk: '',
-    day: ['Qui sont les Loups-garous ? À vous de parler.', 'Le village se réunit. Accusez, défendez-vous.'], vote: ['Le village vote. Qui éliminer ?'], tie: ['Égalité entre {l}. On revote.'], retie: ['Encore une égalité. Personne n’est éliminé.'], nobody: ['Le village n’élimine personne.'], outS: ['Bien vu : {n} était un Loup-garou.', 'Le village tenait un loup. C’était {n}.'], outV: ['{n} était du village. Terrible erreur.', 'Ce n’était pas un loup. Adieu, {n}.'], outP: [''], outX: ['Le village élimine {n}. Sa carte reste cachée.'], bell: ['{n} était le Chasseur. Son fusil est encore chargé.'], bellHit: ['Le coup part. {n} s’effondre.'], bellNo: ['Le fusil se tait. Personne d’autre ne meurt.'],
-    winV: ['Le dernier loup est mort. Le village a gagné.'], winS: ['Il n’y a plus de villageois. Les Loups-garous ont gagné.'], win0: ['Tout le monde est mort. Personne ne gagne.'], winP: [''],
+    deal: ['Le village s’endort bientôt. Chacun regarde sa carte en secret.', 'Approchez, et tendez l’oreille. Il y a des loups dans ce village. Regardez votre carte, et n’en dites rien.', 'Il était une fois un village où l’on ne dormait plus. Chacun découvre sa carte, en secret.'], night: ['La nuit tombe, le village s’endort.', 'Les volets se ferment. Quelque chose gratte à la porte.', 'La lune se lève. Un hurlement, au loin.', 'Le village dort. Pas tout le monde.', 'Le vent tombe d’un coup. Même les chiens se taisent.', 'On souffle les bougies, on pousse les verrous. Trop tard, peut-être.', 'Minuit sonne au clocher. Des pas s’approchent, sans se presser.', 'Encore une nuit. Et quelque part, une faim qui se réveille.'], dead: ['Le village se réveille sans {n}.', 'Ce matin, {n} ne se réveille pas.', 'On a retrouvé des griffures chez {n}.'], none: ['Le village se réveille, et personne n’est mort cette nuit.', 'Le coq chante. On se compte, et personne ne manque.', 'Des traces de pattes partout, mais tout le monde est là.'], held: [''], calmN: ['Personne n’est mort cette nuit, mais les loups se connaissent.'], talk: '',
+    day: ['Qui sont les Loups-garous ? À vous de parler.', 'Le village se réunit. Accusez, défendez-vous.', 'Tout le monde sur la place. Quelqu’un ment, et il ment bien.', 'Regardez-vous dans les yeux. Lequel d’entre vous a mal dormi ?', 'Le soleil est haut, les langues se délient. Qui commence ?'], vote: ['Le village vote. Qui éliminer ?', 'Assez parlé. Le village doit choisir.', 'L’heure du vote a sonné. Ne vous trompez pas.'], tie: ['Égalité entre {l}. On revote.'], retie: ['Encore une égalité. Personne n’est éliminé.'], nobody: ['Le village n’élimine personne.'], outS: ['Bien vu : {n} était un Loup-garou.', 'Le village tenait un loup. C’était {n}.'], outV: ['{n} était du village. Terrible erreur.', 'Ce n’était pas un loup. Adieu, {n}.'], outP: [''], outX: ['Le village élimine {n}. Sa carte reste cachée.'], bell: ['{n} était le Chasseur. Son fusil est encore chargé.'], bellHit: ['Le coup part. {n} s’effondre.'], bellNo: ['Le fusil se tait. Personne d’autre ne meurt.'],
+    winV: ['Le dernier loup est mort. Le village a gagné.', 'Plus un hurlement dans la nuit. Le village peut enfin dormir.'], winS: ['Il n’y a plus de villageois. Les Loups-garous ont gagné.', 'Le village est vide. Les Loups-garous ont mangé tout le monde.'], win0: ['Tout le monde est mort. Personne ne gagne.'], winP: [''],
   },
 };
 /** ce qui n'existe qu'au Loup-Garou */
 export const LG = {
+  loups: 'Le village dort. Les loups sortent.', sorciere: 'La Sorcière ouvre ses volets.', essai: 'La nuit tombe sur le village. Fermez les yeux, je m’occupe du reste.',
   el: ['Le village choisit son Capitaine. Sa voix comptera double.'], elTie: ['Égalité entre {l}. On revote.'], cap: ['{n} devient Capitaine. Sa voix compte double.'], capSort: ['Le sort désigne {n}. Sa voix compte double.'], heir: ['{n} était Capitaine. À qui passe l’écharpe ?'], judge: ['Égalité entre {l}. Au Capitaine de trancher.'], verdict: ['{n}, c’est à toi de trancher.'], idiot: ['{n} est l’Idiot du village ! On lui pardonne, mais ce vote était le dernier.'], sad: ['{n} meurt de chagrin.'], winA: ['Il ne reste que deux amoureux, un loup et une proie. L’amour a gagné.'], nopow: 'Le village a tué l’Ancien : plus personne n’a de pouvoir, sauf les loups.',
   winC: 'Les loups sont aussi nombreux que les autres. Les Loups-garous ont gagné.',
   /** la voix du maître du jeu, quand le téléphone est au centre et que tout le monde ferme les yeux */
@@ -137,8 +138,22 @@ export const LUNES: Record<Moon, { n: string; d: string }> = {
 };
 const VOY = /^[aeiouyhàâäéèêëîïôöùûü]/i;
 /** met le prénom dans la phrase, avec l'élision : « la lampe d’Inès » */
-export const fill = (s: string, n = '', l = '') => s.replace(/\b([dD])e \{n\}/g, VOY.test(n) ? '$1’' + n : '$1e ' + n).replace(/\{n\}/g, n).replace('{l}', l);
+export const fill = (s: string, n = '', l = '') => { const t = rempli(s, n, l); if (t !== s) { if (MODELE.size > 60) MODELE.clear(); MODELE.set(t, s); } return t; };
+/** la phrase d'origine, avant qu'on y mette un prénom : c'est elle que le conteur a enregistrée */
+const MODELE = new Map<string, string>(); export const modele = (t: string) => MODELE.get(t) ?? t;
+const rempli = (s: string, n: string, l: string) => s.replace(/\b([dD])e \{n\}/g, VOY.test(n) ? '$1’' + n : '$1e ' + n).replace(/\{n\}/g, n).replace('{l}', l);
 export const de = (n: string) => (VOY.test(n) ? 'd’' : 'de ') + n;
 /** même phrase sur tous les téléphones : le choix dépend de la partie, pas du hasard */
 export const line = (l: string[], k: number) => l[Math.abs(k) % l.length];
 export const seedOf = (sid: string, night: number, game: number) => [...sid].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) % 9973 + night * 7 + game * 3;
+/* ——— le conteur : ce qui est enregistré, paquet par paquet ——— */
+/** chaque phrase affichée, et ce que dit la voix */
+export function paquet(id: string): [affiche: string, dit: string][] {
+  const say = (id === 'loup' ? L : W[id]).say as unknown as Record<string, string | string[]>, D = DITS[id] as Record<string, string[]>, out: [string, string][] = [], add = (l: string[], d?: string[]) => l.forEach((t, i) => { if (!t) return; const x = d?.[i] ?? t; if (/[{]/.test(x)) throw new Error('sans voix : ' + t); out.push([t, x]); });
+  for (const [k, v] of Object.entries(say)) if (k !== 'talk') add(Array.isArray(v) ? v : [v], D[k]);
+  if (id === 'loup') for (const [k, v] of Object.entries(LG)) if (k !== 'nopow') add(typeof v === 'string' ? [v] : Array.isArray(v) ? v : Object.values(v), DITS_LG[k]);
+  return out;
+}
+export const PAQUETS = ['loup', ...Object.keys(W)];
+/** petite empreinte d'une phrase : le nom de son enregistrement */
+export const cle = (t: string) => { let h = 5381; for (const c of t.replace(/\u2060/g, '')) h = (h * 33 ^ c.codePointAt(0)!) >>> 0; return h.toString(36); };

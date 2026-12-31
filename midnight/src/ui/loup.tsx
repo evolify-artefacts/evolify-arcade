@@ -27,15 +27,15 @@ export function Centre({ c, say }: { c: C; say: string }) {
   const { P, t } = c, [pas, setPas] = useState(-1), [role, setRole] = useState<Role | ''>(''), [vu, setVu] = useState<Role | null>(null), [nb, setNb] = useState(0), ouvre = useRef<(() => void) | null>(null), go = (r: Role | '') => { setRole(r); if (!r) { ouvre.current?.(); ouvre.current = null; } };
   useEffect(() => { t.busy = true; return () => { t.busy = false; voice.stop(); }; }, []);
   /* la nuit entière, dans l'ordre de la règle */
-  useEffect(() => { if (pas < 0) return; let live = true; void (async () => {
+  useEffect(() => { if (pas < 0) return; let live = true; sound.silence(true); void (async () => {
     const X = t.S!, dire = async (x: string) => { if (live) await voice.tell(x); }, L: Role[] = X.st === 0 ? ['o', 'a'] : X.st === 2 ? ['w'] : ['l', 'g', 's'];
-    if (P.st === 0 || (P.st === 1 && !(P.night === 1 && (P.comp.includes('o') || P.comp.includes('a'))))) { await dire(LG.dodo); await pause(2.5); } else await pause(.8);
-    for (const r of L) { if (!live || !t.S) return; if (r !== 's' && !called(t.S, r)) continue; setVu(null); setNb(n => n + 1); await dire(LG.debout[r]); if (!live) return; const p = quiJoue(t.S, r); if (p < 0) await pause(5 + Math.random() * 4); else { const f = new Promise<void>(ok => { ouvre.current = ok; }); go(r); await f; } if (!live) return; setVu(null); await dire(LG.couche[r]); await pause(2.4); }
+    if (P.st === 0 || (P.st === 1 && !(P.night === 1 && (P.comp.includes('o') || P.comp.includes('a'))))) { await dire(LG.dodo); if (!live) return; sound.hurle(.8); await pause(5); } else await pause(.8);
+    for (const r of L) { if (!live || !t.S) return; if (r !== 's' && !called(t.S, r)) continue; setVu(null); setNb(n => n + 1); await dire(LG.debout[r]); if (!live) return; if (r === 's') sound.gronde(); const p = quiJoue(t.S, r); if (p < 0) await pause(5 + Math.random() * 4); else { const f = new Promise<void>(ok => { ouvre.current = ok; }); go(r); await f; } if (!live) return; setVu(null); await dire(LG.couche[r]); if (!live) return; /* ils mangent toujours, même s'ils n'ont choisi personne : le bruit ne dit rien */ if (r === 's' && !calm(P)) { sound.repas(.9); await pause(5); } else await pause(2.4); }
     if (!live) return; const re = X.st === 0; if (re) await dire(LG.relis); t.fais((s: State) => { dorment(s, 'z', 'w', 'e', 'p', 'o', 'a', 'l', 'g', 'b'); }); t.busy = false; t.step();
-  })(); return () => { live = false; }; }, [pas]);
+  })(); return () => { live = false; sound.silence(false); }; }, [pas]);
   /* au retour d'une étape de la nuit, la voix reprend seule */
   useEffect(() => { if (P.st === 2) setPas(0); }, []);
-  if (pas < 0) return <><Fenetres g={c.g()} /><Dock h={say}><p>Posez le téléphone au milieu, écran vers le haut. {voice.has && store.d.voice ? 'La voix appelle chaque rôle.' : 'Sans voix sur cet appareil, choisissez « De main en main » dans les réglages de la partie.'}</p><Btn k="p big" on={() => setPas(0)}>Tout le monde ferme les yeux</Btn></Dock></>;
+  if (pas < 0) return <><Fenetres g={c.g()} /><Dock h={say}><p>Posez le téléphone au milieu, écran vers le haut. {store.d.voice && store.d.sound ? 'Montez le son : le conteur appelle chaque rôle.' : 'La voix du conteur est coupée. Remettez-la dans les réglages, ou choisissez « De main en main » en préparant la partie.'}</p><Btn k="p big" on={() => setPas(0)}>Tout le monde ferme les yeux</Btn></Dock></>;
   const p = role ? quiJoue(t.S!, role) : -1; return role && p >= 0 ? <Geste key={role + nb} c={c} p={p} r={role} vu={vu} setVu={setVu} fin={() => go('')} /> : <><Fenetres g={c.g()} names={false} /><Dock h="Chut…"><p>Le village dort. Garde les yeux fermés.</p></Dock></>;
 }
 function Geste({ c, p, r, vu, setVu, fin }: { c: C; p: number; r: Role; vu: Role | null; setVu: (r: Role) => void; fin: () => void }) {

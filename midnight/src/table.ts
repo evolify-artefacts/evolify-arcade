@@ -1,10 +1,10 @@
 /* MIDNIGHT — la table : relie les règles, les joueurs simples de l'essai et la liaison entre téléphones. L'interface ne fait que lire et demander.
    Un seul appareil connaît tout (celui de l'hôte) ; chaque autre reçoit ce qui est public et, chiffré pour lui seul, son propre secret. */
-import { type Act, act, blows, campOf, type Cfg, create, handVote, leave, next, nightReady, type Player, type Pub, pub, type Secret, secret, type State } from './engine/rules.ts'; import { gagne } from './engine/loup.ts'; import { packPs, packPub, type Packed } from './engine/wire.ts'; import { decide, type Memory, type Say, speak } from './engine/bot.ts'; import { store, won } from './store.ts'; import { voice } from './audio/sound.ts'; import { type Hub, now } from './net/hub.ts';
+import { type Act, act, blows, campOf, type Cfg, create, handVote, leave, next, nightReady, type Player, type Pub, pub, type Secret, secret, type State } from './engine/rules.ts'; import { gagne } from './engine/loup.ts'; import { packPs, packPub, type Packed } from './engine/wire.ts'; import { decide, type Memory, type Say, speak } from './engine/bot.ts'; import { store, won } from './store.ts'; import { type Hub, now } from './net/hub.ts';
 export interface Wire { P: Packed | null; ps: unknown[]; on: string[]; host: string; uni?: string; cfg?: unknown; /** millisecondes de débat restantes */ left?: number }
 export type Mode = 'passe' | 'solo' | 'host' | 'guest';
 /** un seul téléphone : posé au centre, une voix appelle les rôles ; sinon il passe de main en main */
-export const centre = () => store.d.nuit ? store.d.nuit === 'centre' : voice.has;
+export const centre = () => store.d.nuit !== 'main';
 export class Table {
   P: Pub; hub: Hub<Wire, Secret> | null = null; on: string[] = []; host = ''; dead = false; /** fin du débat, en temps de cet appareil */ until = 0; sent = false; uni = store.d.uni; /** paroles des joueurs simples, pour l'essai */ says: Say[] = []; seats = 0; fresh = true; /** partie reprise : on ne rejoue pas l'annonce */ revu = false; /** sur un seul téléphone : quelqu'un lit encore son secret, la nuit attend */ busy = false;
   /** gestes d'un seul téléphone au centre */ fais(f: (S: State) => void) { if (this.S) { f(this.S); this.S.n++; this.commit(); } }

@@ -1,4 +1,4 @@
-/* MIDNIGHT — la sortie audio, partagée par la musique et les bruitages. Tout est calculé, aucun fichier son. */
+/* MIDNIGHT — la sortie audio, partagée par la musique et les bruitages. */
 export const A: { ac: AudioContext | null; out: GainNode; fx: GainNode; mus: GainNode; lp: BiquadFilterNode; wet: GainNode; on: boolean; vol: number; music: number } = { ac: null, on: true, vol: .7, music: .6 } as never;
 export function audio(): AudioContext | null {
   if (A.ac || !A.on) return A.ac; const X = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!X) return null; let ac: AudioContext; try { ac = A.ac = new X({ latencyHint: 'interactive' }); } catch { return null; }
@@ -6,7 +6,8 @@ export function audio(): AudioContext | null {
   A.out = g(A.vol, lim); A.fx = g(1, A.out); A.lp = ac.createBiquadFilter(); A.lp.type = 'lowpass'; A.lp.frequency.value = 18000; A.lp.Q.value = .8; A.lp.connect(A.out); A.mus = g(A.music, A.lp);
   const n = ac.sampleRate * 1.1 | 0, ir = ac.createBuffer(2, n, ac.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { l += (Math.random() * 2 - 1 - l) * .3; d[i] = l * (1 - i / n) ** 3.2; } } const v = ac.createConvolver(); v.buffer = ir; A.wet = g(.34, v); v.connect(A.out); return ac;
 }
-export const unlock = () => { const a = audio(); if (a?.state === 'suspended') void a.resume().catch(() => { }); };
+/** sur iPhone, le bouton silencieux coupait le jeu : on se déclare comme un lecteur */
+export const unlock = () => { try { const n = navigator as unknown as { audioSession?: { type: string } }; if (n.audioSession && A.on) n.audioSession.type = 'playback'; } catch { /* */ } const a = audio(); if (a?.state === 'suspended') void a.resume().catch(() => { }); };
 export const live = () => A.on && A.ac?.state === 'running';
 const buf: Record<string, AudioBuffer> = {};
 /** calcule un son une seule fois */
