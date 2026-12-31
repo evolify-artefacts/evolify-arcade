@@ -1,0 +1,15 @@
+/* SHÉRIF — les joueurs, gardés sur cet appareil */
+import { useState } from 'react'; import { GENS, persoName, COATS, HATS, rndLook } from '../content/persos.ts'; import { nameOf, store, type Prof } from '../store.ts'; import { Ava, Btn, Icon, Sheet, tap, useStore } from './kit.tsx';
+export const newProf = () => { const d = store.d, p: Prof = { id: store.uid(), name: '', ...rndLook(d.profiles.map(x => x.an)) }; store.up({ profiles: [...d.profiles, p] }); return p; };
+export const Swatches = ({ v, on }: { v: string; on: (c: string) => void }) => <div className="couleurs" role="group" aria-label="Couleur">{COATS.map(c => <button key={c.id} aria-label={c.n} aria-pressed={c.id === v} onClick={tap(() => on(c.id))}><i style={{ background: c.c }} /></button>)}</div>;
+export const Animals = ({ p, on }: { p: Prof; on: (o: Partial<Prof>) => void }) => <div className="avs">{GENS.map(a => <button key={a.id} aria-label={a.n} aria-pressed={a.id === p.an} onClick={tap(() => on({ an: a.id }))}><Ava p={{ an: a.id, co: p.co, ac: 'rien' }} s={70} /></button>)}</div>;
+export const Hats = ({ p, on }: { p: Prof; on: (o: Partial<Prof>) => void }) => <div className="avs">{HATS.map(a => <button key={a.id} aria-label={a.n} aria-pressed={a.id === p.ac} onClick={tap(() => on({ ac: a.id }))}><Ava p={{ an: p.an, co: p.co, ac: a.id }} s={70} /></button>)}</div>;
+export function PlayerSheet({ cur, title, taken, pick, close, edit: e0 }: { cur: string; title: string; taken: string[]; pick: (id: string) => void; close: () => void; edit?: boolean }) {
+  const d = useStore(), [edit, setEdit] = useState<string | null>(e0 ? cur : null), [direct] = useState(!!e0);
+  if (edit) { const p = store.prof(edit), end = () => { if (direct) close(); else setEdit(null); }, set = (o: Partial<Prof>) => store.setProf(p.id, o); return <Sheet title="Ton joueur" close={end} foot={<Btn k="p" on={end}>Terminé</Btn>}>
+    <div className="toi"><Ava p={p} s={104} /><label className="field"><span>Prénom</span><input id="prenom" maxLength={12} value={p.name} placeholder={persoName(p.an)} autoComplete="off" onChange={e => set({ name: e.target.value })} /></label></div>
+    <Animals p={p} on={set} /><Swatches v={p.co} on={co => set({ co })} /><h2>Chapeau</h2><Hats p={p} on={set} />
+    {d.profiles.length > 1 && p.id !== d.me && <Btn i="trash" on={() => { store.up({ profiles: d.profiles.filter(x => x.id !== p.id), table: d.table.filter(x => x !== p.id) }); end(); }}>Supprimer</Btn>}</Sheet>; }
+  return <Sheet title={title} close={close} foot={<Btn i="plus" on={() => { const p = newProf(); pick(p.id); setEdit(p.id); }}>Nouveau joueur</Btn>}>
+    <ul className="plist">{d.profiles.map(p => <li key={p.id} className={p.id === cur ? 'on' : ''}><button disabled={p.id !== cur && taken.includes(p.id)} onClick={tap(() => { pick(p.id); close(); })}><Ava p={p} s={52} /><b>{nameOf(p)}</b>{p.id === cur ? <Icon n="check" /> : taken.includes(p.id) && <small>déjà là</small>}</button><button className="ed" onClick={tap(() => setEdit(p.id))}>Modifier</button></li>)}</ul></Sheet>;
+}

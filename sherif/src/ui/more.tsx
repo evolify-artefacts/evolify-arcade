@@ -1,0 +1,42 @@
+/* SHÉRIF — règles, réglages, parties passées */
+import { useState } from 'react'; import { modeName, store } from '../store.ts'; import { Ava, Btn, Page, Seg, Slider, Place, Star, Switch, Tile, useStore } from './kit.tsx';
+/** le déroulé d'une manche, en cinq lignes ; ph : où on en est */
+const MEMO: [string[], string, string][] = [[['pose'], 'Tout le monde pose', 'Chacun met un jeton face cachée : un chapeau ou sa balle.'], [['tour'], 'Poser ou parier', 'À ton tour, pose un autre jeton, ou parie que tu peux en retourner plusieurs sans tomber sur une balle.'], [['mise'], 'Monter ou passer', 'Les autres annoncent un plus grand nombre, ou passent.'], [['leve'], 'Retourner', 'Le plus gros parieur retourne d’abord toute sa pile. Ensuite, il choisit chez les autres, toujours le jeton du dessus.'], [['perte', 'nomme', 'bilan', 'fin'], 'Une étoile, ou une balle', 'Que des chapeaux : il gagne une étoile. Une balle : il perd un jeton.']];
+export const Memo = ({ ph = '' }: { ph?: string }) => <ol className="memo">{MEMO.map(([l, h, x]) => <li key={h} className={l.includes(ph) ? 'la' : ''}><b>{h}</b><span>{x}</span></li>)}</ol>;
+/** l'exemple à toucher : un pari de trois. D'abord sa propre pile, en entier, puis chez les autres */
+function Exemple() {
+  const H: { n: string; al: string; co: string; an: string; ac: string; v: 1 | 2 }[] = [{ n: 'Marcel', al: 'noyer', co: 'ecarlate', an: 'barman', ac: 'melon', v: 1 }, { n: 'Zoé', al: 'soleil', co: 'prune', an: 'joueuse', ac: 'plumes', v: 2 }, { n: 'Titus', al: 'cactus', co: 'rose', an: 'cactus', ac: 'sombrero', v: 1 }], [moi, setMoi] = useState(0), [o, set] = useState(-1), v = o < 0 ? 0 : H[o].v, n = moi + (v === 1 ? 1 : 0);
+  return <div className="exemple"><p role="status">{v === 2 ? 'Pan ! Zoé cachait sa balle. Tu perds un jeton.' : v ? 'Trois chapeaux : tu gagnes une étoile.' : moi < 2 ? `Tu as parié 3. Commence par ta pile${moi ? ' : encore un.' : ', en partant du dessus.'}` : 'Ta pile est retournée. Encore un : chez qui ?'}</p><div className="jauge">{[0, 1, 2].map(i => <Place key={i} s={34} k={i < n ? 'on' : v === 2 && i === n ? 'touche' : ''} />)}</div>
+    <h3 className={moi < 2 ? 'la' : ''}><i>1</i>Ta pile d’abord</h3><div className="rang">{[0, 1].map(i => <button key={i} disabled={i !== moi} aria-label="Retourner ton jeton du dessus" onClick={() => setMoi(moi + 1)}><Tile al="poker" co="turquoise" v={i < moi ? 1 : -1} s={74} /></button>)}</div>
+    <h3 className={moi > 1 && !v ? 'la' : ''}><i>2</i>Puis chez les autres, au choix</h3><ul>{H.map((h, i) => <li key={h.n}><button disabled={moi < 2 || o >= 0} aria-label={`Retourner chez ${h.n}`} onClick={() => set(i)}><Tile al={h.al} co={h.co} v={o === i ? h.v : -1} s={74} /></button><Ava p={h} s={50} m={v === 2 && i === 1 ? 'rit' : 'content'} /><b>{h.n}</b></li>)}</ul>{v > 0 && <button className="lien" onClick={() => { setMoi(0); set(-1); }}>Recommencer</button>}</div>;
+}
+export function Rules({ back, play }: { back: () => void; play?: () => void }) {
+  return <Page title="Règles" back={back} k="rules" foot={play && <Btn k="p big" on={play}>Essayer contre deux robots</Btn>}>
+    <section><h2>Tout le monde a la même chose</h2><div className="rang">{([1, 1, 1, 2] as const).map((v, i) => <Tile key={i} al="poker" co="ecarlate" v={v} s={72} />)}</div><p>Trois jetons chapeau, un jeton balle. Personne ne voit ceux des autres.</p></section>
+    <section><h2>Poser</h2><p>Chacun pose un jeton face cachée. Puis, à ton tour, tu en poses un autre sur ta pile, ou tu lances un pari.</p></section>
+    <section><h2>Parier</h2><p>« J’en retourne 3 » veut dire : je peux retourner trois jetons sans tomber sur une balle. Les autres montent ou passent. Celui qui a dit le plus grand nombre doit le faire. Un pari égal au nombre de jetons posés démarre tout de suite.</p></section>
+    <section><h2>Retourner</h2><p>Le parieur retourne d’abord toute sa pile, sans choisir. Ensuite seulement, il va chez les autres, dans l’ordre de son choix, et prend toujours le jeton du dessus. Dès qu’il a son compte de chapeaux, il s’arrête.</p><Exemple /></section>
+    <section><h2>Bluffer</h2><p>Tu peux poser ta balle et parier quand même, pour pousser quelqu’un à monter. Mais si personne ne monte, tu retournes ta propre pile, et la balle est pour toi.</p></section>
+    <section><h2>Gagner</h2><p className="ligne"><span className="stars"><Star s={38} /><Star s={38} /></span><span>Un pari réussi donne une étoile. À la deuxième, tu es le shérif : tu gagnes.</span></p></section>
+    <section><h2>Perdre un jeton</h2><p>Touché par la balle de quelqu’un, cette personne tire un de tes jetons sans les voir. Touché par la tienne, tu choisis en secret celui que tu perds. Il quitte la partie et personne ne sait lequel c’était. Sans jeton, tu es éliminé ; le dernier en jeu gagne.</p></section>
+    <h1 className="part">Modes et réglages ajoutés</h1><p>Ils ne changent rien au jeu de base tant que tu ne les choisis pas.</p>
+    <section className="mode"><Tile al="poker" co="ecarlate" v={3} s={72} /><div><h2>Chapeau d’or</h2><p>Il remplace un de tes chapeaux et compte pour deux quand on le retourne.</p></div></section>
+    <section><h2>Longue-vue</h2><p>Une fois par partie, à la place de poser, vise la pile de quelqu’un. Tu regardes en secret le jeton du dessus. Tout le monde voit chez qui tu as regardé.</p></section>
+    <section><h2>Par équipes</h2><p>À quatre, six ou huit. Les équipes alternent autour de la table et additionnent leurs étoiles. La balle de ton équipier touche aussi.</p></section>
+    <section><h2>Express</h2><p>Une seule étoile suffit, et vingt secondes par tour.</p></section>
+    <p className="note">Le jeu de base suit les règles du jeu de bluff aux sous-bocks, tel qu’on le joue dans les cafés. « Personnaliser les règles » permet de changer chaque point et de garder tes versions. Il se joue de trois à six, comme l’original ; le mode « Grande table » l’ouvre à deux, sept ou huit.</p></Page>;
+}
+export function Settings({ back }: { back: () => void }) {
+  const d = useStore(), [ask, setAsk] = useState(false);
+  return <Page title="Réglages" back={back}>
+    <h2>Son</h2><Switch l="Son" v={d.sound} on={v => store.up({ sound: v })} />{d.sound && <><Slider id="volume" l="Volume" v={Math.round(d.vol * 100)} min={10} max={100} step={5} u=" %" on={v => store.up({ vol: v / 100 })} /><Slider id="musique" l="Musique de table" v={Math.round(d.music * 100)} min={0} max={100} step={5} u=" %" on={v => store.up({ music: v / 100 })} /></>}<Switch l="Vibrations" v={d.haptic} on={v => store.up({ haptic: v })} />
+    <h2>Ma main</h2><Switch l="Toujours visible" d="Sinon, garde le doigt dessus pour la voir. Pratique si on regarde par-dessus ton épaule." v={d.show} on={v => store.up({ show: v })} />
+    <h2>Animations</h2><Seg l="Intensité des animations" o={[[0, 'Aucune'], [1, 'Calmes'], [2, 'Vives'], [3, 'Amples']]} v={d.level} on={v => store.up({ level: v })} /><Switch l="Décor vivant" d="À couper pour garder de la batterie." v={d.ambient} on={v => store.up({ ambient: v })} />
+    <h2>Données</h2><p className="note">Tout reste sur cet appareil. Entre amis, le téléphone qui invite tient la partie et connaît tous les jetons ; chaque autre téléphone ne reçoit que les siens.</p>{!ask ? <Btn i="trash" on={() => setAsk(true)}>Tout effacer</Btn> : <Btn k="warn" on={() => store.wipe()}>Oui, effacer mes joueurs et mes parties</Btn>}
+  </Page>;
+}
+export function History({ back }: { back: () => void }) {
+  const d = useStore(), t = d.tally, pc = (a: number, b: number) => b ? `${Math.round(a / b * 100)} %` : 'aucun'; return <Page title="Parties" back={back}>{!d.hist.length ? <p className="empty">Tes parties terminées arrivent ici, avec tes paris réussis et les balles reçues.</p> : <>
+    {t.games > 0 && <dl className="flair"><div><dt>Victoires</dt><dd>{t.wins}<small> sur {t.games}</small></dd></div><div><dt>Paris</dt><dd>{pc(t.made, t.dares)}</dd><small>réussis, sur {t.dares}</small></div><div><dt>Touchés</dt><dd>{t.shots}</dd><small>par ta balle, et toi {t.ouch} fois</small></div></dl>}
+    <ul className="hist">{d.hist.map(h => <li key={h.id}><span className="duo">{h.r.slice(0, 4).map((p, i) => <Ava key={i} p={p} s={i ? 34 : 50} m={i ? 'triste' : 'rit'} />)}</span><span><b>{h.won ? 'Gagnée' : `${h.r[0]?.name} gagne`}</b><small>{modeName(h.mode)}, {h.rd} manche{h.rd > 1 ? 's' : ''}, {new Date(h.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</small></span></li>)}</ul></>}</Page>;
+}

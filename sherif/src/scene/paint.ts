@@ -1,0 +1,21 @@
+/* SHÉRIF — les matières : petits tableaux calculés (couleur et relief), sans aucune image extérieure. */
+import * as T from 'three';
+export type Px = (x: number, y: number) => number;
+export const canvas = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })!]; };
+const hash = (x: number, y: number, s: number) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const sm = (t: number) => t * t * (3 - 2 * t);
+/** bruit doux qui se répète tous les px × py carreaux */
+export const noise = (x: number, y: number, px: number, py: number, s = 1) => { const X = Math.floor(x), Y = Math.floor(y), u = sm(x - X), v = sm(y - Y), w = (a: number, b: number) => hash(((a % px) + px) % px, ((b % py) + py) % py, s); const a = w(X, Y), b = w(X + 1, Y), c = w(X, Y + 1), d = w(X + 1, Y + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+export const fbm = (u: number, v: number, fx: number, fy: number, o = 4, s = 1) => { let r = 0, a = .5, t = 0; for (let i = 0; i < o; i++) { r += a * noise(u * fx, v * fy, fx, fy, s + i * 7); t += a; a *= .5; fx *= 2; fy *= 2; } return r / t; };
+/** cellules : distance au point le plus proche et au suivant */
+export const cells = (u: number, v: number, n: number, s = 1): [number, number, number] => { const x = u * n, y = v * n, X = Math.floor(x), Y = Math.floor(y); let a = 9, b = 9, id = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const cx = ((X + i) % n + n) % n, cy = ((Y + j) % n + n) % n, dx = X + i + hash(cx, cy, s) - x, dy = Y + j + hash(cx, cy, s + 3) - y, d = Math.hypot(dx, dy); if (d < a) { b = a; a = d; id = hash(cx, cy, s + 9); } else if (d < b) b = d; } return [a, b, id]; };
+export const rgb = (h: string): [number, number, number] => { const v = parseInt(h.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
+export const mix = (a: string, b: string, t: number) => { const A = rgb(a), B = rgb(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+/** remplit pixel à pixel : u, v entre 0 et 1 */
+export function fill(x: CanvasRenderingContext2D, f: (u: number, v: number) => [number, number, number]) { const { width: w, height: h } = x.canvas, d = x.getImageData(0, 0, w, h), o = d.data; for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const c = f(i / w, j / h); o[k] = c[0]; o[k + 1] = c[1]; o[k + 2] = c[2]; o[k + 3] = 255; } x.putImageData(d, 0, 0); }
+/** mélange deux couleurs selon une fonction */
+export const duo = (a: string, b: string, f: Px) => { const A = rgb(a), B = rgb(b); return (u: number, v: number): [number, number, number] => { const t = Math.max(0, Math.min(1, f(u, v))); return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]; }; };
+/** relief (hauteurs) vers carte de normales */
+export function normals(H: Float32Array, w: number, h: number, k: number, wrap = true): T.DataTexture { const o = new Uint8Array(w * h * 4), at = (x: number, y: number) => H[(wrap ? (y + h) % h : Math.max(0, Math.min(h - 1, y))) * w + (wrap ? (x + w) % w : Math.max(0, Math.min(w - 1, x)))]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (at(x - 1, y) - at(x + 1, y)) * k, dy = (at(x, y - 1) - at(x, y + 1)) * k, l = 1 / Math.hypot(dx, dy, 1), i = ((h - 1 - y) * w + x) * 4; o[i] = 127.5 + 127.5 * dx * l; o[i + 1] = 127.5 - 127.5 * dy * l; o[i + 2] = 127.5 + 127.5 * l; o[i + 3] = 255; } const t = new T.DataTexture(o, w, h); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; if (wrap) t.wrapS = t.wrapT = T.RepeatWrapping; return t; }
+export const heights = (w: number, h: number, f: Px) => { const H = new Float32Array(w * h); for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) H[k] = f(i / w, j / h); return H; };
+export const tex = (c: HTMLCanvasElement, rep = false) => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
