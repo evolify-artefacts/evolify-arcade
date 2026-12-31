@@ -40,3 +40,9 @@ test('300 parties de robots : elles finissent, sans perdre une carte', () => {
   D.sort((a, b) => a - b); console.log(`   manches : médiane ${D[D.length >> 1] / 1000} s, 90 % sous ${D[D.length * .9 | 0] / 1000} s ; annonces justes ${ok}, fausses ${ko}, contres ${contre}`); assert.ok(D[D.length >> 1] < 90000); assert.ok(contre > 20);
 });
 test('isSquare', () => { assert.ok(isSquare(sq(12))); assert.ok(!isSquare([0, 1, 2, 4])); });
+test('tout geste accepté fait avancer le numéro de l’état, sinon les autres téléphones ne le verraient pas', () => {
+  const seen = new Set<string>(); for (let g = 0; g < 200; g++) { const n = [4, 6, 8][g % 3], r = rng(g + 500), S = create(P(n), { ...CLASSIC, faux: g % 2 ? 'points' : 'montre', tri: g % 3 ? 'rien' : 'stop', burn: g % 4 ? 'non' : 'face', letters: g % 5 === 0 }, r);
+    const go = (k: string, f: () => unknown) => { const b = S.n, j = JSON.stringify(S), ok = f(); if (JSON.stringify(S) !== j) { assert.ok(S.n > b, k); if (ok !== false) seen.add(k); } else if (ok === true) assert.fail(k + ' accepté sans effet'); };
+    for (let i = 0; i < 120 && S.ph !== 'fin'; i++) { const p = r() * n | 0, x = r(); if (S.ph === 'signe' || S.ph === 'score') { if (x < .7) go('ready', () => ready(S, p)); else go('next', () => next(S, r)); } else if (S.ph === 'compte') go('open', () => { open(S); }); else if (x < .6) go('swap', () => swap(S, p, S.hands[p][r() * 4 | 0], S.mk[r() * 4 | 0])); else if (x < .75) go('vote', () => vote(S, p)); else if (x < .88) go('sweep', () => sweep(S, 'vote', r)); else if (x < .91) go('stop', () => stop(S, r)); else if (x < .94) go('kems', () => call(S, 'kems', p)); else if (x < .96) go('double', () => call(S, 'double', p)); else go('contre', () => call(S, 'contre', p, r() * n / 2 | 0)); } }
+  assert.deepEqual([...seen].sort(), ['contre', 'double', 'kems', 'next', 'open', 'ready', 'stop', 'swap', 'sweep', 'vote']);
+});
