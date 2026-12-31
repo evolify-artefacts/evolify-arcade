@@ -2,7 +2,7 @@
    Deux états : `b`, la vérité de la partie, et `d`, ce que l'écran a déjà montré. Les animations font avancer `d` coup par coup. */
 import { Battle, type Beat, type Entry, HIT, MISS, SUNK, SEA, around, beats, feed, honest, newSalt, scanOf, sealFleet, shotOf, type Saved } from './engine/battle.ts';
 import { type No, type Rules, type Ship, type Side, cellName, cellsOf, cleanRules, dice, form, type Turn, chiral, okFleet, packFleet, randomFleet, reefsOf, stormAt, stormCells, unpackFleet, why } from './engine/rules.ts';
-import { choose, type Level } from './engine/bot.ts'; import type { Stage, Vessel, W } from './scene/stage.ts'; import { shipName } from './scene/ships.ts'; import { haptic, sound } from './audio/sound.ts'; import { store, type Prof, type Resume, type Why } from './store.ts'; import type { Link } from './net/link.ts'; import { PATTERNS, TINTS, MATTERS } from './content/camo.ts'; import { heroOf } from './content/crew.ts';
+import { choose, type Level } from './engine/bot.ts'; import type { Stage, Vessel, W } from './scene/stage.ts'; import { shipName } from './scene/ships.ts'; import { haptic, sound } from './audio/sound.ts'; import { store, type Prof, type Resume, type Why } from './store.ts'; import type { Link } from './net/link.ts'; import { PATTERNS, TINTS, MATTERS } from './content/camo.ts'; import { apart, heroOf } from './content/crew.ts';
 export type Mode = 'solo' | 'passe' | 'host' | 'guest' | 'revoir';
 export type Phase = 'rideau' | 'place' | 'attente' | 'jeu' | 'fin';
 /** ce qu'un téléphone publie : jamais sa flotte avant la fin, seulement son empreinte */
@@ -10,19 +10,21 @@ export interface Pub { n: number; c: string; sh: string[]; an: string[]; rv: { f
 export interface State { v: 1; r: Rules; first: Side; n: number; sc: [number, number]; p: Prof; pub: Pub }
 export interface Kept { r: Rules; first: Side; n: number; sc: [number, number]; p: [Prof, Prof]; pub: Pub; op: Pub | null; f: string; salt: string }
 const blank = (n: number): Pub => ({ n, c: '', sh: [], an: [], rv: null, ag: false, q: false }), other = (s: Side) => (1 - s) as Side, k = (x: unknown, m: number) => Math.max(0, Math.min(m, Math.round(Number(x)) || 0));
+/** un doigt qui glisse de moins que ça, en pixels, a seulement touché : c'est la case de départ qui compte */
+const SLIP = 18;
 const okProf = (p: any): Prof => ({ id: String(p?.id || '').slice(0, 24), name: String(p?.name || 'Joueur').slice(0, 14), c: { m: PATTERNS.some(x => x.id === p?.c?.m) ? p.c.m : 'dazzle', g: TINTS.some(x => x.id === p?.c?.g) ? p.c.g : 'corail', ...(MATTERS.some(x => x.id && x.id === p?.c?.x) ? { x: p.c.x as string } : {}) }, f: heroOf(p?.f) });
 const strs = (x: unknown) => (Array.isArray(x) ? x : []).slice(0, 300).map(s => String(s).slice(0, 60));
 const okPub = (p: any): Pub => ({ n: k(p?.n, 9999), c: String(p?.c || '').slice(0, 40), sh: strs(p?.sh), an: strs(p?.an), rv: p?.rv ? { f: String(p.rv.f).slice(0, 60), s: String(p.rv.s).slice(0, 40) } : null, ag: !!p?.ag, q: !!p?.q });
 const NO: Record<No, string> = { '': '', bord: 'Ça dépasse de la grille', navire: 'La place est prise', ile: 'Il y a un rocher', contact: 'Garde une case d’écart' };
 
 export class Table {
-  mode: Mode; r: Rules; p: [Prof, Prof]; me: Side; first: Side; phase: Phase = 'place'; b!: Battle; d!: Battle; fleets: [Ship[] | null, Ship[] | null] = [null, null]; lv: Level = 2; sc: [number, number] = [0, 0]; n = 1; link: Link | null = null;
-  /** placement */ seat: Side = 0; draft: Ship[] = []; sel = -1; private hold: { i: number; ox: number; oz: number; x: number; y: number; v: Turn; on: boolean; to: Ship | null; no: No } | null = null;
+  mode: Mode; r: Rules; p: [Prof, Prof]; /** mon profil tel que je l'ai réglé */ private own: Prof; me: Side; first: Side; phase: Phase = 'place'; b!: Battle; d!: Battle; fleets: [Ship[] | null, Ship[] | null] = [null, null]; lv: Level = 2; sc: [number, number] = [0, 0]; n = 1; link: Link | null = null;
+  /** placement */ seat: Side = 0; draft: Ship[] = []; sel = -1; private hold: { i: number; ox: number; oz: number; x: number; y: number; v: Turn; t: boolean; on: boolean; to: Ship | null; no: No } | null = null;
   /** visée */ aims: number[] = []; hov = -1; sonar = false; private pt: { x: number; y: number; t: boolean; on: boolean } | null = null;
   busy = false; think = false; /** pour les lecteurs d'écran */ voice = ''; toast = ''; big = ''; end: { win: Side; why: Why } | null = null; /** 1 vérifiée, -1 fausse, 0 pas encore dévoilée */ verdict = 0; seek = 0; auto = false; dead = false; alive = true; frozen = false; view: W = 1; left = 0; pub: Pub = blank(1); op: Pub | null = null; id = store.uid();
   private salt = ''; private q: Promise<void> = Promise.resolve(); private jobs = 0; private ep = 0; private subs = new Set<() => void>(); private tt = 0; private iv: number; private due = 0; private live: { w: W; m: Uint8Array } | null = null; private hist: Beat[] = []; private scored = 0;
   constructor(public st: Stage, o: { mode: Mode; p: [Prof, Prof]; r: Rules; first?: Side; me?: Side; lv?: Level; resume?: Resume; kept?: Kept; past?: { s: Saved; f: [string, string]; win: Side; why: Why } }) {
-    this.mode = o.mode; this.p = o.p; this.me = o.me ?? 0; this.r = cleanRules(o.r); this.first = o.first ?? 0; this.lv = o.lv || 2; if (o.resume) this.sc = [...o.resume.sc];
+    this.mode = o.mode; this.p = o.p; this.me = o.me ?? 0; this.own = o.p[this.me]; this.r = cleanRules(o.r); this.first = o.first ?? 0; this.lv = o.lv || 2; if (o.resume) this.sc = [...o.resume.sc];
     this.iv = window.setInterval(() => this.tick(), 250); document.addEventListener('visibilitychange', this.vis);
     if (o.past) { this.b = Battle.load(o.past.s); this.r = this.b.r; this.first = this.b.first; this.hist = beats(this.b); this.fleets = [unpackFleet(o.past.f[0]), unpackFleet(o.past.f[1])]; this.end = { win: o.past.win, why: o.past.why }; this.phase = 'jeu'; this.grid(); this.jump(0); }
     else if (o.resume) { this.b = Battle.load(o.resume.s); this.r = this.b.r; this.first = this.b.first; this.fleets = [unpackFleet(o.resume.f[0]), unpackFleet(o.resume.f[1])]; this.catchUp(); this.phase = 'jeu'; this.grid(); this.show(true); this.turn(true); }
@@ -116,17 +118,17 @@ export class Table {
 
   /* ——— le doigt ——— */
   down(x: number, y: number, touch: boolean) {
-    if (this.phase === 'place') { const g = this.st.ground(x, y); if (!g) return; let best = -1, bd = .8; this.draft.forEach((s, i) => { for (const c of cellsOf(this.r.n, this.r.fleet[i], s)) { const [cx, cz] = this.st.cell(0, c), d = Math.max(Math.abs(cx - g.x), Math.abs(cz - g.z)); if (d < bd) { bd = d; best = i; } } }); this.sel = best; if (best >= 0) { const b = this.st.boat(0, best)!; this.hold = { i: best, ox: b.x - g.x, oz: b.z - g.z, x, y, v: this.draft[best].v, on: false, to: null, no: '' }; sound.tap(); } this.ghost(); this.emit(); return; }
+    if (this.phase === 'place') { const g = this.st.ground(x, y); if (!g) return; let best = -1, bd = .8; this.draft.forEach((s, i) => { for (const c of cellsOf(this.r.n, this.r.fleet[i], s)) { const [cx, cz] = this.st.cell(0, c), d = Math.max(Math.abs(cx - g.x), Math.abs(cz - g.z)); if (d < bd) { bd = d; best = i; } } }); this.sel = best; if (best >= 0) { const b = this.st.boat(0, best)!; this.hold = { i: best, ox: b.x - g.x, oz: b.z - g.z, x, y, v: this.draft[best].v, t: touch, on: false, to: null, no: '' }; sound.tap(); } this.ghost(); this.emit(); return; }
     if (this.busy) { if (this.st.sinking) this.st.rush = 3.5; return; } if (!this.can) return; const t = this.w(other(this.hand)); const q = this.st.pick(x, y, .3); if (!q || q[0] !== t) { this.pt = null; if (this.st.wide || !q) return; return; } this.pt = { x, y, t: touch, on: false }; this.over(q[1]);
   }
   move(x: number, y: number) {
-    const h = this.hold; if (this.phase === 'place' && h) { if (!h.on && Math.hypot(x - h.x, y - h.y) < 9) return; if (!h.on) { h.on = true; haptic.tap(8); } const g = this.st.ground(x, y); if (!g) return; this.drag(g.x + h.ox, g.z + h.oz); return; }
-    if (!this.can) return; const p = this.pt, t = this.w(other(this.hand)); if (p && !p.on && Math.hypot(x - p.x, y - p.y) > 14) p.on = true; const q = this.st.pick(x, y - (p?.t && p.on ? 44 : 0), .3); this.over(q && q[0] === t ? q[1] : -1);
+    const h = this.hold; if (this.phase === 'place' && h) { if (!h.on && Math.hypot(x - h.x, y - h.y) < (h.t ? SLIP : 6)) return; if (!h.on) { h.on = true; haptic.tap(8); } const g = this.st.ground(x, y); if (!g) return; this.drag(g.x + h.ox, g.z + h.oz); return; }
+    if (!this.can) return; const p = this.pt, t = this.w(other(this.hand)); if (p && !p.on) { if (Math.hypot(x - p.x, y - p.y) < SLIP) return; p.on = true; } const q = this.st.pick(x, y - (p?.t && p.on ? 44 : 0), .3); this.over(q && q[0] === t ? q[1] : -1);
   }
   private drag(cx: number, cz: number) { const h = this.hold!, n = this.r.n, l = this.r.fleet[h.i], [x0, z0] = this.st.cell(0, 0), { w: lx, h: ly } = form(l, h.v); const gx = Math.max(-.4, Math.min(n - lx + .4, cx - x0 + .5 - lx / 2)), gy = Math.max(-.4, Math.min(n - ly + .4, cz - z0 + .5 - ly / 2)); const c = Math.max(0, Math.min(n - ly, Math.round(gy))) * n + Math.max(0, Math.min(n - lx, Math.round(gx))); const was = h.to?.c; h.to = { c, v: h.v }; h.no = why(this.r, this.draft, h.i, h.to); if (was !== c) { this.ghost(); haptic.tap(3); } this.st.drag(h.i, x0 - .5 + gx + lx / 2, z0 - .5 + gy + ly / 2, h.v); }
   up(x: number, y: number) {
     if (this.phase === 'place') { const h = this.hold; this.hold = null; if (!h) return; if (!h.on) { this.rotate(h.i); return; } if (h.to && !h.no) { this.draft[h.i] = h.to; sound.slide(); haptic.tap(8); } else { sound.nope(); haptic.tap([8, 30, 8]); this.say(NO[h.no]); } this.st.setVessels(0, this.draft.map((s, i) => ({ i, s, hits: [], dead: false }))); this.st.bump(h.i); this.ghost(); this.emit(); return; }
-    const p = this.pt; this.pt = null; if (!p || !this.can) { this.over(-1); return; } const q = this.st.pick(x, y - (p.t && p.on ? 44 : 0), .3), c = q && q[0] === this.w(other(this.hand)) ? q[1] : -1; this.hov = -1; if (c < 0) { this.cells(); return; } this.aimAt(c, !p.on);
+    const p = this.pt; this.pt = null; if (!p || !this.can) { this.over(-1); return; } const q = p.on ? this.st.pick(x, y - (p.t ? 44 : 0), .3) : this.st.pick(p.x, p.y, .3), c = q && q[0] === this.w(other(this.hand)) ? q[1] : -1; this.hov = -1; if (c < 0) { this.cells(); return; } this.aimAt(c, !p.on);
   }
   cancel() { if (this.hold) { this.hold = null; this.st.setVessels(0, this.draft.map((s, i) => ({ i, s, hits: [], dead: false }))); this.ghost(); } this.pt = null; this.over(-1); }
   over(c: number) { if (c >= 0 && !this.sonar && !this.d.open(other(this.hand)).includes(c)) c = -1; if (c === this.hov) return; this.hov = c; if (c >= 0) haptic.tap(3); this.cells(); this.emit(); }
@@ -143,7 +145,7 @@ export class Table {
 
   /* ——— horloge, présence ——— */
   private tick() {
-    if (this.dead) return; if (!this.due || this.phase !== 'jeu' || this.end) { if (this.left) { this.left = 0; this.emit(); } return; } if (this.busy || (this.far ? !this.alive : this.frozen || document.hidden)) { this.due += 250; return; } const l = Math.max(0, Math.ceil((this.due - Date.now()) / 1000)); if (l !== this.left) { this.left = l; if (l <= 5 && l > 0 && this.can) sound.tick(); this.emit(); }
+    if (this.dead) return; if (!this.due || this.phase !== 'jeu' || this.end) { if (this.left) { this.left = 0; this.emit(); } return; } if (this.busy || (this.far ? !this.alive : this.frozen || document.hidden)) { this.due += 250; return; } const l = Math.max(0, Math.min(this.r.t, Math.ceil((this.due - Date.now()) / 1000))); if (l !== this.left) { this.left = l; if (l <= 5 && l > 0 && this.can) sound.tick(); this.emit(); }
     if (l <= 0 && this.can) { this.sonar = false; this.aims = this.aims.slice(0, this.need); this.lucky(); this.say('Temps écoulé, tir au hasard', 1400); this.fire(); }
   }
 
@@ -163,12 +165,12 @@ export class Table {
 
   /* ——— à distance ——— */
   state(): State { return { v: 1, r: this.r, first: this.first, n: this.n, sc: this.sc, p: this.p[0], pub: this.pub }; }
-  publish() { if (this.mode === 'host') this.link?.set(this.state()); else if (this.mode === 'guest') this.link?.setProf({ p: this.p[1], pub: this.pub }); }
+  publish() { if (this.mode === 'host') this.link?.set(this.state()); else if (this.mode === 'guest') this.link?.setProf({ p: this.own, pub: this.pub }); }
   /** message de l'invité */
   heard(x: any) { if (this.mode !== 'host' || !x?.p) return; this.meet(1, okProf(x.p)); this.take(okPub(x.pub)); }
   /** message de l'hôte */
   follow(S: any) { if (this.mode !== 'guest' || !S?.r || !S.p) return; this.meet(0, okProf(S.p)); const n = k(S.n, 9999), a = S.sc; if (Array.isArray(a)) this.sc = [k(a[0], 9999), k(a[1], 9999)]; if (n !== this.n || !this.op) { const r = cleanRules(S.r), first: Side = S.first === 1 ? 1 : 0, same = n === this.n && this.pub.c && JSON.stringify(r) === JSON.stringify(this.r); this.op = null; if (!same) { this.r = r; this.round(n, first); this.publish(); } } this.take(okPub(S.pub)); }
-  private meet(s: Side, q: Prof) { if (JSON.stringify(q) === JSON.stringify(this.p[s])) return; this.p[s] = q; this.camos(); this.emit(); }
+  private meet(s: Side, q: Prof) { const p: [Prof, Prof] = s ? [this.own, apart(this.own, q)] : [q, apart(q, this.own)]; if (JSON.stringify(p) === JSON.stringify(this.p)) return; this.p = p; this.camos(); this.emit(); }
   private take(o: Pub) {
     if (o.n !== this.n) return; const w = this.op; if (w && w.c && o.c && w.c !== o.c && this.phase !== 'fin') { /* il a perdu sa flotte en route : on redonne une manche */ if (this.mode === 'host') { this.op = null; this.round(this.n + 1, this.first); this.publish(); this.emit(); } return; }
     if (w && (o.sh.length < w.sh.length || o.an.length < w.an.length)) { o.sh = w.sh; o.an = w.an; } const same = JSON.stringify(o) === JSON.stringify(w); this.op = o; if (!same) this.absorb();

@@ -9,7 +9,7 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}.home :focus-visible,.game :focus-visible,.stylep>header :focus-visible{outline-color:var(--on)}img,svg{display:block}
 h1,h2{font-family:Shrikhand,serif;font-weight:400;line-height:1.1;text-wrap:balance}h1{font-size:27px}h2{font-size:22px}h3{font-size:16px;font-weight:700}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block}#app{position:fixed;inset:0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.i{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round;flex:none}.ava{border-radius:50%;flex:none;overflow:hidden}.sym{fill:currentColor;flex:none;overflow:visible}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.i{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round;flex:none}.ava{display:block;width:var(--s);height:var(--s);border-radius:50%;flex:none;overflow:hidden}.ava svg{display:block;width:100%;height:100%}.sym{fill:currentColor;flex:none;overflow:visible}
 #splash{position:fixed;inset:0;display:grid;place-items:center;background:#0f6b70;transition:opacity .35s,visibility 0s .35s;z-index:50}.ok #splash{opacity:0;visibility:hidden;pointer-events:none}#splash svg{width:88px;animation:tourne 1s linear infinite}@keyframes tourne{to{transform:rotate(1turn)}}
 /* accueil */
 .home{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--st) + 26px) calc(var(--sr) + 22px) calc(var(--sb) + 10px) calc(var(--sl) + 22px);color:var(--on);transition:color .5s}

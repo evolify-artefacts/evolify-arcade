@@ -7,7 +7,7 @@ export interface Sunk { i: number; s: Ship }
 export interface Waters { m: Uint8Array; sunk: Sunk[]; scans: { c: number; k: number }[] }
 /** un coup résolu */
 export interface Entry { by: Side; turn: number; kind: 't' | 's'; c: number[]; /** par case : manqué, touché, coulé */ res: number[]; sunk: (Sunk | null)[]; k: number }
-/** coup : « t12.45 » pour un tir, « s33 » pour un sonar */
+/** coup : « t12.45 » pour un tir, « s33 » pour un sonar */
 export const shotOf = (c: number[]) => 't' + c.join('.'), scanOf = (c: number) => 's' + c;
 export const around = (n: number, c: number) => [c, ...near8(n, c)];
 export class Battle {

@@ -24,3 +24,9 @@ export interface Avatar { id: string; n: string; svg: string }
 export const AVATARS: Avatar[] = D.map(d => { const [x, y, r] = d.e || [35, 52, 10], eye = (x: number) => `<g class="oeil" style="transform-origin:${x}px ${y}px">${c(x, y, r, '#fff')}${c(x, y, r * .72, d.iris || '#7a3d12')}<g class="pu">${c(x, y, r * .44, K)}${c(x + r * .2, y - r * .22, r * .17, '#fff')}</g></g>`; return { id: d.id, n: d.n, svg: `<rect width="100" height="100" fill="${d.bg}"/><g class="tete">${d.back}${d.face}${eye(x)}${eye(100 - x)}${d.front || ''}${d.brow ? l(d.brow, 6, '#9c8468') : ''}</g>` }; });
 /** noms des robots, courts et faciles à dire à voix haute */
 export const BOTS = [['toucan', 'Paco'], ['gecko', 'Zig'], ['panda', 'Miso'], ['grenouille', 'Rosette'], ['renard', 'Sable'], ['poulpe', 'Huit'], ['tigre', 'Raya'], ['hibou', 'Olga'], ['requin', 'Marteau'], ['koala', 'Euca']].map(([av, name]) => ({ id: 'robot-' + av, name, av, bot: true as const }));
+/** deux personnes ne portent jamais le même visage ni le même nom à une table : le premier assis garde le sien, le suivant en reçoit un libre.
+    was : le visage déjà donné à cette personne, gardé tant qu'il est libre */
+export function distinct<P extends { name: string; av: string }>(p: P, others: { name: string; av: string }[], was?: string): P {
+  const used = (av: string) => others.some(o => o.av === av), nm = (av: string) => AVATARS.find(a => a.id === av)?.n || 'Joueur', q = { ...p }; if (used(q.av)) { const av = was && !used(was) ? was : AVATARS.find(a => !used(a.id) && !others.some(o => o.name === a.n))?.id || q.av; if (q.name === nm(q.av)) q.name = nm(av); q.av = av; }
+  const low = (s: string) => s.trim().toLowerCase(), base = q.name; for (let i = 2; others.some(o => low(o.name) === low(q.name)); i++) q.name = base.slice(0, 12) + ' ' + i; return q;
+}

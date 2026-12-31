@@ -1,7 +1,7 @@
 /* FLEET — point d'entrée : relie les écrans, la scène et la liaison entre téléphones */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'; import { createRoot } from 'react-dom/client';
 import type { Side } from './engine/rules.ts'; import { Stage } from './scene/stage.ts'; import { world } from './scene/worlds.ts'; import { haptic, sound } from './audio/sound.ts'; import { store, type Data, type Prof } from './store.ts'; import { Table, type Kept as Wire } from './table.ts'; import { Link } from './net/link.ts'; import { Peer } from './net/rtc.ts'; import { cleanCode, inClaude, newCode } from './net/bus.ts';
-import { Ava, Bande, Icon, Logo, nm, tap, useStore } from './ui/kit.tsx'; import { GameScreen } from './ui/game.tsx'; import { History, RulesPage, Settings } from './ui/more.tsx'; import { Lobby, Online, type Net } from './ui/online.tsx'; import { LEVELS, Setup } from './ui/setup.tsx'; import { StylePage } from './ui/style.tsx';
+import { Ava, Bande, Icon, Logo, nm, tap, useStore } from './ui/kit.tsx'; import { GameScreen } from './ui/game.tsx'; import { tolerant } from './ui/doigt.ts'; import { History, RulesPage, Settings } from './ui/more.tsx'; import { Lobby, Online, type Net } from './ui/online.tsx'; import { LEVELS, Setup } from './ui/setup.tsx'; import { StylePage } from './ui/style.tsx';
 
 type Screen = 'home' | 'setup' | 'bot' | 'online' | 'game' | 'style' | 'rules' | 'history' | 'settings';
 const NKEY = 'fleet.partie'; interface Kept { role: 'host' | 'guest'; kind: Net['kind']; code: string; w?: Wire }
@@ -27,7 +27,7 @@ function App({ stage }: { stage: Stage }) {
   useLayoutEffect(() => { stage.setLook(d.look); const w = world(d.look.world), r = document.documentElement.style; for (const [k, v] of Object.entries(w.ui)) r.setProperty('--' + k, v); r.setProperty('--ea', w.mark[2]); r.setProperty('--to', w.mark[0]); r.setProperty('--co', w.id === 'cahier' ? '#ffc12e' : w.mark[1]); document.querySelector('meta[name=theme-color]')?.setAttribute('content', w.sky); sound.world(w.snd); }, [d.look]);
   const calm = !['home', 'game', 'style'].includes(scr) || lobby; useEffect(() => { const f = () => { stage.hold = calm && innerWidth < 900 && innerWidth < innerHeight; stage.touch(3); }; f(); sound.air(scr === 'home' || scr === 'game' || scr === 'style'); addEventListener('resize', f); return () => removeEventListener('resize', f); }, [calm, scr]);
   const me = store.prof(d.me); useEffect(() => { if (scr !== 'style') return; stage.show('style', me.c); }, [scr === 'style', me.c.m, me.c.g, d.look.world]);
-  useEffect(() => { if (scr !== 'style') return; const f = () => { const e = document.querySelector('.page.style')?.getBoundingClientRect(); if (e) innerWidth >= 900 || innerWidth > innerHeight ? stage.setInsets(20, Math.round(innerWidth - e.left), 20, 20) : stage.setInsets(10, 0, Math.round(innerHeight - e.top), 0); }; f(); addEventListener('resize', f); return () => { removeEventListener('resize', f); stage.partying = false; }; }, [scr]);
+  useEffect(() => { if (scr === 'home' || scr === 'game') return; const f = () => { const e = document.querySelector('.page')?.getBoundingClientRect(); if (e) void (innerWidth >= 900 || innerWidth > innerHeight ? stage.setInsets(20, Math.round(innerWidth - e.left), 20, 20) : scr === 'style' && stage.setInsets(10, 0, Math.round(innerHeight - e.top), 0)); }; f(); addEventListener('resize', f); return () => { removeEventListener('resize', f); stage.partying = false; }; }, [scr]);
   const swap = (n: Table | null) => { tr.current?.destroy(); tr.current = n; setT(n); }, clear = () => { peer.current?.close(); peer.current = null; setNet(null); setLobby(false); setErr(''); };
   const home = () => { const k = tr.current; if (k) k.auto = false; if (k?.far && k.end) keepNet(null); swap(null); clear(); setScr('home'); }, enter = (n: Table) => { swap(n); setScr('game'); };
   /* ——— un téléphone, ou seul ——— */
@@ -52,7 +52,7 @@ function App({ stage }: { stage: Stage }) {
     else { watch(n, { role: 'guest', kind: 'code', code }); l.open(code).catch(e => setNet(x => x && { ...x, err: why(e) })); }
   };
   const far = () => { const k = kept(); if (!k) return; if (k.role === 'host') host(false, k); else join(k.code, k); };
-  const relink = () => { if (!net || !tr.current) return; if (net.kind === 'code') { tr.current.link?.wake(); setLobby(net.role === 'host'); } else if (net.role === 'host') { setLobby(true); void invite(tr.current); } else { home(); setScr('online'); setErr('Demande à ton ami de toucher « Reconnecter », puis scanne son nouveau code.'); } };
+  const relink = () => { if (!net || !tr.current) return; if (net.kind === 'code') { tr.current.link?.wake(); setLobby(net.role === 'host'); } else if (net.role === 'host') { setLobby(true); void invite(tr.current); } else { home(); setScr('online'); setErr('Demande à ton ami de toucher « Reconnecter », puis scanne son nouveau code.'); } };
   const again = () => { if (!net) return; if (net.role === 'host') host(net.kind === 'direct'); else join(net.kind === 'direct' ? 'direct-' + net.code : net.code); };
   /* lien d'invitation */
   useEffect(() => { const f = () => { const h = decodeURIComponent(location.hash.slice(1)); if (!/^(partie|direct)-/.test(h)) return; try { history.replaceState(null, '', location.pathname + location.search); } catch { /* vue isolée */ } join(h); }; f(); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
@@ -69,7 +69,7 @@ const boot = async () => {
   const cv = document.getElementById('scene') as HTMLCanvasElement, root = document.getElementById('app')!; let stage: Stage; if (!store.d.seen) { const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; store.up({ seen: true, ...(calm ? { level: 1, ambient: false } : {}) }); }
   try { stage = new Stage(cv); } catch { root.innerHTML = '<main class="nogl"><h1>Fleet</h1><p>Ce navigateur n’affiche pas la 3D (WebGL). Mets-le à jour ou essaie avec un autre.</p></main>'; document.body.classList.add('ok'); return; }
   const size = () => stage.size(innerWidth, innerHeight); size(); addEventListener('resize', size); await Promise.race([document.fonts?.load('800 20px "Big Shoulders"'), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
-  const q = location.search, probe = q.includes('essai') || q.includes('sonde'); if (probe) (window as any).fl = { stage, store }; createRoot(root).render(<App stage={stage} />); requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('ok'); (window as any).pret = true; }));
+  tolerant(); const q = location.search, probe = q.includes('essai') || q.includes('sonde'); if (probe) (window as any).fl = { stage, store }; createRoot(root).render(<App stage={stage} />); requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('ok'); (window as any).pret = true; }));
   if (!inClaude() && 'serviceWorker' in navigator && isSecureContext && !probe) navigator.serviceWorker.register('sw.js').catch(() => { });
 };
 void boot();

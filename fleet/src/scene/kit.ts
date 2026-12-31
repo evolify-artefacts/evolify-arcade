@@ -23,7 +23,7 @@ export const raw = (v: number[], smooth = false) => { const g = new T.BufferGeom
 export class Kit {
   private L: Record<Lot, T.BufferGeometry[]> = { camo: [], paint: [], glow: [] }; spins: Spin[] = []; private lay = 0;
   /** matière des volumes qui suivent */ m(n: Mat) { this.lay = LAY[n]; return this; }
-  /** couleur « camo » : prend le motif du joueur ; couleur précédée de « ! » : brille */
+  /** couleur « camo » : prend le motif du joueur ; couleur précédée de « ! » : brille */
   add(g: T.BufferGeometry, c: string, a: At = {}) { if ((a.sx ?? 1) * (a.sy ?? 1) * (a.sz ?? 1) < 0) throw new Error('miroir'); place(g, a); const lot: Lot = c === 'camo' ? 'camo' : c[0] === '!' ? 'glow' : 'paint'; this.L[lot].push(tidy(g, lot === 'camo' ? null : c.replace('!', ''), this.lay, lot === 'glow' ? 1.35 : 1)); return this; }
   box(w: number, h: number, d: number, c: string, a: At = {}, b = Math.min(w, h, d) * .2) { return this.add(Math.min(w, h, d) < .022 ? new T.BoxGeometry(w, h, d) : chamfer(w, h, d, Math.min(b, .03)), c, a); }
   cyl(r: number, h: number, c: string, a: At = {}, r2 = r, seg = r < .03 ? 7 : r < .08 ? 12 : 20) { return this.add(new T.CylinderGeometry(r2, r, h, seg), c, a); }

@@ -6,7 +6,7 @@ export interface Rules {
   /** les navires gardent une case d'écart */ gap: boolean;
   /** touché, on rejoue */ again: boolean;
   /** tirs à chaque tour */ shots: number;
-  /** couler ne s'annonce pas : on dit seulement « touché » */ hush: boolean;
+  /** couler ne s'annonce pas : on dit seulement « touché » */ hush: boolean;
   /** un tir par navire encore à flot */ salvo: boolean;
   /** coups de sonar par personne */ scans: number;
   /** îlots, les mêmes dans les deux mers */ reefs: number;

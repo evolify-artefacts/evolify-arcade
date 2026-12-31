@@ -1,5 +1,5 @@
 /* FLEET — les chemins par lesquels plusieurs appareils se parlent. Module venu de Checkmate et de Lowkey, sans rapport avec les cartes.
-   1. dans Claude : la « salle » de l'artefact ; 2. sur le web : relais publics gratuits, messages chiffrés ; 3. direct : WebRTC (voir rtc.ts). */
+   1. dans Claude : la « salle » de l'artefact ; 2. sur le web : relais publics gratuits, messages chiffrés ; 3. direct : WebRTC (voir rtc.ts). */
 export interface Bus { send(o: object): void; up(): number; wake(): void; close(): void }
 export interface NetConfig { relays?: string[]; stun?: string[]; artifact?: string }
 export const config = (): NetConfig => (window as unknown as { FLEET_CONFIG?: NetConfig }).FLEET_CONFIG || {};

@@ -19,8 +19,8 @@ vec3 board(vec3 c,vec2 p,vec2 o,sampler2D d,float foe,float li,float wv){
   vec2 u=(p-o)/n+.5,e=abs(u-.5)*n;float px=max(fwidth(p.x),fwidth(p.y))*1.1,ed=max(e.x,e.y)-n*.5;if(ed>.5)return c;
   float fr=aa(abs(ed-.06)-.045,px);if(ed>0.)return mix(c,cG,fr*.95*show);
   vec2 g=u*n,f=fract(g)-.5,k=floor(g);vec4 s=texture2D(d,(k+.5)/n);float st=floor(s.r*255./16.+.5),r=length(f);
-  c=mix(c,cA*.82,foe*.32*show*(st<.5||st>6.5?1.:.55));
-  float gl=max(aa(.5-abs(f.x)-.016,px),aa(.5-abs(f.y)-.016,px));c=mix(c,cG,gl*(mode==4?.7:.46)*show);
+  c=mix(c,cA*(1.-.18*foe),(.26+.2*foe)*show*(st<.5||st>6.5?1.:.6));
+  float gl=max(aa(.5-abs(f.x)-.016,px),aa(.5-abs(f.y)-.016,px));c=mix(c,cG,gl*(mode==4?.75:.6)*show);
   if(aim.x==foe&&aim.w>0.){float ax=step(abs(k.x-aim.y),.5),ay=step(abs(k.y-aim.z),.5);c=mix(c,cG,max(ax,ay)*.17*aim.w);}
   if(s.g>.3){float h=step(.5,fract((g.x+g.y)*2.5-t*.35));c=mix(c,vec3(.04,.05,.09),(.34+.16*h)*show);}
   if(s.b>.05){float q=.5+.5*sin(t*2.2-r*5.);c=mix(c,cK,(.12+.1*q)*show);}
