@@ -17,7 +17,7 @@
     ["Désert", "Île"],
     ["Parking", "Station-service"],
     ["Cimetière", "Parc"],
-    ["Discothèque", "Bowling"],
+    ["Discothèque", "Karaoké"],
     ["Ascenseur", "Cabine téléphonique"],
     ["Bureau", "Garage"],
     ["Gratte-ciel", "Phare"],
@@ -47,7 +47,14 @@
     ["Rond-point", "Carrefour"],
     ["Crèche", "Maison de retraite"],
     ["Quai", "Trottoir"],
-    ["Vignoble", "Champ de blé"]
+    ["Vignoble", "Champ de blé"],
+    ["Plage", "Camping"],
+    ["Hôpital", "Pharmacie"],
+    ["Pyramide", "Igloo"],
+    ["Bureau", "Salle de classe"],
+    ["Château fort", "Bateau pirate"],
+    ["Fast-food", "Cantine"],
+    ["Gymnase", "Boîte de nuit"]
   ],
   "intermediaire": [
     ["Collège", "Université"],
@@ -67,16 +74,16 @@
     ["Zoo", "Cirque"],
     ["Plage", "Dune"],
     ["Spa", "Hammam"],
-    ["Hôtel", "Hôpital"],
+    ["Hôtel", "Appartement de vacances"],
     ["Village", "Quartier"],
-    ["Prison", "Zoo"],
+    ["Prison", "Pensionnat"],
     ["Banque", "Poste"],
     ["Couloir", "Hall"],
     ["Kebab", "Fast-food"],
     ["Chalet", "Igloo"],
     ["Port", "Aéroport"],
     ["Terrasse", "Balcon"],
-    ["Cuisine", "Restaurant étoilé"],
+    ["Pizzeria", "Crêperie"],
     ["Amphithéâtre", "Salle de classe"],
     ["Serre", "Jardin"],
     ["Musée", "Galerie marchande"],
@@ -97,7 +104,14 @@
     ["Barrage", "Digue"],
     ["Catacombes", "Égouts"],
     ["Aire de jeux", "Cour de récréation"],
-    ["Observatoire", "Planétarium"]
+    ["Observatoire", "Planétarium"],
+    ["Salle de bain", "Sauna"],
+    ["Fromagerie", "Boucherie"],
+    ["Cabane de jardin", "Garage"],
+    ["Jacuzzi", "Piscine"],
+    ["Salle des profs", "Salle d'attente"],
+    ["Escape game", "Maison hantée"],
+    ["Maison hantée", "Train fantôme"]
   ],
   "difficile": [
     ["Mairie", "Préfecture"],
@@ -135,7 +149,12 @@
     ["Brasserie", "Bistrot"],
     ["Bibliothèque", "Médiathèque"],
     ["Avenue", "Boulevard"],
-    ["Cabinet médical", "Dispensaire"]
+    ["Cabinet médical", "Dispensaire"],
+    ["Loge", "Coulisses"],
+    ["Embarcadère", "Quai"],
+    ["Estrade", "Podium"],
+    ["Rayon", "Étagère"],
+    ["Mezzanine", "Grenier aménagé"]
   ],
   "absurde": [
     ["Ikea", "Labyrinthe"],
@@ -161,6 +180,11 @@
     ["Rond-point", "Manège"],
     ["Bibliothèque", "Chambre de bébé endormi"],
     ["Cour de récré", "Bourse de New York"],
-    ["Boîte à gants", "Triangle des Bermudes"]
+    ["Boîte à gants", "Triangle des Bermudes"],
+    ["Réunion", "Aquarium"],
+    ["Garage de papa", "Musée de la vis"],
+    ["Métro à dix-huit heures", "Boîte de thon"],
+    ["Salle de bain partagée", "Zone de guerre"],
+    ["Lit le matin", "Prison dorée"]
   ]
 }

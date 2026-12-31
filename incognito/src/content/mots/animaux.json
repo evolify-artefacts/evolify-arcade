@@ -34,7 +34,7 @@
     ["Gorille", "Rhinocéros"],
     ["Ver de terre", "Chenille"],
     ["Aigle", "Hirondelle"],
-    ["Mammouth", "Tyrannosaure"],
+    ["Mammouth", "Dinosaure"],
     ["Truite", "Dauphin"],
     ["Moule", "Crevette"],
     ["Coq", "Chèvre"],
@@ -45,9 +45,15 @@
     ["Paresseux", "Marmotte"],
     ["Mouche", "Libellule"],
     ["Putois", "Blaireau"],
-    ["Tigre", "Gazelle"],
+    ["Tigre", "Panda roux"],
     ["Méduse", "Hippocampe"],
-    ["Vautour", "Chouette"]
+    ["Vautour", "Chouette"],
+    ["Lama", "Autruche"],
+    ["Homard", "Tortue de mer"],
+    ["Hibou", "Chat noir"],
+    ["Escargot", "Hérisson"],
+    ["Perroquet", "Toucan"],
+    ["Zèbre", "Girafe"]
   ],
   "intermediaire": [
     ["Chien", "Loup"],
@@ -97,7 +103,13 @@
     ["Cygne", "Paon"],
     ["Dromadaire", "Girafe"],
     ["Raie", "Méduse"],
-    ["Chaton", "Chiot"]
+    ["Chaton", "Chiot"],
+    ["Lynx", "Chat sauvage"],
+    ["Orang-outan", "Gorille"],
+    ["Suricate", "Marmotte"],
+    ["Pivert", "Geai"],
+    ["Bernard-l'hermite", "Crabe"],
+    ["Requin-marteau", "Espadon"]
   ],
   "difficile": [
     ["Alligator", "Crocodile"],
@@ -135,7 +147,12 @@
     ["Couleuvre", "Vipère"],
     ["Carpe", "Truite"],
     ["Labrador", "Golden retriever"],
-    ["Moustique", "Moucheron"]
+    ["Moustique", "Moucheron"],
+    ["Tarentule", "Mygale"],
+    ["Jaguar", "Léopard"],
+    ["Colombe", "Tourterelle"],
+    ["Caniche", "Bichon"],
+    ["Orvet", "Couleuvre"]
   ],
   "absurde": [
     ["Paresseux", "Adolescent"],
@@ -161,6 +178,12 @@
     ["Requin", "Banquier"],
     ["Hérisson", "Brosse à cheveux"],
     ["Zèbre", "Passage piéton"],
-    ["Taupe", "Myope sans lunettes"]
+    ["Taupe", "Myope sans lunettes"],
+    ["Chat", "Patron qui te juge"],
+    ["Mouette", "Voleur de frites"],
+    ["Pingouin", "Serveur en costume"],
+    ["Panda", "Lendemain de fête"],
+    ["Chihuahua", "Alarme de voiture"],
+    ["Lama", "Voisin qui postillonne"]
   ]
 }

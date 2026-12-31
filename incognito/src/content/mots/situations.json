@@ -13,7 +13,7 @@
     ["Dispute", "Fou rire"],
     ["Voyage en avion", "Trajet en bus"],
     ["Coupure d'électricité", "Fuite d'eau"],
-    ["Shopping", "Courses au supermarché"],
+    ["Faire du shopping", "Faire les courses"],
     ["Camping sous la pluie", "Randonnée en plein soleil"],
     ["Accouchement", "Opération"],
     ["Entretien d'embauche", "Oral du bac"],
@@ -47,7 +47,13 @@
     ["Discours", "Chanson en public"],
     ["Permis de conduire", "Diplôme"],
     ["Tomber amoureux", "Tomber malade"],
-    ["Faire la vaisselle", "Faire son lit"]
+    ["Faire la vaisselle", "Faire son lit"],
+    ["Jouer à la console", "Regarder une série"],
+    ["Manger une glace", "Boire un chocolat chaud"],
+    ["Faire un château de sable", "Faire un bonhomme de neige"],
+    ["Rater un penalty", "Rater une marche"],
+    ["Prendre l'ascenseur", "Prendre l'escalier"],
+    ["Chasse aux œufs", "Bonbons d'Halloween"]
   ],
   "intermediaire": [
     ["Mariage", "Baptême"],
@@ -87,7 +93,7 @@
     ["Demander une augmentation", "Demander un service"],
     ["Se tromper de porte", "Se tromper de numéro"],
     ["Tremblement de terre", "Tempête"],
-    ["Fuguer", "Déménager"],
+    ["Fuguer", "Sécher les cours"],
     ["Lune de miel", "Week-end en amoureux"],
     ["Avoir le vertige", "Avoir le mal de mer"],
     ["Écrire une lettre d'amour", "Écrire un discours"],
@@ -97,7 +103,14 @@
     ["Faire la queue", "Faire la course"],
     ["Tenir la chandelle", "Arbitrer une dispute"],
     ["Emprunter de l'argent", "Rendre la monnaie"],
-    ["Passer à la télé", "Passer à la radio"]
+    ["Passer à la télé", "Passer à la radio"],
+    ["Lire une histoire du soir", "Chanter une berceuse"],
+    ["Parler tout seul", "Parler à son chien"],
+    ["Oublier son parapluie", "Oublier son maillot de bain"],
+    ["Casser son téléphone", "Casser ses lunettes"],
+    ["Se teindre les cheveux", "Se raser la tête"],
+    ["Regarder les étoiles", "Regarder un feu de cheminée"],
+    ["Arroser les plantes", "Nourrir le chat"]
   ],
   "difficile": [
     ["Apéro", "Pot entre collègues"],
@@ -135,7 +148,13 @@
     ["Tour de magie", "Arnaque"],
     ["Se réconcilier", "Faire la paix"],
     ["Veillée", "Feu de camp"],
-    ["Déménager", "Emménager"]
+    ["Déménager", "Emménager"],
+    ["Rester bloqué dans l'ascenseur", "Rester bloqué dehors"],
+    ["Changer d'avis", "Changer de sujet"],
+    ["Faire un caprice", "Faire une crise"],
+    ["Faire une gaffe", "Vendre la mèche"],
+    ["Prendre congé", "S'éclipser"],
+    ["Se réveiller en sursaut", "Sursauter"]
   ],
   "absurde": [
     ["Réunion du lundi", "Veillée funèbre"],
@@ -161,6 +180,12 @@
     ["Chercher ses clés", "Archéologie"],
     ["Attendre l'addition", "Randonnée"],
     ["Tenue d'escape game", "Panne d'ascenseur"],
-    ["Plier un drap-housse", "Dompter un fauve"]
+    ["Plier un drap-housse", "Dompter un fauve"],
+    ["Répondre « ça va »", "Jouer la comédie"],
+    ["Remplir sa déclaration d'impôts", "Passer un niveau impossible"],
+    ["Réveiller un ado", "Réveiller un volcan"],
+    ["Ouvrir le frigo sans raison", "Regarder la mer"],
+    ["Marcher pieds nus la nuit", "Traverser un champ de mines"],
+    ["Goûter un plat de belle-maman", "Jury de concours de cuisine"]
   ]
 }

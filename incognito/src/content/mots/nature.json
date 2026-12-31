@@ -21,7 +21,7 @@
     ["Feuille", "Racine"],
     ["Tournesol", "Muguet"],
     ["Grotte", "Falaise"],
-    ["Miel", "Résine"],
+    ["Écorce", "Résine"],
     ["Tornade", "Tsunami"],
     ["Rosée", "Glaçon"],
     ["Prairie", "Marécage"],
@@ -47,7 +47,13 @@
     ["Terre", "Mars"],
     ["Glacier", "Geyser"],
     ["Écorce", "Mousse"],
-    ["Nénuphar", "Bonsaï"]
+    ["Nénuphar", "Bonsaï"],
+    ["Lune", "Phare"],
+    ["Neige", "Sucre glace"],
+    ["Océan", "Désert"],
+    ["Lave", "Boue"],
+    ["Flaque", "Miroir"],
+    ["Sapin", "Cactus"]
   ],
   "intermediaire": [
     ["Mer", "Lac"],
@@ -97,7 +103,13 @@
     ["Magma", "Boue"],
     ["Potager", "Verger"],
     ["Feuille morte", "Pomme de pin"],
-    ["Thym", "Lavande"]
+    ["Thym", "Lavande"],
+    ["Arc-en-ciel", "Aurore boréale"],
+    ["Lagon", "Fjord"],
+    ["Stalactite", "Glaçon"],
+    ["Coquillage", "Caillou"],
+    ["Tremblement de terre", "Avalanche"],
+    ["Rosée", "Pluie fine"]
   ],
   "difficile": [
     ["Ouragan", "Cyclone"],
@@ -135,7 +147,13 @@
     ["Avalanche", "Éboulement"],
     ["Récif", "Rocher"],
     ["Redoux", "Canicule"],
-    ["Oasis", "Point d'eau"]
+    ["Oasis", "Point d'eau"],
+    ["Orée", "Clairière"],
+    ["Embruns", "Rosée"],
+    ["Crevasse", "Ravin"],
+    ["Éclaircie", "Accalmie"],
+    ["Dune", "Banc de sable"],
+    ["Canopée", "Feuillage"]
   ],
   "absurde": [
     ["Volcan", "Bouton d'acné"],
@@ -161,6 +179,12 @@
     ["Trou noir", "Sac à main"],
     ["Rosée", "Sueur"],
     ["Geyser", "Soda secoué"],
-    ["Bambou", "Ado en pleine croissance"]
+    ["Bambou", "Ado en pleine croissance"],
+    ["Pollen", "Paillettes"],
+    ["Flaque", "Piscine municipale"],
+    ["Vent", "Sèche-cheveux"],
+    ["Pleine lune", "Lampadaire"],
+    ["Boue", "Masque de beauté"],
+    ["Marée haute", "Baignoire oubliée"]
   ]
 }

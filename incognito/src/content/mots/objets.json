@@ -34,7 +34,7 @@
     ["Cadenas", "Sonnette"],
     ["Arrosoir", "Râteau"],
     ["Bocal", "Thermos"],
-    ["Punaise", "Trombone"],
+    ["Punaise", "Aimant"],
     ["Tire-bouchon", "Décapsuleur"],
     ["Fer à repasser", "Sèche-cheveux"],
     ["Hamac", "Canapé"],
@@ -47,7 +47,14 @@
     ["Corde", "Chaîne"],
     ["Éventail", "Ventilateur"],
     ["Coussin", "Couette"],
-    ["Passoire", "Entonnoir"]
+    ["Passoire", "Entonnoir"],
+    ["Télécommande", "Téléphone"],
+    ["Casserole", "Casque"],
+    ["Ballon", "Bulle de savon"],
+    ["Parapluie", "Parachute"],
+    ["Trottinette", "Poussette"],
+    ["Skateboard", "Planche à repasser"],
+    ["Couronne", "Chapeau de fête"]
   ],
   "intermediaire": [
     ["Stylo", "Crayon"],
@@ -97,7 +104,15 @@
     ["Coffre", "Malle"],
     ["Oreiller", "Traversin"],
     ["Boucle d'oreille", "Piercing"],
-    ["Paillasson", "Tapis de bain"]
+    ["Paillasson", "Tapis de bain"],
+    ["Post-it", "Pense-bête"],
+    ["Taie d'oreiller", "Housse de couette"],
+    ["Clé", "Badge"],
+    ["Porte-clés", "Pendentif"],
+    ["Guirlande", "Boule à facettes"],
+    ["Tente", "Parasol"],
+    ["Tapis de yoga", "Matelas gonflable"],
+    ["Pince à linge", "Pince à cheveux"]
   ],
   "difficile": [
     ["Commode", "Buffet"],
@@ -135,7 +150,13 @@
     ["Bijou", "Médaillon"],
     ["Statuette", "Figurine"],
     ["Panier", "Corbeille"],
-    ["Flûte", "Clarinette"]
+    ["Flûte", "Clarinette"],
+    ["Paille", "Touillette"],
+    ["Bocal", "Pot de confiture"],
+    ["Rallonge", "Multiprise"],
+    ["Mallette", "Attaché-case"],
+    ["Étui", "Pochette"],
+    ["Verrou", "Cadenas"]
   ],
   "absurde": [
     ["Parapluie", "Ami peu fiable"],
@@ -161,6 +182,12 @@
     ["Bouillotte", "Chat"],
     ["Klaxon", "Trompette"],
     ["Rideau de douche", "Cape de super-héros"],
-    ["Cactus", "Coussin"]
+    ["Cactus", "Coussin"],
+    ["Drap-housse", "Parachute"],
+    ["Chaise pleine de vêtements", "Placard"],
+    ["Ticket de caisse", "Parchemin"],
+    ["Tupperware", "Boomerang"],
+    ["Balance", "Menteuse"],
+    ["Boules Quies", "Bonheur conjugal"]
   ]
 }

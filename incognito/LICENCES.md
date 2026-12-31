@@ -9,14 +9,14 @@ Le code d'Incognito est sous licence MIT (voir `LICENSE`). Les textes de licence
 | React et React DOM | 18.3.1 | MIT | `vendor/react.js` |
 | qrcode-generator (Kazuhiko Arase) | 2.0.4 | MIT | dans `js/app.js` |
 | jsQR (Cosmo Wolfe) | 1.4.0 | Apache-2.0 | `vendor/scan.js`, chargé seulement pour scanner |
-| Abril Fatface, Albert Sans, Limelight, Pixelify Sans, Audiowide, Shippori Mincho, IM FELL Double Pica | Fontsource | SIL OFL 1.1 | `fonts/` |
+| Abril Fatface, Albert Sans, Limelight, Pixelify Sans, Audiowide, Shippori Mincho, IM FELL Double Pica, Righteous, Cinzel, Federo, Rye | Fontsource | SIL OFL 1.1 | `fonts/` |
 | Special Elite | Fontsource | Apache-2.0 | `fonts/` |
 
 Les modules `src/net` et une partie du rendu WebGL viennent d'Overlimit, un autre jeu de la même collection, sous licence MIT.
 
 ## Créé pour ce jeu
 
-Personnages, objets, voiles, décors, icônes, logo, musique et sons sont dessinés ou calculés par le code du dépôt. Les 2 185 associations de mots ont été écrites pour ce jeu. Aucune image et aucun son ne viennent d'ailleurs.
+Personnages, objets, voiles, décors, icônes, logo, musique et sons sont dessinés ou calculés par le code du dépôt. Les 2 512 associations de mots ont été écrites pour ce jeu. Aucune image et aucun son ne viennent d'ailleurs.
 
 ## Outils de développement, non livrés
 

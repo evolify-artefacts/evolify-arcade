@@ -1,7 +1,7 @@
 {
   "facile": [
     ["Napoléon", "Jules César"],
-    ["La Joconde", "La Vénus de Milo"],
+    ["La Joconde", "La Statue de la Liberté"],
     ["Harry Potter", "Le Seigneur des anneaux"],
     ["Mozart", "Elvis Presley"],
     ["Louvre", "Château de Versailles"],
@@ -19,7 +19,7 @@
     ["Batman", "Spider-Man"],
     ["Einstein", "Marie Curie"],
     ["Le Petit Prince", "Pinocchio"],
-    ["Révolution française", "Conquête de la Lune"],
+    ["Prise de la Bastille", "Premiers pas sur la Lune"],
     ["Monopoly", "Scrabble"],
     ["Beatles", "Queen"],
     ["Louis XIV", "Charlemagne"],
@@ -47,7 +47,14 @@
     ["Père Noël", "Petite souris"],
     ["Jazz", "Reggae"],
     ["Neil Armstrong", "Christophe Colomb"],
-    ["Pyramide", "Cathédrale"]
+    ["Pyramide", "Cathédrale"],
+    ["Toy Story", "Le Roi lion"],
+    ["Harry Potter", "Star Wars"],
+    ["Échecs", "Poker"],
+    ["Tour Eiffel", "Statue de la Liberté"],
+    ["Blanche-Neige", "Raiponce"],
+    ["Loto", "Bingo"],
+    ["Guitare électrique", "Batterie de rock"]
   ],
   "intermediaire": [
     ["Viking", "Pirate"],
@@ -80,7 +87,7 @@
     ["Shrek", "Hulk"],
     ["Cluedo", "Loup-garou de Thiercelieux"],
     ["Homère", "Virgile"],
-    ["Marathon de New York", "Tour de France"],
+    ["Jeux olympiques", "Jeux du cirque"],
     ["Sorcière", "Vampire"],
     ["Gandhi", "Nelson Mandela"],
     ["Simpson", "Schtroumpfs"],
@@ -97,7 +104,17 @@
     ["Hippie", "Punk"],
     ["Cosette", "Oliver Twist"],
     ["Musée Grévin", "Louvre"],
-    ["Rébus", "Énigme"]
+    ["Rébus", "Énigme"],
+    ["Mario", "Sonic"],
+    ["Barbie", "Playmobil"],
+    ["Uno", "Bataille"],
+    ["Le Roi lion", "Le Livre de la jungle"],
+    ["Batman", "Zorro"],
+    ["Escape game", "Chasse au trésor"],
+    ["Reine des neiges", "Petite Sirène"],
+    ["Koh-Lanta", "Fort Boyard"],
+    ["Matrix", "Inception"],
+    ["Disco", "Rock"]
   ],
   "difficile": [
     ["Sculpture", "Moulage"],
@@ -136,7 +153,14 @@
     ["Tango", "Salsa"],
     ["Zorro", "Robin des Bois"],
     ["Batman", "Iron Man"],
-    ["Tapisserie", "Mosaïque"]
+    ["Tapisserie", "Mosaïque"],
+    ["Ninja", "Samouraï"],
+    ["Marionnette", "Pantin"],
+    ["Saga", "Trilogie"],
+    ["Générique", "Bande-annonce"],
+    ["Remake", "Suite"],
+    ["Rappel", "Ovation"],
+    ["Opérette", "Comédie musicale"]
   ],
   "absurde": [
     ["Mona Lisa", "Collègue qui sait tout"],
@@ -162,6 +186,11 @@
     ["Hamlet", "Indécis au restaurant"],
     ["Pinocchio", "Témoin peu crédible"],
     ["Barbe Bleue", "Ex à éviter"],
-    ["Tarzan", "Voisin bricoleur"]
+    ["Tarzan", "Voisin bricoleur"],
+    ["Koh-Lanta", "Colonie de vacances"],
+    ["Le Radeau de la Méduse", "Lit d'enfant le dimanche"],
+    ["Le Cri de Munch", "Découverte de la facture"],
+    ["Fort Boyard", "Trouver ses clés dans un sac"],
+    ["Hibernatus", "Glace au fond du congélateur"]
   ]
 }

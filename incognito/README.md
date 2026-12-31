@@ -31,9 +31,14 @@ Composition fixe, automatique ou au hasard ; incognito prévenu ou non ; annonce
 
 ## Les mots
 
-2 185 associations en JSON (`src/content/mots/`), quatorze catégories, quatre niveaux : Facile, Intermédiaire, Difficile, Absurde. Le jeu tire d'abord une catégorie, puis une paire jamais sortie sur l'appareil ; quand tout est sorti, il reprend les plus anciennes. On peut écrire ses propres listes, les mêler aux autres ou jouer seulement avec elles, et les envoyer à quelqu'un sous forme de texte.
+2 512 associations en JSON (`src/content/mots/`), quatorze catégories, quatre niveaux : Facile, Intermédiaire, Difficile, Absurde. Le jeu tire d'abord une catégorie, puis une paire jamais sortie sur l'appareil ; quand tout est sorti, il reprend les plus anciennes. On peut écrire ses propres listes, les mêler aux autres ou jouer seulement avec elles, et les envoyer à quelqu'un sous forme de texte.
 
 Chaque fichier a la même forme : `{ "facile": [["Chien", "Loup"], …], "intermediaire": […], "difficile": […], "absurde": […] }`. `npm test` refuse les doublons.
+
+
+## Doigt et secrets
+
+Un toucher qui glisse un peu compte quand même (`src/ui/doigt.ts`). Sous le voile, le mot disparaît dès que le doigt se lève, avant même que le voile se referme. Sur un seul téléphone, revoir un mot demande d'abord de passer le téléphone à la bonne personne ; en cours de partie, le mot s'écrit en petit pour que les voisins de table ne le lisent pas.
 
 ## Lancer et modifier
 

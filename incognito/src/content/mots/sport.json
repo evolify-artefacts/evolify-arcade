@@ -19,7 +19,7 @@
     ["Badminton", "Ping-pong"],
     ["Yoga", "Course à pied"],
     ["Luge", "Patinage"],
-    ["Arbitre", "Entraîneur"],
+    ["Arbitre", "Commentateur sportif"],
     ["Médaille d'or", "Maillot jaune"],
     ["Penalty", "Panier à trois points"],
     ["Corde à sauter", "Haltères"],
@@ -44,10 +44,16 @@
     ["Chronomètre", "Sifflet d'arbitre"],
     ["Dopage", "Tricherie"],
     ["Podium", "Ligne d'arrivée"],
-    ["Tennis", "Escalade"],
-    ["Ski", "Équitation"],
-    ["Boxe", "Rugby"],
-    ["Aérobic", "Claquettes"]
+    ["Corrida", "Rodéo"],
+    ["Snowboard", "Skateboard"],
+    ["Chute libre", "Saut à l'élastique"],
+    ["Aérobic", "Claquettes"],
+    ["Judo", "Sumo"],
+    ["Arbitre", "Gardien de but"],
+    ["Plongeon", "Toboggan"],
+    ["Escrime", "Tir à l'arc"],
+    ["Vélo", "Patins à roulettes"],
+    ["Course en sac", "Tir à la corde"]
   ],
   "intermediaire": [
     ["Judo", "Karaté"],
@@ -97,7 +103,14 @@
     ["Football américain", "Rugby"],
     ["Polo", "Équitation"],
     ["Coupe", "Médaille"],
-    ["Baby-foot", "Billard"]
+    ["Baby-foot", "Billard"],
+    ["Padel", "Squash"],
+    ["Paddle", "Surf"],
+    ["Accrobranche", "Escalade"],
+    ["Pole dance", "Trapèze"],
+    ["Zumba", "Danse africaine"],
+    ["Balle aux prisonniers", "Handball"],
+    ["Curling", "Pétanque"]
   ],
   "difficile": [
     ["Course à pied", "Footing"],
@@ -135,7 +148,13 @@
     ["Peloton", "Échappée"],
     ["Forfait", "Abandon"],
     ["Kung-fu", "Karaté"],
-    ["Parcours du combattant", "Course d'obstacles"]
+    ["Parcours du combattant", "Course d'obstacles"],
+    ["Uppercut", "Crochet"],
+    ["Amorti", "Lob"],
+    ["Échauffement", "Entraînement"],
+    ["Haltères", "Kettlebell"],
+    ["Doublette", "Équipe"],
+    ["Joker", "Remplaçant"]
   ],
   "absurde": [
     ["Curling", "Ménage"],
@@ -161,6 +180,11 @@
     ["Rameur", "Galérien"],
     ["Musculation", "Porter les courses"],
     ["Relais", "Patate chaude"],
-    ["Tir à la corde", "Couette à deux"]
+    ["Tir à la corde", "Couette à deux"],
+    ["Premier jour à la salle", "Bonne résolution"],
+    ["Mi-temps", "Ravitaillement de survie"],
+    ["Foot à la télé", "Messe du dimanche"],
+    ["Tapis de course", "Porte-manteau"],
+    ["Rugby", "Soldes d'hiver"]
   ]
 }

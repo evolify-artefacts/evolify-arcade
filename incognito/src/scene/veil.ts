@@ -5,6 +5,7 @@ const HEAD = `#version 300 es
 precision highp float;out vec4 O;uniform vec2 res,pt;uniform float t,open,press;uniform vec3 colA,colB,colC;
 float hash(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+vec3 voro(vec2 p){vec2 i=floor(p),f=fract(p);float a=8.,b=8.,h=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),c=i+g;float k=hash(c),k2=hash(c+31.7);vec2 r=g+vec2(k,k2)*.8+.1-f;float d=length(r);if(d<a){b=a;a=d;h=k+k2*7.;}else if(d<b)b=d;}return vec3(a,b-a,h);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+17.;a*=.5;}return s;}
 `;
 const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}';

@@ -47,7 +47,13 @@
     ["Islande", "Maroc"],
     ["Traducteur", "Interprète des signes"],
     ["Palmier", "Cocotier"],
-    ["Mal de mer", "Décalage horaire"]
+    ["Mal de mer", "Décalage horaire"],
+    ["Avion", "Fusée"],
+    ["Camping", "Croisière"],
+    ["Disneyland", "Zoo"],
+    ["Chameau de balade", "Vélo de location"],
+    ["Carte au trésor", "Plan de métro"],
+    ["Hawaï", "Islande"]
   ],
   "intermediaire": [
     ["Hôtel", "Auberge"],
@@ -65,7 +71,7 @@
     ["Bali", "Thaïlande"],
     ["Berlin", "Vienne"],
     ["Visa", "Passeport"],
-    ["Route 66", "Transsibérien"],
+    ["Orient-Express", "Transsibérien"],
     ["Correspondance", "Escale"],
     ["Venise", "Bruges"],
     ["Steward", "Pilote"],
@@ -81,7 +87,7 @@
     ["Bungalow", "Mobile home"],
     ["Marrakech", "Istanbul"],
     ["Chutes du Niagara", "Grand Canyon"],
-    ["Sahara", "Antarctique"],
+    ["Sahara", "Désert de sel"],
     ["Gondole", "Barque"],
     ["Taxi", "Bus"],
     ["Bagage à main", "Valise en soute"],
@@ -97,7 +103,14 @@
     ["Safari", "Zoo"],
     ["Phare", "Port"],
     ["Refuge", "Chalet"],
-    ["Barcelone", "Lisbonne"]
+    ["Barcelone", "Lisbonne"],
+    ["Road trip", "Croisière"],
+    ["Oreiller de voyage", "Bouée"],
+    ["Duty free", "Boutique de souvenirs"],
+    ["Camping sauvage", "Refuge de montagne"],
+    ["Snorkeling", "Plongée sous-marine"],
+    ["Tokyo", "New York"],
+    ["Pyramides", "Machu Picchu"]
   ],
   "difficile": [
     ["Motel", "Hôtel"],
@@ -135,7 +148,13 @@
     ["Bivouac", "Camping"],
     ["Tour du monde", "Année sabbatique"],
     ["Couchette", "Lit superposé"],
-    ["Pension complète", "Tout compris"]
+    ["Pension complète", "Tout compris"],
+    ["Hublot", "Fenêtre"],
+    ["Équipage", "Personnel de bord"],
+    ["Dortoir", "Chambre partagée"],
+    ["Vallée", "Canyon"],
+    ["Station balnéaire", "Club de vacances"],
+    ["Sac de couchage", "Duvet"]
   ],
   "absurde": [
     ["Valise perdue", "Amour de jeunesse"],
@@ -161,6 +180,11 @@
     ["Mal des transports", "Rupture"],
     ["Venise", "Appartement inondé"],
     ["Tour-opérateur", "Berger"],
-    ["Boutique de souvenirs", "Grenier"]
+    ["Boutique de souvenirs", "Grenier"],
+    ["Photo de passeport", "Avis de recherche"],
+    ["Bagages trop lourds", "Haltérophilie"],
+    ["Applaudir à l'atterrissage", "Fin de concert"],
+    ["Peluche dans la valise", "Passager clandestin"],
+    ["Wi-Fi de l'hôtel", "Légende locale"]
   ]
 }

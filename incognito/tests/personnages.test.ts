@@ -1,0 +1,5 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { COATS, code, COIFFES, draw, OBJETS, okAv, parts, REGARDS, rndAv, SKINS } from '../src/content/avatars.ts'; import { DECORS, LETTRES, UNIVERS, VOILES } from '../src/scene/themes.ts';
+test('un personnage fait l’aller-retour par son code, ancien ou nouveau', () => { const a = { o: OBJETS.length - 1, h: COIFFES.length - 1, c: COATS.length - 1, s: SKINS.length - 1, r: REGARDS.length - 1 }; assert.deepEqual(parts(code(a)), a); assert.equal(okAv('1234'), '12340'); assert.equal(okAv('zzzzz'), '00000'); assert.equal(okAv('<svg>'), '00000'); });
+test('chaque personnage tiré se dessine', () => { for (let i = 0; i < 400; i++) { const s = draw(rndAv()); assert.ok(!/undefined|NaN/.test(s)); } });
+test('chaque univers renvoie à un décor, un voile et une écriture qui existent', () => { for (const u of UNIVERS) { assert.ok(DECORS.some(x => x.id === u.l.decor)); assert.ok(VOILES.some(x => x.id === u.l.voile)); assert.ok(LETTRES.some(x => x.id === u.l.lettres)); } });

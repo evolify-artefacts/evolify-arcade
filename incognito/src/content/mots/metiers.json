@@ -10,7 +10,7 @@
     ["Jardinier", "Agriculteur"],
     ["Dentiste", "Vétérinaire"],
     ["Plombier", "Électricien"],
-    ["Clown", "Magicien"],
+    ["Clown", "Père Noël de galerie"],
     ["Mannequin", "Danseur"],
     ["Pêcheur", "Bûcheron"],
     ["Juge", "Prêtre"],
@@ -39,15 +39,21 @@
     ["Sculpteur", "Tatoueur"],
     ["Hôtesse de l'air", "Guide de montagne"],
     ["Informaticien", "Comptable"],
-    ["Arbitre", "Juge de paix"],
-    ["Diplomate", "Traducteur"],
+    ["Arbitre", "Policier municipal"],
+    ["Diplomate", "Président"],
     ["Secrétaire", "Standardiste"],
     ["Moniteur d'auto-école", "Pilote de course"],
     ["Croupier", "Voyant"],
     ["Cascadeur", "Acrobate"],
     ["Chirurgien", "Boucher"],
     ["Notaire", "Maire"],
-    ["Sage-femme", "Nounou"]
+    ["Sage-femme", "Nounou"],
+    ["Pirate", "Marin"],
+    ["Dentiste", "Boucher"],
+    ["Chef cuisinier", "Chimiste"],
+    ["Professeur", "Dompteur"],
+    ["Pilote", "Capitaine de bateau"],
+    ["Danseur", "Patineur"]
   ],
   "intermediaire": [
     ["Boulanger", "Pâtissier"],
@@ -97,7 +103,14 @@
     ["Assureur", "Banquier"],
     ["Baby-sitter", "Instituteur"],
     ["Réalisateur", "Producteur"],
-    ["Marionnettiste", "Ventriloque"]
+    ["Marionnettiste", "Ventriloque"],
+    ["Streameur", "Animateur radio"],
+    ["Youtubeur", "Présentateur télé"],
+    ["Vétérinaire", "Toiletteur"],
+    ["Caissier", "Croupier"],
+    ["Facteur", "Coursier à vélo"],
+    ["Sauveteur en mer", "Maître-nageur"],
+    ["Mécanicien", "Pilote de course"]
   ],
   "difficile": [
     ["Psychologue", "Psychiatre"],
@@ -135,7 +148,13 @@
     ["Vendeur", "Commercial"],
     ["Chocolatier", "Confiseur"],
     ["Philosophe", "Sociologue"],
-    ["Surveillant", "Gardien"]
+    ["Surveillant", "Gardien"],
+    ["Régisseur", "Technicien"],
+    ["Podologue", "Pédicure"],
+    ["Dresseur", "Dompteur"],
+    ["Barbier", "Coiffeur"],
+    ["Conférencier", "Orateur"],
+    ["Détective privé", "Enquêteur"]
   ],
   "absurde": [
     ["Dentiste", "Bourreau"],
@@ -161,6 +180,11 @@
     ["Croque-mort", "Organisateur de fêtes"],
     ["Moniteur d'auto-école", "Casse-cou"],
     ["Tatoueur", "Enfant avec un feutre"],
-    ["Voyant", "Algorithme"]
+    ["Voyant", "Algorithme"],
+    ["Maître-nageur", "Mannequin en vacances"],
+    ["Coach sportif", "Tortionnaire"],
+    ["Serveur débordé", "Magicien qui disparaît"],
+    ["Agent immobilier", "Poète"],
+    ["Livreur", "Père Noël"]
   ]
 }

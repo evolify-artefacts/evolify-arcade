@@ -38,7 +38,7 @@
     ["Riz au lait", "Mousse au chocolat"],
     ["Kebab", "Hot-dog"],
     ["Brocoli", "Pomme de terre"],
-    ["Curry", "Vanille"],
+    ["Curry", "Poivre"],
     ["Crème brûlée", "Tiramisu"],
     ["Saumon", "Jambon"],
     ["Noix de coco", "Melon"],
@@ -47,7 +47,12 @@
     ["Pancake", "Donut"],
     ["Huître", "Escargot de Bourgogne"],
     ["Thé", "Soda"],
-    ["Meringue", "Nougat"]
+    ["Meringue", "Nougat"],
+    ["Pizza", "Tarte flambée"],
+    ["Glace", "Milk-shake"],
+    ["Croque-monsieur", "Hot-dog"],
+    ["Popcorn", "Barbe à papa"],
+    ["Lasagnes", "Hachis parmentier"]
   ],
   "intermediaire": [
     ["Clémentine", "Pamplemousse"],
@@ -97,7 +102,15 @@
     ["Tofu", "Mozzarella"],
     ["Pain perdu", "Pain d'épices"],
     ["Vinaigre", "Huile"],
-    ["Kiwi", "Fruit de la passion"]
+    ["Kiwi", "Fruit de la passion"],
+    ["Paella", "Couscous"],
+    ["Churros", "Beignet"],
+    ["Nachos", "Chips"],
+    ["Ramen", "Soupe à l'oignon"],
+    ["Tzatziki", "Guacamole"],
+    ["Feta", "Mozzarella"],
+    ["Chouquette", "Profiterole"],
+    ["Falafel", "Boulettes"]
   ],
   "difficile": [
     ["Mandarine", "Clémentine"],
@@ -135,7 +148,13 @@
     ["Tequila", "Vodka"],
     ["Beignet", "Chouquette"],
     ["Laitue", "Roquette"],
-    ["Tapas", "Apéritif"]
+    ["Tapas", "Apéritif"],
+    ["Panna cotta", "Crème brûlée"],
+    ["Ravioli", "Gyoza"],
+    ["Speculoos", "Pain d'épices"],
+    ["Bagel", "Bun"],
+    ["Crumble", "Tarte aux pommes"],
+    ["Pesto", "Persillade"]
   ],
   "absurde": [
     ["Raclette", "Couette"],
@@ -161,6 +180,12 @@
     ["Quinoa", "Sable"],
     ["Tarte à la crème", "Masque de beauté"],
     ["Biscotte", "Contrat fragile"],
-    ["Durian", "Vestiaire"]
+    ["Durian", "Vestiaire"],
+    ["Fromage qui pue", "Chaussure de randonnée"],
+    ["Chantilly", "Mousse à raser"],
+    ["Wasabi", "Gifle"],
+    ["Spaghettis", "Casque audio emmêlé"],
+    ["Raclette", "Religion"],
+    ["Dernière part de pizza", "Champ de bataille"]
   ]
 }
