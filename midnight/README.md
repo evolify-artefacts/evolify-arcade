@@ -92,6 +92,10 @@ Un téléphone est l'hôte : il distribue les rôles et résout les nuits. Trois
 
 Une coupure se répare seule. Quelqu'un qui recharge sa page retrouve sa place, l'hôte retrouve la partie où elle en était, et un retardataire entre à la partie suivante. L'hôte peut retirer une personne partie ou passer une étape.
 
+### Liaisons coupées
+
+Un téléphone qui revient de veille garde souvent une liaison qui semble ouverte mais ne transmet plus rien. Chaque relais renvoie nos propres messages : s'il se tait 3 secondes après un envoi, `bus.ts` ouvre une autre liaison. `hub.ts` refait aussi les liaisons au retour de veille, au retour du réseau et quand l'hôte se tait. Le bouton « Se reconnecter », le même sur tous les téléphones, refait tout et prend l'état de l'hôte tel quel. Un geste porte le moment où il a été fait : resté en route, il ne compte pas au tour suivant. Sans liaison, l'écran ne dit jamais « À toi de jouer ».
+
 ### Ce qui est secret, et la triche
 
 La nuit, tous les téléphones montrent le même écran : la question du rôle, les alliés et les choix interdits ne se lisent que derrière les volets. Seule la partie d'essai les affiche en clair.

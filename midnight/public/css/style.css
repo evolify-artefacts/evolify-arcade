@@ -165,3 +165,6 @@ button.tenir{display:block;width:100%}.tenir{height:clamp(104px,16.500vh,142px)}
 .r1-B .figure,.r1-I .figure,.r1-d .figure,.r1-h .figure{animation:eS 1s .1s backwards!important}
 .r1-t .figure,.r1-x .figure,.r1-u .figure,.r1-F .figure{animation:eG .9s .1s backwards!important}
 .r1-V .figure,.r1-X .figure,.r1-y .figure,.r1-z .figure,.r1-b .figure{animation:eL 1.1s .1s backwards!important}
+/* se reconnecter : même bouton, même place, sur tous les téléphones */
+.reco{position:absolute;z-index:6;left:calc(var(--sl) + 9px);top:calc(var(--st) + 54px);display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 13px 5px 9px;background:var(--sil);color:var(--cr);clip-path:var(--cut);font-weight:700;font-size:15px;white-space:nowrap}.reco.r2{background:var(--lamp,#ffc94d);color:var(--enc)}.reco.r1 .i{animation:tourne .8s linear infinite}.alerte~.reco,.reco+.alerte{margin-top:42px}
+@keyframes tourne{to{rotate:1turn}}
