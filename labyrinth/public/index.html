@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Labyrinth</title>
+<meta name="claude:search" content="Jeu de plateau stratégique en 3D, dans l’esprit de Quoridor. De deux à quatre coureurs traversent un labyrinthe en posant des barrières, en les faisant pivoter, en lançant des passerelles ou en tournant des plaques du sol. Contre des robots, à plusieurs sur un téléphone, ou chacun le sien avec un code. Huit univers, douze coureurs, leçons et parties à revoir.">
+<meta name="description" content="Traverse le premier. Pose tes barrières, fais-les pivoter, trouve ton chemin. Un jeu de stratégie en 3D pour deux à quatre, gratuit et sans compte.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#78be57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Labyrinth">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/museomoderno.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/react.js">
+<link rel="modulepreload" href="vendor/three.js">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="app"></div>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><path pathLength="1" d="M50 94V80H20V20H80V66H34V34H66V52H50"/></svg></div>
+<noscript>Labyrinth a besoin de JavaScript.</noscript>
+<script src="config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

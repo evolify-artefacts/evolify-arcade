@@ -1,0 +1,4 @@
+const F: [string, string, string][] = [['Chango', 'chango', '400'], ['Sniglet', 'sniglet', '800'], ['Londrina Solid', 'londrina-solid', '900'], ['Dela Gothic One', 'dela-gothic-one', '400'], ['Gabarito', 'gabarito', '400 900'], ['Tilt Neon', 'tilt-neon', '400'], ['Limelight', 'limelight', '400'], ['Pixelify Sans', 'pixelify-sans', '700'], ['Audiowide', 'audiowide', '400'], ['Reggae One', 'reggae-one', '400'], ['Abril Fatface', 'abril-fatface', '400']];
+const got = new Map<string, Promise<void>>();
+/** charge l'écriture d'une famille de cartes, une seule fois */
+export const font = (n: string) => { let p = got.get(n); if (!p) { const f = F.find(x => x[0] === n)!; p = new FontFace(n, `url(${new URL(`fonts/${f[1]}.woff2`, document.baseURI).href})`, { weight: f[2] }).load().then(x => { document.fonts.add(x); }, () => { }); got.set(n, p); } return p; };

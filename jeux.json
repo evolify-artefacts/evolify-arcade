@@ -1,0 +1,17 @@
+[
+  { "id": "checkmate", "nom": "Checkmate", "quoi": "Les échecs en 3D", "joueurs": "1 ou 2" },
+  { "id": "lowkey", "nom": "Lowkey", "quoi": "Le plus petit score gagne", "joueurs": "2 à 8" },
+  { "id": "signal", "nom": "Signal", "quoi": "Le Kem’s et ses signes secrets", "joueurs": "4 à 8" },
+  { "id": "chroma", "nom": "Chroma", "quoi": "La défausse en couleurs", "joueurs": "2 à 8" },
+  { "id": "overlimit", "nom": "Overlimit", "quoi": "Une carte de plus, ou stop ?", "joueurs": "2 à 8" },
+  { "id": "eclipse", "nom": "Eclipse", "quoi": "Le Reversi en 3D", "joueurs": "1 ou 2" },
+  { "id": "labyrinth", "nom": "Labyrinth", "quoi": "Traverse avant les autres", "joueurs": "1 à 4" },
+  { "id": "incognito", "nom": "Incognito", "quoi": "Qui n’a pas le même mot ?", "joueurs": "3 à 20" },
+  { "id": "bluff", "nom": "Bluff", "quoi": "Le Perudo en 3D", "joueurs": "2 à 8" },
+  { "id": "fleet", "nom": "Fleet", "quoi": "La bataille navale en 3D", "joueurs": "1 ou 2" },
+  { "id": "midnight", "nom": "Midnight", "quoi": "Le Loup-Garou sans cartes", "joueurs": "4 à 16" },
+  { "id": "aplomb", "nom": "Aplomb", "quoi": "Quatre jetons alignés, seize modes", "joueurs": "1 ou 2" },
+  { "id": "after", "nom": "After", "quoi": "Onze jeux de soirée, pour adultes" },
+  { "id": "la-cave", "nom": "La Cave", "quoi": "Le suivi de vos parties de poker" },
+  { "id": "scoreboard", "nom": "Scoreboard", "quoi": "Le carnet de scores" }
+]

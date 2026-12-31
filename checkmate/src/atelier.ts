@@ -1,0 +1,13 @@
+/* page de travail : planches de formes et de matières (absente de la version publiée) */
+import * as T from 'three'; import { shape } from './scene/shapes.ts'; import { matter } from './scene/matter.ts'; import { DECORS, FORMS, MATTERS, getDecor } from './scene/themes.ts'; import { Backdrop } from './scene/decors.ts';
+const q = new URLSearchParams(location.search), W = +(q.get('w') || 1300), H = +(q.get('h') || 1500);
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.style.margin = '0'; document.body.appendChild(r.domElement); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1;
+const s = new T.Scene(), dk = getDecor(q.get('d') || 'galerie'), bd = new Backdrop(r); s.environment = bd.environment(dk.id); s.environmentIntensity = dk.env; s.background = new T.Color(q.get('bg') || '#8d8a86');
+const L = new T.DirectionalLight(dk.key, dk.keyI); L.position.set(...dk.dir).setZ(Math.abs(dk.dir[2])); s.add(L);
+const rows = q.get('mode') === 'mat' ? MATTERS.map(m => ({ f: (q.get('f') || 'tournoi') as any, m })) : FORMS.filter(f => !q.get('f') || q.get('f')!.split(',').includes(f.id)).map(f => ({ f: f.id, m: MATTERS.find(m => m.id === (q.get('m') || 'craie'))! }));
+const cols = [1, 4, 2, 3, 5, 6], t0 = performance.now();
+rows.forEach((o, j) => { [1, -1].forEach((c, ci) => { const M = [matter(c > 0 ? o.m.w : o.m.b), matter(c > 0 ? o.m.aw : o.m.ab), matter({ k: 'mat', a: '#17141c', rough: .3 }), matter({ k: 'mat', a: '#ffffff', rough: .3 })]; cols.forEach((p, i) => { const g = new T.Group(); shape(o.f, p).forEach((x, k) => { if (x) g.add(new T.Mesh(x, M[k])); }); g.position.set((i + ci * 6 - 5.5) * .92, -j * 1.75, 0); s.add(g); }); }); });
+const h = rows.length * 1.75 + .3, asp = W / H, w = Math.max(11.4, h * asp), cam = new T.OrthographicCamera(-w / 2, w / 2, w / asp / 2, -w / asp / 2, .1, 100); const cy = -(rows.length - 1) * 1.75 / 2 + .6, e = (+(q.get('e') || 28)) * Math.PI / 180; cam.position.set(0, cy + Math.sin(e) * 20, Math.cos(e) * 20); cam.lookAt(0, cy, 0);
+r.render(s, cam); (window as any).info = { ms: performance.now() - t0, tri: r.info.render.triangles, f: rows.map(o => [o.f, ...cols.map(p => shape(o.f, p).reduce((a, g) => a + (g ? g.index!.count / 3 : 0), 0))]) }; (window as any).ready = 1;
+if (q.get('mode') === 'decor') { r.setScissorTest(true); const n = 6; DECORS.forEach((d, i) => { const cw = W / n, ch = H / 2, x = (i % n) * cw, y = H - (Math.floor(i / n) + 1) * ch; r.setViewport(x, y, cw - 4, ch - 4); r.setScissor(x, y, cw - 4, ch - 4); bd.set(d.id); bd.u.uFov.value.set(.42, .42 * ch / cw); bd.u.uPitch.value = +(q.get('p') || -.05); bd.render(); }); }
+

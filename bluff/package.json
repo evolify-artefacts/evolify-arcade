@@ -1,0 +1,34 @@
+{
+  "name": "bluff",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Bluff, le Perudo en 3D pour deux à huit amis. Un jeu d’Evolify Arcade.",
+  "scripts": {
+    "build": "node outils/build.mjs",
+    "artefact": "node outils/build.mjs && node outils/artefact.mjs",
+    "dev": "node outils/build.mjs --serve",
+    "test": "node outils/test.mjs",
+    "types": "tsc --noEmit",
+   
+    "apercus": "node outils/apercus.mjs"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^1.5.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "*",
+    "@fontsource/bagel-fat-one": "*",
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.170.0",
+    "esbuild": "^0.25.12",
+    "typescript": "^5.9.3"
+  }
+}

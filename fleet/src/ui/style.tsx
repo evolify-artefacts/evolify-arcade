@@ -1,0 +1,10 @@
+import { useState } from 'react'; import { WORLDS } from '../scene/worlds.ts'; import type { Stage } from '../scene/stage.ts'; import { store } from '../store.ts'; import { sound } from '../audio/sound.ts'; import { Btn, Icon, Page, nm, tap, useStore } from './kit.tsx'; import { CamoPick, PlayerSheet } from './players.tsx';
+const VIC = [['feux', 'Feux d’artifice', 'Ils éclatent au-dessus de l’eau.'], ['jets', 'Jets d’eau', 'Le salut des bateaux-pompes.'], ['confettis', 'Confettis', 'Aux couleurs du gagnant.']] as const;
+export const Worlds = () => { const d = useStore(); return <div className="mondes">{WORLDS.map(w => <button key={w.id} aria-pressed={w.id === d.look.world} onClick={tap(() => { store.up({ look: { ...d.look, world: w.id } }); setTimeout(() => sound.launch(w.snd), 60); })}><img src={`img/${w.id}.webp`} alt="" draggable={false} /><span><b>{w.n}</b><small>{w.d}</small></span></button>)}</div>; };
+export function StylePage({ back, stage }: { back: () => void; stage: Stage }) {
+  const d = useStore(), [t, setT] = useState<'u' | 'c' | 'v'>('u'), [prof, setProf] = useState(false), me = store.prof(d.me);
+  return <Page k="style" title="Style" back={back}><div className="tabs" role="tablist">{([['u', 'Univers'], ['c', 'Peinture'], ['v', 'Victoire']] as const).map(([k, n]) => <button key={k} role="tab" aria-selected={k === t} onClick={tap(() => setT(k))}>{n}</button>)}</div>
+    {t === 'u' ? <Worlds /> : t === 'c' ? <><p className="note">La peinture de {nm(me)}, dans tous les univers et sur son portrait.</p><CamoPick c={me.c} on={c => store.setProf(me.id, { c })} /><Btn on={() => setProf(true)}>Modifier le portrait</Btn></>
+      : <ul className="opts">{VIC.map(([k, n, s]) => <li key={k}><button aria-pressed={d.look.fete === k} onClick={tap(() => { store.up({ look: { ...d.look, fete: k } }); stage.partying = true; void stage.party(0, k); })}><span><b>{n}</b><small>{s}</small></span>{d.look.fete === k && <Icon n="check" />}</button></li>)}</ul>}
+    {prof && <PlayerSheet slot="me" start close={() => setProf(false)} />}</Page>;
+}

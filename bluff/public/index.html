@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bluff</title>
+<meta name="claude:search" content="Jeu de dés menteurs en 3D (Perudo, Dudo). Secoue tes dés sous un gobelet qui te regarde, annonce ce que cache la table, crie « Menteur ! ». De deux à huit : chacun son téléphone avec un code, un seul téléphone qui passe, ou contre des robots. Jokers, palifico, « Pile ! », parties express, douze gobelets, douze sortes de dés, dix tables.">
+<meta name="description" content="Secoue, annonce, bluffe. Le Perudo en 3D pour deux à huit amis, gratuit et sans compte.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#8ec9ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bluff">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/react.js">
+<link rel="modulepreload" href="vendor/three.js">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="app"></div>
+<div id="splash" aria-hidden="true"><svg viewBox="10 16 80 76"><path d="M23 25a5 5 0 0 1 5-4.600H72a5 5 0 0 1 5 4.600L85 82a5 5 0 0 1-5 5.700H20A5 5 0 0 1 15 82z" fill="#ff5436"/><path d="M20 79.500H80" stroke="#fff6ea" stroke-width="2.200" stroke-dasharray="4.500 3.600" stroke-linecap="round"/><path d="M27.500 27.500H72.500" stroke="#4a0d1e" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/><ellipse cx="38.500" cy="48" rx="9.500" ry="11" fill="#fff6ea"/><ellipse cx="61.500" cy="48" rx="9.500" ry="11" fill="#fff6ea"/><circle cx="42" cy="51" r="5" fill="#4a0d1e"/><circle cx="65" cy="51" r="5" fill="#4a0d1e"/><path d="M29 33.500l14 3M57 35.500l14-4" stroke="#4a0d1e" stroke-width="4" stroke-linecap="round"/><path d="M41 67c6 5 15 3.500 19-3" fill="none" stroke="#4a0d1e" stroke-width="4" stroke-linecap="round"/></svg></div>
+<noscript>Bluff a besoin de JavaScript.</noscript>
+<script src="config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

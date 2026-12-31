@@ -1,0 +1,6 @@
+/* page de travail : dessine les vignettes de l'écran Style et permet d'essayer la scène seule (npm run dev, /planche.html) */
+import { Stage, type Mode } from './scene/stage.ts'; import { PAIRS } from './scene/faces.ts'; import { BOARDS, SETS, SKIES } from './scene/places.ts'; import { demoGame } from './content/demo.ts';
+document.body.style.cssText = 'margin:0;overflow:hidden'; const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%'; document.body.append(cv); const st = new Stage(cv); st.size(innerWidth, innerHeight); st.hold = true;
+const g = demoGame();
+const snap = (o: { pair?: string; board?: string; sky?: string }, mode: Mode, uni = 0) => { st.setMode(mode); if (mode === 'mur') { st.setLook({ pair: 'astres', board: 'lune', flip: 'vague', sky: o.sky! }); st.setInsets(0, 0, 95, 0); st.discs = []; return st.snap(); } st.setLook({ pair: 'astres', board: 'lune', sky: 'totalite', flip: 'vague', ...o }); st.setPosition(uni ? Array(64).fill(uni) as number[] : g.now.b); st.setView({ flat: false, top: 1 }); st.setTurn(-1); st.setBalance(.5); return st.snap(); };
+Object.assign(window, { st, g, snap, ids: { p: PAIRS.map(x => x.id), b: BOARDS.map(x => x.id), s: SKIES.map(x => x.id), e: SETS }, pret: true });

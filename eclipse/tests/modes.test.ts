@@ -1,0 +1,9 @@
+/* le jeu d'origine reste intact, quels que soient les réglages gardés */
+import test from 'node:test'; import assert from 'node:assert/strict'; import { CLASSIC, begin, isClassic, legal } from '../src/engine/reversi.ts'; import { CLASSIQUE, MODES, modeOf, modeRules } from '../src/content/modes.ts'; import { FINIS, MOTIFS, TEINTES, custom, join, pair } from '../src/scene/faces.ts'; import { board, sky } from '../src/scene/places.ts';
+const own = { ...CLASSIC, n: 12, inv: true, rocks: 'bords' as const };
+test('le mode classique ignore les réglages sur mesure', () => { assert.deepEqual(modeRules('classique', own), CLASSIC); assert.deepEqual(modeRules('inconnu', own), CLASSIC); assert.ok(isClassic(CLASSIQUE.r)); assert.equal(legal(begin(modeRules('classique', own))).length, 4); });
+test('chaque mode change bien une règle et porte son nom', () => { for (const m of MODES) { assert.ok(!isClassic(m.r), m.id); assert.equal(modeOf(m.r)?.id, m.id); assert.ok(legal(begin(m.r)).length > 0); } assert.equal(modeRules('perso', own), own); });
+test('modifier les règles rendues ne touche pas au classique', () => { const r = modeRules('classique', own); r.n = 6; assert.equal(CLASSIC.n, 8); });
+const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return [.2126 * (n >> 16), .7152 * (n >> 8 & 255), .0722 * (n & 255)].reduce((a, b) => a + b) / 255; };
+test('les jetons composés gardent toujours un camp sombre et un camp clair', () => { const a = Math.max(...TEINTES.nuit.map(t => lum(t[2]))), b = Math.min(...TEINTES.jour.map(t => lum(t[2]))); assert.ok(b - a > .3, `${a} ${b}`); for (const f of FINIS) for (const m of MOTIFS) { const p = pair(join(custom('encre', f.id, m.id), 'gemmes')); assert.equal(p.jour, 'Rubis'); assert.equal(p.nuit, 'Encre'); } });
+test('une allure inconnue retombe sur ses pieds', () => { assert.ok(pair('zut').a); assert.ok(board('zut~zut~zut').g); assert.ok(sky('x.a.b.c.d').n0); assert.ok(sky('zut').n0); });

@@ -1,0 +1,118 @@
+/* MIDNIGHT — les mots de chaque univers : rôles, gestes de la nuit, narration. {n} : un prénom, {l} : plusieurs. */
+import type { Job, Moon, Role } from '../engine/rules.ts';
+export interface RoleText { n: string; /** avec son article */ a: string; d: string }
+export interface World {
+  lieu: string; pitch: string; camp: { v: string; s: string }; r: Partial<Record<Role, RoleText>> & Record<'v' | 's', RoleText>; ask: Partial<Record<Job, string>>; calm: string;
+  say: { deal: string[]; night: string[]; dead: string[]; none: string[]; held: string[]; calmN: string[]; talk: string; day: string[]; vote: string[]; tie: string[]; retie: string[]; nobody: string[]; outS: string[]; outV: string[]; outP: string[]; outX: string[]; bell: string[]; bellHit: string[]; bellNo: string[]; winV: string[]; winS: string[]; win0: string[]; winP: string[] };
+}
+const W: Record<string, World> = {
+  village: {
+    lieu: 'Lune-⁠Basse', pitch: 'Chaque nuit, une lampe s’éteint.', camp: { v: 'Le village', s: 'Les Souffleurs' },
+    r: {
+      v: { n: 'Voisin', a: 'un Voisin', d: 'Pas de pouvoir, mais une voix et de bons yeux. Écoute, compare, vote.' }, l: { n: 'Veilleuse', a: 'la Veilleuse', d: 'Chaque nuit, éclaire une fenêtre. Tu sauras si un infiltré s’y cache.' }, g: { n: 'Verrier', a: 'le Verrier', d: 'Chaque nuit, pose une cloche de verre sur une lampe. Le souffle ne peut rien contre elle. Jamais deux nuits de suite la même.' }, c: { n: 'Sonneur', a: 'le Sonneur', d: 'Si ta lampe s’éteint, la cloche sonne et tu éteins quelqu’un avec toi.' },
+      s: { n: 'Souffleur', a: 'un Souffleur', d: 'Chaque nuit, avec les tiens, souffle une lampe. Le jour, fais-toi passer pour un voisin.' }, f: { n: 'Fumiste', a: 'le Fumiste', d: 'Tu es avec les Souffleurs. Chaque nuit, enfume une maison : son pouvoir ne marchera pas la nuit d’après. S’il ne reste que toi, tu souffles à leur place.' }, p: { n: 'Papillon', a: 'le Papillon', d: 'Tu joues pour toi, et la flamme t’attire. Tu gagnes si le vote te désigne. Débrouille-toi pour paraître louche.' },
+    },
+    ask: { b: 'Quelle lampe souffler ?', f: 'Quelle maison enfumer ?', l: 'Quelle fenêtre éclairer ?', g: 'Quelle lampe protéger ?', w: 'Quelle fenêtre surveiller ?' }, calm: 'Repère une lampe. Rien ne s’éteint cette nuit.',
+    say: {
+      deal: ['Bienvenue à Lune-⁠Basse. Derrière vos volets, chacun découvre qui il est.'], night: ['La nuit tombe sur Lune-⁠Basse. Fermez vos volets.', 'Le brouillard remonte de la forêt. Que chacun rentre chez soi.', 'La lune est haute. Quelqu’un marche dehors.', 'Minuit approche. Les chiens se taisent.'], dead: ['Cette nuit, on a soufflé la lampe de {n}.', 'Au petit matin, une fenêtre reste noire : celle de {n}.', 'Un courant d’air, puis plus rien chez {n}.'], none: ['Le jour se lève, et toutes les lampes brillent encore.'], held: ['On a soufflé cette nuit. Mais une lampe a tenu bon.', 'Le verre a tremblé, la flamme a tenu. Personne ne manque.'], calmN: ['Personne ne manque à l’appel… mais ils se sont reconnus.'], talk: 'Beaucoup ont regardé la fenêtre de {n}.',
+      day: ['Le village se réunit. À vous de parler.', 'Tout le monde sur la place. Qui a bien dormi ?'], vote: ['Il est temps. Désignez une fenêtre.'], tie: ['Le village hésite entre {l}. On revote.'], retie: ['Toujours à égalité. Personne ne s’éteint ce soir.'], nobody: ['Le village n’a désigné personne.'], outS: ['Le village a vu juste. {n} soufflait les lampes.'], outV: ['{n} n’avait rien fait. Le village s’est trompé.'], outP: ['{n} voulait la flamme, et la voilà. Le Papillon gagne !'], outX: ['La lampe de {n} s’éteint. On ne saura rien de plus.'], bell: ['La cloche sonne ! {n} emporte quelqu’un avec soi.'], bellHit: ['Au dernier coup de cloche, {n} s’éteint aussi.'], bellNo: ['La cloche se tait. Personne d’autre ne part.'],
+      winV: ['Plus un souffle dans la nuit. Le village a gagné.'], winS: ['Une à une, les lampes se sont éteintes. Les Souffleurs ont gagné.'], win0: ['Plus une lumière. Nuit noire sur Lune-⁠Basse.'], winP: ['Le Papillon a trouvé sa flamme. Il gagne seul.'],
+    },
+  },
+  station: {
+    lieu: 'Station Périgée', pitch: 'Chaque nuit, un module ne répond plus.', camp: { v: 'L’équipage', s: 'Les Parasites' },
+    r: {
+      v: { n: 'Technicien', a: 'un Technicien', d: 'Aucun accès spécial, mais tu connais tout le monde à bord. Écoute, compare, vote.' }, l: { n: 'Radariste', a: 'la Radariste', d: 'Chaque nuit, balaie un module. L’écran te dira si un parasite l’occupe.' }, g: { n: 'Soudeur', a: 'le Soudeur', d: 'Chaque nuit, scelle le sas d’un module. Rien n’y entre. Jamais deux nuits de suite le même.' }, c: { n: 'Artificière', a: 'l’Artificière', d: 'Si ton module est coupé, l’alarme part et tu dépressurises quelqu’un avec toi.' },
+      s: { n: 'Parasite', a: 'un Parasite', d: 'Chaque nuit, avec les tiens, coupe un module. Le jour, imite les humains.' }, f: { n: 'Brouilleur', a: 'le Brouilleur', d: 'Tu es avec les Parasites. Chaque nuit, brouille un module : son pouvoir ne marchera pas la nuit d’après. S’il ne reste que toi, tu coupes à leur place.' }, p: { n: 'Dériveur', a: 'le Dériveur', d: 'Tu joues pour toi, et tu rêves de l’espace. Tu gagnes si le vote t’envoie dehors. Arrange-toi pour paraître louche.' },
+    },
+    ask: { b: 'Quel module couper ?', f: 'Quel module brouiller ?', l: 'Quel module balayer ?', g: 'Quel sas sceller ?', w: 'Quel module surveiller ?' }, calm: 'Repère un module. Rien n’est coupé cette nuit.',
+    say: {
+      deal: ['Équipage de Périgée, ouvrez vos ordres de mission. Que personne d’autre ne les voie.'], night: ['Extinction des feux. Regagnez vos modules.', 'La station passe dans l’ombre de la géante. Restez chez vous.', 'Bruit suspect dans la gaine numéro sept. Verrouillez vos sas.'], dead: ['Module de {n} : aucun signal.', 'Alerte pression. {n} ne répond plus.'], none: ['Tous les modules répondent. Pour l’instant.'], held: ['Tentative d’intrusion cette nuit. Un sas a tenu.'], calmN: ['Premier quart terminé. Tout le monde répond… mais ils sont à bord.'], talk: 'Beaucoup de caméras étaient tournées vers {n}.',
+      day: ['Réunion au poste central. Qui parle en premier ?', 'Lumières de jour. L’équipage débat.'], vote: ['Ouverture du sas extérieur. Désignez quelqu’un.'], tie: ['L’équipage hésite entre {l}. Nouveau vote.'], retie: ['Encore une égalité. Le sas reste fermé.'], nobody: ['Le sas reste fermé. Personne ne sort.'], outS: ['Analyse terminée. {n} n’avait rien d’humain.'], outV: ['{n} avait un cœur bien humain. L’équipage s’est trompé.'], outP: ['{n} flotte enfin, tout sourire. Le Dériveur gagne !'], outX: ['Le sas se referme sur {n}. Dossier classé secret.'], bell: ['Alarme ! {n} emporte quelqu’un dans le vide.'], bellHit: ['Le module de {n} se détache à son tour.'], bellNo: ['L’alarme s’arrête. Personne d’autre ne part.'],
+      winV: ['Station saine. L’équipage a gagné.'], winS: ['Plus un humain aux commandes. Les Parasites ont gagné.'], win0: ['Plus aucun signal. La station dérive, vide.'], winP: ['Le Dériveur flotte vers les étoiles. Il gagne seul.'],
+    },
+  },
+  manoir: {
+    lieu: 'Manoir des Douze-⁠Coups', pitch: 'Chaque nuit, une chambre reste close.', camp: { v: 'Les invités', s: 'Les Imposteurs' },
+    r: {
+      v: { n: 'Invité', a: 'un Invité', d: 'Tu es venu pour le dîner, rien de plus. Écoute, compare, vote.' }, l: { n: 'Médium', a: 'la Médium', d: 'Chaque nuit, interroge les esprits sur une chambre. Ils te diront si un imposteur y dort.' }, g: { n: 'Majordome', a: 'le Majordome', d: 'Chaque nuit, ferme une chambre à double tour. Personne n’y entre. Jamais deux nuits de suite la même.' }, c: { n: 'Colonel', a: 'le Colonel', d: 'Si tu disparais, tu sonnes la charge et tu emportes quelqu’un avec toi.' },
+      s: { n: 'Imposteur', a: 'un Imposteur', d: 'Chaque nuit, avec les tiens, fais disparaître un invité. Le jour, reste mondain.' }, f: { n: 'Parfumeur', a: 'le Parfumeur', d: 'Tu es avec les Imposteurs. Chaque nuit, embaume une chambre : son pouvoir ne marchera pas la nuit d’après. S’il ne reste que toi, tu frappes à leur place.' }, p: { n: 'Tragédien', a: 'le Tragédien', d: 'Tu joues pour toi, et tu veux une grande sortie. Tu gagnes si le vote t’accuse. Joue-la coupable, mais pas trop.' },
+    },
+    ask: { b: 'Quelle chambre visiter ?', f: 'Quelle chambre embaumer ?', l: 'Quelle chambre interroger ?', g: 'Quelle chambre verrouiller ?', w: 'Quelle chambre épier ?' }, calm: 'Repère une chambre. Personne ne disparaît cette nuit.',
+    say: {
+      deal: ['Bienvenue au manoir. Une carte vous attend dans votre chambre. Que personne d’autre ne la voie.'], night: ['Onze coups, puis douze. Chacun regagne sa chambre.', 'L’orage coupe la route. Personne ne repartira ce soir.', 'Un parquet grince à l’étage. Fermez vos portes.'], dead: ['Le thé de {n} refroidit. La chambre est vide.', 'On a frappé trois fois chez {n}. Pas de réponse.'], none: ['Au petit déjeuner, personne ne manque.'], held: ['On a forcé une serrure cette nuit. Elle a tenu.'], calmN: ['Première nuit sans histoire. Mais certains convives se sont reconnus.'], talk: 'Beaucoup ont épié la porte de {n}.',
+      day: ['Tout le monde au salon. Qui était debout cette nuit ?', 'La pluie redouble. Au salon, on s’accuse.'], vote: ['Le majordome tend le plateau. Accusez quelqu’un.'], tie: ['Le salon hésite entre {l}. On revote.'], retie: ['Encore une égalité. On sert le café.'], nobody: ['Personne n’est accusé. Pour ce soir.'], outS: ['Sous le masque, {n} mentait. Bien vu.'], outV: ['{n} disait la vérité. Terrible erreur.'], outP: ['{n} salue sous les applaudissements. Le Tragédien gagne !'], outX: ['{n} quitte le manoir sans un mot.'], bell: ['« Chargez ! » {n} emporte quelqu’un.'], bellHit: ['{n} s’effondre sur le tapis persan.'], bellNo: ['Le Colonel baisse son sabre. Personne d’autre ne part.'],
+      winV: ['Le dernier imposteur est démasqué. Les invités ont gagné.'], winS: ['Il ne reste que des menteurs à table. Les Imposteurs ont gagné.'], win0: ['Douze coups résonnent dans un manoir vide.'], winP: ['Rideau ! Le Tragédien gagne seul.'],
+    },
+  },
+  cite: {
+    lieu: 'Néo-⁠Minuit', pitch: 'Chaque nuit, un écran devient noir.', camp: { v: 'Le quartier', s: 'Les Coupeurs' },
+    r: {
+      v: { n: 'Résident', a: 'un Résident', d: 'Pas d’implant, pas de passe-droit. Écoute, compare, vote.' }, l: { n: 'Pisteuse', a: 'la Pisteuse', d: 'Chaque nuit, scanne un appartement. Tu sauras si un Coupeur s’y cache.' }, g: { n: 'Pare-feu', a: 'le Pare-feu', d: 'Chaque nuit, protège un réseau. Aucune coupure n’y passe. Jamais deux nuits de suite le même.' }, c: { n: 'Sirène', a: 'la Sirène', d: 'Si ton écran s’éteint, l’alerte part et tu fais tomber quelqu’un avec toi.' },
+      s: { n: 'Coupeur', a: 'un Coupeur', d: 'Chaque nuit, avec les tiens, coupe un réseau. Le jour, joue les bons voisins.' }, f: { n: 'Glitcheur', a: 'le Glitcheur', d: 'Tu es avec les Coupeurs. Chaque nuit, infecte un réseau : son pouvoir ne marchera pas la nuit d’après. S’il ne reste que toi, tu coupes à leur place.' }, p: { n: 'Influenceur', a: 'l’Influenceur', d: 'Tu joues pour toi, et tu veux tous les regards. Tu gagnes si le vote te désigne. Fais parler de toi.' },
+    },
+    ask: { b: 'Quel réseau couper ?', f: 'Quel réseau infecter ?', l: 'Quel appartement scanner ?', g: 'Quel réseau protéger ?', w: 'Quel écran surveiller ?' }, calm: 'Repère un réseau. Rien n’est coupé cette nuit.',
+    say: {
+      deal: ['Bienvenue à Néo-⁠Minuit. Votre identité est chiffrée. Que personne d’autre ne la voie.'], night: ['Couvre-feu. Les drones rentrent, les stores tombent.', 'La pluie acide commence. Restez connectés, restez chez vous.', 'Baisse de tension dans le bloc neuf.'], dead: ['{n} est hors ligne.', 'Écran noir chez {n}. Définitif.'], none: ['Tout le bloc est encore connecté.'], held: ['Attaque repoussée cette nuit. Un pare-feu a tenu.'], calmN: ['Première nuit stable. Mais ils se sont ajoutés en contacts.'], talk: 'Trafic anormal autour de {n} : tout le monde regardait.',
+      day: ['Levée du couvre-feu. Le quartier débat.', 'Réunion sur le toit. Qui a coupé quoi ?'], vote: ['Le vote est ouvert. Débranchez quelqu’un.'], tie: ['Le quartier hésite entre {l}. On revote.'], retie: ['Encore une égalité. Personne n’est débranché.'], nobody: ['Personne n’est débranché ce soir.'], outS: ['Identité vérifiée : {n} coupait les réseaux.'], outV: ['{n} n’avait rien fait. Erreur du quartier.'], outP: ['{n} est en tête des tendances. L’Influenceur gagne !'], outX: ['On débranche {n}. Fichier corrompu.'], bell: ['Sirène ! {n} fait tomber quelqu’un.'], bellHit: ['{n} disparaît du réseau à son tour.'], bellNo: ['La sirène s’arrête. Personne d’autre ne tombe.'],
+      winV: ['Réseau rétabli. Le quartier a gagné.'], winS: ['Coupure générale. Les Coupeurs ont gagné.'], win0: ['Plus un pixel allumé. Néo-⁠Minuit s’éteint.'], winP: ['Un million de vues. L’Influenceur gagne seul.'],
+    },
+  },
+  brume: {
+    lieu: 'Brumevieille', pitch: 'Ici, les monstres ont peur des humains.', camp: { v: 'Les monstres', s: 'Les Chasseurs' },
+    r: {
+      v: { n: 'Monstre', a: 'un Monstre', d: 'Des crocs, mais aucune magie. Tu veux juste qu’on te laisse tranquille. Écoute, compare, vote.' }, l: { n: 'Chouette', a: 'la Chouette', d: 'Chaque nuit, survole un terrier. Tu sauras si un humain s’y cache.' }, g: { n: 'Gargouille', a: 'la Gargouille', d: 'Chaque nuit, monte la garde devant un terrier. Personne n’y entre. Jamais deux nuits de suite le même.' }, c: { n: 'Banshee', a: 'la Banshee', d: 'Si on te chasse, tu hurles et tu emportes quelqu’un avec toi.' },
+      s: { n: 'Chasseur', a: 'un Chasseur', d: 'Tu es humain, déguisé. Chaque nuit, avec les tiens, chasse un monstre. Le jour, grogne avec les autres.' }, f: { n: 'Encenseur', a: 'l’Encenseur', d: 'Tu es avec les Chasseurs. Chaque nuit, enfume un terrier d’encens : son pouvoir ne marchera pas la nuit d’après. S’il ne reste que toi, tu chasses à leur place.' }, p: { n: 'Revenant', a: 'le Revenant', d: 'Tu joues pour toi, et tu t’ennuies depuis trois siècles. Tu gagnes si le vote te libère. Fais-toi accuser.' },
+    },
+    ask: { b: 'Quel monstre chasser ?', f: 'Quel terrier enfumer ?', l: 'Quel terrier survoler ?', g: 'Quel terrier garder ?', w: 'Quel terrier renifler ?' }, calm: 'Repère un terrier. On ne chasse pas cette nuit.',
+    say: {
+      deal: ['Bienvenue à Brumevieille, petites horreurs. Découvrez en secret ce que vous êtes.'], night: ['Les feux follets s’allument. Rentrez dans vos terriers.', 'Une odeur d’humain flotte dans la brume. Cachez-vous.', 'La lune sourit. Ce n’est jamais bon signe.'], dead: ['Le terrier de {n} est froid ce matin.', 'Des empreintes de bottes devant chez {n}. Plus personne.'], none: ['Tous les monstres sont là. Même les plus laids.'], held: ['On a chassé cette nuit. Une gargouille a montré les dents.'], calmN: ['Première nuit paisible. Mais des humains se sont reconnus dans la brume.'], talk: 'Beaucoup ont reniflé du côté de {n}.',
+      day: ['Le conseil des monstres est ouvert. Qui sent le savon ?', 'Assemblée autour du grand arbre. Grognez à tour de rôle.'], vote: ['Le grand arbre attend. Désignez quelqu’un.'], tie: ['Les monstres hésitent entre {l}. On revote.'], retie: ['Encore une égalité. Le grand arbre soupire.'], nobody: ['Le grand arbre n’aura personne ce soir.'], outS: ['Le masque tombe : {n} sentait l’humain. Pouah !'], outV: ['{n} avait de vrais crocs, et bon cœur. Erreur.'], outP: ['Enfin ! {n} s’évapore en riant. Le Revenant gagne !'], outX: ['{n} disparaît dans la brume. On ne saura rien.'], bell: ['Un hurlement ! {n} emporte quelqu’un.'], bellHit: ['Le cri atteint {n}, et tout s’éteint.'], bellNo: ['Le cri s’éteint. Personne d’autre ne part.'],
+      winV: ['Plus un humain dans la brume. Les monstres ont gagné.'], winS: ['Le dernier terrier est vide. Les Chasseurs ont gagné.'], win0: ['Plus personne. La brume se referme.'], winP: ['Trois siècles d’ennui, terminés. Le Revenant gagne seul.'],
+    },
+  },
+};
+/* ——— le Loup-Garou, avec ses mots d'origine : les univers ne changent que le décor et la musique ——— */
+const L: Omit<World, 'lieu'> = {
+  pitch: 'Le Loup-Garou, sans maître du jeu.', camp: { v: 'Le village', s: 'Les Loups-garous' },
+  r: {
+    s: { n: 'Loup-garou', a: 'un Loup-garou', d: 'Chaque nuit, avec les autres loups, dévore quelqu’un du village. Le jour, fais-toi passer pour un villageois.' },
+    v: { n: 'Villageois', a: 'un simple Villageois', d: 'Pas de pouvoir. Ta force, c’est ta parole, ton flair et ton vote.' },
+    l: { n: 'Voyante', a: 'la Voyante', d: 'Chaque nuit, désigne quelqu’un et découvre sa carte. Aide le village sans te faire repérer.' },
+    w: { n: 'Sorcière', a: 'la Sorcière', d: 'Chaque nuit, tu apprends qui a été dévoré. Tu as deux potions pour toute la partie : une pour guérir, une pour tuer.' },
+    c: { n: 'Chasseur', a: 'le Chasseur', d: 'Si tu meurs, de nuit comme de jour, tu tires aussitôt sur quelqu’un, qui meurt aussi.' },
+    a: { n: 'Cupidon', a: 'Cupidon', d: 'La première nuit, désigne deux amoureux. Tu peux te choisir. Si l’un meurt, l’autre meurt de chagrin.' },
+    e: { n: 'Petite Fille', a: 'la Petite Fille', d: 'Pendant le tour des loups, tu peux entrouvrir les yeux. S’ils te surprennent, tu meurs à la place de leur victime.' },
+    o: { n: 'Voleur', a: 'le Voleur', d: 'La première nuit, regarde les deux cartes du milieu et prends l’une d’elles si tu veux. Entre deux Loups-garous, tu dois choisir.' },
+    g: { n: 'Salvateur', a: 'le Salvateur', d: 'Chaque nuit, protège quelqu’un des loups, toi compris. Jamais deux nuits de suite la même personne.' },
+    n: { n: 'Ancien', a: 'l’Ancien', d: 'Tu survis à la première attaque des loups. Si c’est le village qui te tue, tous les villageois perdent leurs pouvoirs.' },
+    i: { n: 'Idiot du village', a: 'l’Idiot du village', d: 'Si le vote te désigne, le village reconnaît son idiot et t’épargne. Tu restes, mais tu ne votes plus.' },
+  },
+  ask: { b: 'Qui dévorer ? Mettez-vous d’accord.', l: 'De qui veux-tu voir la carte ?', g: 'Qui protéger cette nuit ?', w: 'Tu dors. Touche n’importe quelle fenêtre : ainsi, personne ne devine ton rôle.', o: 'Voici les deux cartes du milieu.', a: 'Désigne deux amoureux.', e: 'Les loups sont debout. Regardes-tu ?', p: '', z: '' }, calm: 'Reconnaissez-vous. Personne n’est dévoré cette nuit.',
+  say: {
+    deal: ['Le village s’endort bientôt. Chacun regarde sa carte en secret.'], night: ['La nuit tombe, le village s’endort.', 'Les volets se ferment. Quelque chose gratte à la porte.', 'La lune se lève. Un hurlement, au loin.', 'Le village dort. Pas tout le monde.'], dead: ['Le village se réveille sans {n}.', 'Ce matin, {n} ne se réveille pas.', 'On a retrouvé des griffures chez {n}.'], none: ['Le village se réveille, et personne n’est mort cette nuit.'], held: [''], calmN: ['Personne n’est mort cette nuit, mais les loups se connaissent.'], talk: '',
+    day: ['Qui sont les Loups-garous ? À vous de parler.', 'Le village se réunit. Accusez, défendez-vous.'], vote: ['Le village vote. Qui éliminer ?'], tie: ['Égalité entre {l}. On revote.'], retie: ['Encore une égalité. Personne n’est éliminé.'], nobody: ['Le village n’élimine personne.'], outS: ['Bien vu : {n} était un Loup-garou.', 'Le village tenait un loup. C’était {n}.'], outV: ['{n} était du village. Terrible erreur.', 'Ce n’était pas un loup. Adieu, {n}.'], outP: [''], outX: ['Le village élimine {n}. Sa carte reste cachée.'], bell: ['{n} était le Chasseur. Son fusil est encore chargé.'], bellHit: ['Le coup part. {n} s’effondre.'], bellNo: ['Le fusil se tait. Personne d’autre ne meurt.'],
+    winV: ['Le dernier loup est mort. Le village a gagné.'], winS: ['Il n’y a plus de villageois. Les Loups-garous ont gagné.'], win0: ['Tout le monde est mort. Personne ne gagne.'], winP: [''],
+  },
+};
+/** ce qui n'existe qu'au Loup-Garou */
+export const LG = {
+  el: ['Le village choisit son Capitaine. Sa voix comptera double.'], elTie: ['Égalité entre {l}. On revote.'], cap: ['{n} devient Capitaine. Sa voix compte double.'], capSort: ['Le sort désigne {n}. Sa voix compte double.'], heir: ['{n} était Capitaine. À qui passe l’écharpe ?'], judge: ['Égalité entre {l}. Au Capitaine de trancher.'], verdict: ['{n}, c’est à toi de trancher.'], idiot: ['{n} est l’Idiot du village ! On lui pardonne, mais ce vote était le dernier.'], sad: ['{n} meurt de chagrin.'], winA: ['Il ne reste que deux amoureux, un loup et une proie. L’amour a gagné.'], nopow: 'Le village a tué l’Ancien : plus personne n’a de pouvoir, sauf les loups.',
+  winC: 'Les loups sont aussi nombreux que les autres. Les Loups-garous ont gagné.',
+  /** la voix du maître du jeu, quand le téléphone est au centre et que tout le monde ferme les yeux */
+  dodo: 'La nuit tombe. Tout le monde ferme les yeux.', debout: { o: 'Voleur, ouvre les yeux.', a: 'Cupidon, ouvre les yeux.', l: 'Voyante, ouvre les yeux.', g: 'Salvateur, ouvre les yeux.', s: 'Loups-garous, ouvrez les yeux.', w: 'Sorcière, ouvre les yeux.' } as Record<string, string>, couche: { o: 'Voleur, referme les yeux.', a: 'Cupidon, referme les yeux.', l: 'Voyante, referme les yeux.', g: 'Salvateur, referme les yeux.', s: 'Loups-garous, refermez les yeux.', w: 'Sorcière, referme les yeux.' } as Record<string, string>, relis: 'Tout le monde ouvre les yeux. Faites passer le téléphone : chacun regarde si l’amour l’a touché.',
+};
+export const world = (id: string): World => W[id] || W.village;
+/** les mots de la partie : ceux du Loup-Garou pour le jeu de base, ceux de l'univers pour les variantes */
+export const mots = (id: string, base: boolean): World => base ? { lieu: world(id).lieu, ...L } : world(id);
+/** l'habit des figures */ export const habit = (id: string, base: boolean) => base ? 'loup' : id;
+export const LUNES: Record<Moon, { n: string; d: string }> = {
+  rousse: { n: 'Lune rousse', d: 'Les infiltrés éteignent deux personnes.' }, noire: { n: 'Lune noire', d: 'Aucun pouvoir ne marche, sauf celui des infiltrés.' }, pleine: { n: 'Pleine lune', d: 'Il fait trop clair : personne ne s’éteint.' }, voilee: { n: 'Lune voilée', d: 'Le rôle de la personne éteinte reste caché jusqu’à la nuit suivante.' }, double: { n: 'Double lune', d: 'Deux votes le lendemain au lieu d’un.' }, orage: { n: 'Lune d’orage', d: 'Le lendemain, une minute pour débattre, pas plus.' },
+};
+const VOY = /^[aeiouyhàâäéèêëîïôöùûü]/i;
+/** met le prénom dans la phrase, avec l'élision : « la lampe d’Inès » */
+export const fill = (s: string, n = '', l = '') => s.replace(/\b([dD])e \{n\}/g, VOY.test(n) ? '$1’' + n : '$1e ' + n).replace(/\{n\}/g, n).replace('{l}', l);
+export const de = (n: string) => (VOY.test(n) ? 'd’' : 'de ') + n;
+/** même phrase sur tous les téléphones : le choix dépend de la partie, pas du hasard */
+export const line = (l: string[], k: number) => l[Math.abs(k) % l.length];
+export const seedOf = (sid: string, night: number, game: number) => [...sid].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) % 9973 + night * 7 + game * 3;

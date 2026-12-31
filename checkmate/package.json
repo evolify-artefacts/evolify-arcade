@@ -1,0 +1,33 @@
+{
+  "name": "checkmate",
+  "version": "2.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Checkmate, les échecs entre amis. Un jeu d'Evolify Arcade.",
+  "scripts": {
+    "build": "node outils/build.mjs",
+    "artefact": "node outils/build.mjs && node outils/artefact.mjs",
+    "dev": "node outils/build.mjs --serve",
+    "test": "node outils/test.mjs",
+    "types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^1.4.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^6.0.2",
+    "@fontsource/staatliches": "^6.0.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.170.0",
+    "chess.js": "^1.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

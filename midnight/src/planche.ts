@@ -1,0 +1,3 @@
+/* planche d'essai : un village, sans interface. ?u=village&n=8&jour=0 */
+import { Stage } from './scene/stage.ts'; import { rndAv } from './content/shadows.ts';
+const q = new URLSearchParams(location.search), c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%'; document.body.append(c); const s = new Stage(c), av: string[] = []; for (let i = 0; i < +(q.get('n') || 8); i++) av.push(rndAv(av)); s.level = 2; s.tod = +(q.get('jour') || 0); s.resize(); s.set(q.get('u') || 'village', av, { top: .2, bot: .22, left: 0, right: 0 }); s.lune = +(q.get('lune') || 0); (window as any).st = s;

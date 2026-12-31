@@ -1,0 +1,14 @@
+/* BLUFF — les gobelets, gardés sur cet appareil */
+import { useState } from 'react'; import { CHARS, charName, COLORS, MATTERS, rndLook } from '../content/persos.ts'; import { nameOf, store, type Prof } from '../store.ts'; import { Ava, Btn, Icon, Sheet, tap, useStore } from './kit.tsx';
+export const newProf = () => { const d = store.d, p: Prof = { id: store.uid(), name: '', ...rndLook(d.profiles.map(x => x.ch)) }; store.up({ profiles: [...d.profiles, p] }); return p; };
+export const Swatches = ({ v, on }: { v: string; on: (c: string) => void }) => <div className="couleurs" role="group" aria-label="Couleur">{COLORS.map(c => <button key={c.id} aria-label={c.n} aria-pressed={c.id === v} style={{ background: c.c }} onClick={tap(() => on(c.id))} />)}</div>;
+export function PlayerSheet({ cur, title, taken, pick, close, edit: e0 }: { cur: string; title: string; taken: string[]; pick: (id: string) => void; close: () => void; edit?: boolean }) {
+  const d = useStore(), [edit, setEdit] = useState<string | null>(e0 ? cur : null), [direct] = useState(!!e0);
+  if (edit) { const p = store.prof(edit), end = () => { if (direct) close(); else setEdit(null); }; return <Sheet title="Ton gobelet" close={end} foot={<Btn k="p" on={end}>Terminé</Btn>}>
+    <div className="toi"><Ava p={p} s={104} /><label className="field"><span>Prénom</span><input id="prenom" maxLength={12} value={p.name} placeholder={charName(p.ch)} autoComplete="off" onChange={e => store.setProf(p.id, { name: e.target.value })} /></label></div>
+    <div className="avs">{CHARS.map(a => <button key={a.id} aria-label={a.n} aria-pressed={a.id === p.ch} onClick={tap(() => store.setProf(p.id, { ch: a.id }))}><Ava p={{ ch: a.id, co: p.co, ma: p.ma }} s={70} /></button>)}</div>
+    <Swatches v={p.co} on={co => store.setProf(p.id, { co })} /><div className="puces" role="group" aria-label="Matière">{MATTERS.map(m => <button key={m.id} aria-pressed={m.id === p.ma} onClick={tap(() => store.setProf(p.id, { ma: m.id }))}>{m.n}</button>)}</div>
+    {d.profiles.length > 1 && p.id !== d.me && <Btn i="trash" on={() => { store.up({ profiles: d.profiles.filter(x => x.id !== p.id), table: d.table.filter(x => x !== p.id) }); end(); }}>Supprimer</Btn>}</Sheet>; }
+  return <Sheet title={title} close={close} foot={<Btn i="plus" on={() => { const p = newProf(); pick(p.id); setEdit(p.id); }}>Nouveau gobelet</Btn>}>
+    <ul className="plist">{d.profiles.map(p => <li key={p.id} className={p.id === cur ? 'on' : ''}><button disabled={p.id !== cur && taken.includes(p.id)} onClick={tap(() => { pick(p.id); close(); })}><Ava p={p} s={52} /><b>{nameOf(p)}</b>{p.id === cur ? <Icon n="check" /> : taken.includes(p.id) && <small>déjà là</small>}</button><button className="ed" onClick={tap(() => setEdit(p.id))}>Modifier</button></li>)}</ul></Sheet>;
+}

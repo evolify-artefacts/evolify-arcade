@@ -1,0 +1,30 @@
+/* LOWKEY — règles, réglages, parties passées */
+import { useState } from 'react'; import { packOf } from '../engine/rules.ts'; import { hue } from '../scene/paint.ts'; import { store } from '../store.ts'; import { CardImg } from './images.tsx'; import { Ava, Btn, Page, Seg, Slider, Switch, useStore } from './kit.tsx';
+const Mini = ({ v, hot = [] }: { v: (number | null | '')[]; hot?: number[] }) => { const d = store.d; return <div className={'mini9' + (v.length > 9 ? ' m12' : '')}>{v.map((x, i) => <span key={i} className={hot.includes(i) ? 'hot' : ''}>{x === '' ? <i /> : <CardImg fam={d.look.family} bk={d.look.back} v={x} />}</span>)}</div>; };
+const Row = ({ v }: { v: (number | null)[] }) => { const d = store.d; return <div className="mrow">{v.map((x, i) => <CardImg key={i} fam={d.look.family} bk={d.look.back} v={x} />)}</div>; };
+export function Rules({ back, play }: { back: () => void; play?: () => void }) {
+  const c = useStore().cfg, PK = packOf(c), max = Math.max(...Object.values(PK));
+  return <Page title="Les règles" back={back} foot={play && <Btn k="p big" on={play}>Jouer</Btn>} k="rules">
+    <section><div><h2>Le plus petit score gagne</h2><p>Tu as douze cartes devant toi, face cachée. Personne ne connaît leur valeur, pas même toi. Retournes-en deux pour commencer.</p></div><Mini v={[null, 4, null, null, null, null, null, null, null, null, 9, null]} /></section>
+    <section><div><h2>À ton tour, une carte</h2><p>Prends la carte visible, ou pioche. Pose-la à la place d’une de tes cartes, cachée ou visible. Si tu as pioché, tu peux aussi la jeter et retourner une carte cachée.</p></div><Row v={[null, 2]} /></section>
+    <section><div><h2>Trois pareilles, la colonne part</h2><p>Trois cartes de même valeur dans une colonne disparaissent. Même des 12 ne coûtent alors plus rien.</p></div><Mini v={[1, 9, 5, null, 0, 9, null, 2, null, 9, 3, null]} hot={[1, 5, 9]} /></section>
+    <section><div><h2>Fin de la manche</h2><p>Dès qu’une grille n’a plus de carte cachée, les autres jouent encore une fois. Puis on retourne tout et on compte.</p></div><Mini v={[1, 0, 4, 2, -1, 3, 0, 5, 1, 2, 0, 6]} /></section>
+    <section><div><h2>Attention en fermant</h2><p>Celui qui ferme doit avoir le plus petit total, seul. Sinon, son score de la manche double.</p></div><div className="pay"><p><b>×2</b>Quelqu’un fait aussi bien ou mieux que toi.</p></div></section>
+    <section><div><h2>La partie</h2><p>Elle s’arrête dès que quelqu’un atteint 100 points, ou la limite que vous avez choisie. Le plus petit total l’emporte.</p></div></section>
+    <section><div><h2>Autre mode : Lowkey</h2><p>Les rangées et les diagonales partent aussi. Et au début de ton tour, tu peux annoncer « lowkey » si tu penses avoir le moins, même avec des cartes cachées.</p></div><div className="pay"><p><b>−5</b>Tu avais raison : cinq points de moins.</p><p><b>×2</b>Raté : ton score double, avec cinq points de pénalité au minimum.</p></div></section>
+    <section className="wide"><h2>Dans le paquet</h2><div className="pack">{Object.entries(PK).sort((a, b) => +a[0] - +b[0]).map(([v, n]) => <div key={v}><small>{n}</small><i style={{ height: n / max * 100 + '%', background: hue(+v) }} /><b>{String(v).replace('-', '−')}</b></div>)}</div><p className="note">Nombre de cartes de chaque valeur. Quand plus de cent cartes sont distribuées, le jeu mélange deux paquets.</p></section></Page>;
+}
+export function Settings({ back }: { back: () => void }) {
+  const d = useStore(), [ask, setAsk] = useState(false);
+  return <Page title="Réglages" back={back}>
+    <h2>Animations</h2><Seg l="Intensité des animations" o={[[0, 'Aucune'], [1, 'Calmes'], [2, 'Vives'], [3, 'À fond']]} v={d.level} on={v => store.up({ level: v })} />
+    <Switch l="Table vivante" d="Reflets, étoiles et cartes qui flottent. À couper pour garder de la batterie." v={d.ambient} on={v => store.up({ ambient: v })} />
+    <h2>En jeu</h2><Switch l="Aides" d="Montre ce que tu peux toucher et ce que change chaque échange." v={d.hints} on={v => store.up({ hints: v })} /><Switch l="Confirmer les échanges" d="Touche une carte pour choisir, puis encore pour valider." v={d.confirm} on={v => store.up({ confirm: v })} /><Switch l="Suivre le joueur actif" d="À plusieurs téléphones, l’écran montre la grille de celui qui joue." v={d.follow} on={v => store.up({ follow: v })} />
+    <h2>Son</h2><Switch l="Sons" d="Plus la carte est basse, plus la note est grave." v={d.sound} on={v => store.up({ sound: v })} />{d.sound && <Slider id="volume" l="Volume" v={Math.round(d.vol * 100)} min={10} max={100} step={5} u=" %" on={v => store.up({ vol: v / 100 })} />}<Switch l="Vibrations" v={d.haptic} on={v => store.up({ haptic: v })} />
+    <h2>Données</h2><p className="note">Profils, réglages et parties restent sur cet appareil. Rien n’est envoyé, sauf l’état de la partie aux amis qui jouent avec toi.</p>{!ask ? <Btn i="trash" on={() => setAsk(true)}>Tout effacer</Btn> : <Btn k="warn" on={() => store.wipe()}>Oui, effacer mes profils et mes parties</Btn>}
+  </Page>;
+}
+export function History({ back }: { back: () => void }) {
+  const d = useStore(), W = new Map<string, { av: string; g: number; w: number }>(); for (const h of d.hist) h.r.forEach(r => { const x = W.get(r.name) || { av: r.av, g: 0, w: 0 }; x.g++; if (r.s === h.r[0].s) x.w++; W.set(r.name, x); }); const top = [...W].sort((a, b) => b[1].w - a[1].w).slice(0, 8);
+  return <Page title="Parties" back={back}>{!d.hist.length ? <p className="empty">Aucune partie terminée pour l’instant. La première apparaîtra ici avec ses scores.</p> : <><h2>Victoires</h2><ul className="wins">{top.map(([n, x]) => <li key={n}><Ava id={x.av} s={40} /><b>{n}</b><i><u style={{ width: x.w / Math.max(1, top[0][1].w) * 100 + '%' }} /></i><span>{x.w} sur {x.g}</span></li>)}</ul><h2>Dernières parties</h2><ul className="hist">{d.hist.map(h => <li key={h.id}><small>{new Date(h.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}, {h.rd} manche{h.rd > 1 ? 's' : ''}</small><p>{h.r.map((r, i) => <span key={i}><Ava id={r.av} s={28} />{r.name} <b>{r.s}</b></span>)}</p></li>)}</ul></>}</Page>;
+}

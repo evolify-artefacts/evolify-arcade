@@ -1,0 +1,9 @@
+/* Dessine une fois pour toutes les vignettes de l'écran Style et les icônes, avec le vrai code des cartes.
+   À relancer après avoir modifié une carte, un dos ou une table : npm run dev, puis npm run apercus (demande Playwright). */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright'); mkdirSync('public/apercus', { recursive: true }); const b = await chromium.launch(), url = process.argv[2] || 'http://localhost:5201';
+const run = async k => { const p = await b.newPage(); await p.goto(url + '/planche.html?vide'); await p.waitForFunction('window.apercus'); const l = await p.evaluate('window.apercus.liste'); for (let i = k; i < l.length; i += 4) { const d = await p.evaluate(async n => { const im = new Image(); im.src = await window.apercus.url(n); await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c.toDataURL('image/webp', .86); }, l[i]); writeFileSync(`public/apercus/${l[i]}.webp`, Buffer.from(d.split(',')[1], 'base64')); } };
+await Promise.all([0, 1, 2, 3].map(run)); 
+/* icônes : le fichier icon.svg sans coins arrondis, et une version plus petite dans son cadre pour Android */
+const svg = readFileSync('public/icons/icon.svg', 'utf8').replace(/ rx="\d+"/, ''), p = await b.newPage(); for (const [n, s, k] of [['icon-180', 180, 1], ['icon-192', 192, 1], ['icon-512', 512, 1], ['maskable-512', 512, .76]]) { await p.setViewportSize({ width: s, height: s }); await p.setContent(`<body style="margin:0;background:#1746d2;overflow:hidden"><div style="width:${s}px;height:${s}px;transform:scale(${k})">${svg.replace('<svg', '<svg width="100%" height="100%"')}</div>`); await p.screenshot({ path: `public/icons/${n}.png` }); }
+await b.close(); console.log('vignettes prêtes');

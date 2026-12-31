@@ -1,0 +1,8 @@
+/* INCOGNITO — l'entraînement : ton mot, cinq indices, une personne qui n'a pas le même. w : l'autre mot ; x : son indice */
+export const ENQUETES: { m: string; w: string; c: string[]; x: string }[] = [
+  { m: 'Plage', w: 'Piscine', c: ['Serviette', 'Crème', 'Sel', 'Parasol'], x: 'Bonnet' }, { m: 'Chat', w: 'Chien', c: ['Croquettes', 'Canapé', 'Griffes', 'Indépendant'], x: 'Promenade' }, { m: 'Avion', w: 'Train', c: ['Siège', 'Retard', 'Hublot', 'Bagage'], x: 'Quai' },
+  { m: 'Mariage', w: 'Anniversaire', c: ['Gâteau', 'Invités', 'Discours', 'Robe'], x: 'Bougies' }, { m: 'Café', w: 'Thé', c: ['Matin', 'Tasse', 'Pause', 'Amer'], x: 'Sachet' }, { m: 'Vampire', w: 'Fantôme', c: ['Nuit', 'Château', 'Immortel', 'Cape'], x: 'Drap' },
+  { m: 'Lune', w: 'Soleil', c: ['Ronde', 'Ciel', 'Marée', 'Fusée'], x: 'Lunettes' }, { m: 'Violon', w: 'Guitare', c: ['Cordes', 'Bois', 'Concert', 'Archet'], x: 'Feu de camp' }, { m: 'Football', w: 'Rugby', c: ['Pelouse', 'Mi-temps', 'Tribune', 'Pied'], x: 'Mêlée' },
+  { m: 'École', w: 'Bureau', c: ['Lundi', 'Cantine', 'Collègues, enfin copains', 'Cahier'], x: 'Réunion' }, { m: 'Requin', w: 'Dauphin', c: ['Aileron', 'Océan', 'Film', 'Dents'], x: 'Acrobate' }, { m: 'Neige', w: 'Sable', c: ['Fond', 'Boule', 'Vacances', 'Silence'], x: 'Château' },
+  { m: 'Dentiste', w: 'Coiffeur', c: ['Fauteuil', 'Rendez-vous', 'Miroir', 'Peur'], x: 'Conversation' }, { m: 'Miroir', w: 'Fenêtre', c: ['Verre', 'Cadre', 'Matin', 'Malheur'], x: 'Voisins' }, { m: 'Pompier', w: 'Policier', c: ['Uniforme', 'Sirène', 'Urgence', 'Calendrier'], x: 'Papiers' }, { m: 'Fromage', w: 'Chocolat', c: ['Gourmandise', 'Suisse', 'Fin de repas', 'Odeur'], x: 'Pâques' },
+];

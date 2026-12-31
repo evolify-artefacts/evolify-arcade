@@ -1,0 +1,35 @@
+{
+  "name": "midnight",
+  "version": "1.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Midnight, le jeu de déduction où, chaque nuit, une lampe s'éteint. Un jeu d'Evolify Arcade.",
+  "scripts": {
+    "build": "node outils/build.mjs",
+    "artefact": "node outils/build.mjs && node outils/artefact.mjs",
+    "dev": "node outils/build.mjs --serve",
+    "apercus": "node outils/apercus.mjs",
+    "test": "node outils/test.mjs",
+    "types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/grenze-gotisch": "^6.0.2",
+    "@fontsource/alegreya-sans": "^6.0.2",
+    "@fontsource/federo": "^6.0.0",
+    "@fontsource/krona-one": "^6.0.0",
+    "@fontsource/metamorphous": "^6.0.0",
+    "@fontsource/tektur": "^6.0.2",
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^2.0.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
