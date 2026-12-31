@@ -1,7 +1,7 @@
 /* FLEET — la table : relie une partie, la scène, les sons, l'adversaire automatique et la liaison à distance. L'interface ne fait que lire et demander.
    Deux états : `b`, la vérité de la partie, et `d`, ce que l'écran a déjà montré. Les animations font avancer `d` coup par coup. */
 import { Battle, type Beat, type Entry, HIT, MISS, SUNK, SEA, around, beats, feed, honest, newSalt, scanOf, sealFleet, shotOf, type Saved } from './engine/battle.ts';
-import { type No, type Rules, type Ship, type Side, cellName, cellsOf, cleanRules, dice, okFleet, packFleet, randomFleet, reefsOf, stormAt, stormCells, unpackFleet, why } from './engine/rules.ts';
+import { type No, type Rules, type Ship, type Side, cellName, cellsOf, cleanRules, dice, form, type Turn, chiral, okFleet, packFleet, randomFleet, reefsOf, stormAt, stormCells, unpackFleet, why } from './engine/rules.ts';
 import { choose, type Level } from './engine/bot.ts'; import type { Stage, Vessel, W } from './scene/stage.ts'; import { shipName } from './scene/ships.ts'; import { haptic, sound } from './audio/sound.ts'; import { store, type Prof, type Resume, type Why } from './store.ts'; import type { Link } from './net/link.ts'; import { PATTERNS, TINTS, MATTERS } from './content/camo.ts'; import { heroOf } from './content/crew.ts';
 export type Mode = 'solo' | 'passe' | 'host' | 'guest' | 'revoir';
 export type Phase = 'rideau' | 'place' | 'attente' | 'jeu' | 'fin';
@@ -17,7 +17,7 @@ const NO: Record<No, string> = { '': '', bord: 'Ça dépasse de la grille', navi
 
 export class Table {
   mode: Mode; r: Rules; p: [Prof, Prof]; me: Side; first: Side; phase: Phase = 'place'; b!: Battle; d!: Battle; fleets: [Ship[] | null, Ship[] | null] = [null, null]; lv: Level = 2; sc: [number, number] = [0, 0]; n = 1; link: Link | null = null;
-  /** placement */ seat: Side = 0; draft: Ship[] = []; sel = -1; private hold: { i: number; ox: number; oz: number; x: number; y: number; v: 0 | 1; on: boolean; to: Ship | null; no: No } | null = null;
+  /** placement */ seat: Side = 0; draft: Ship[] = []; sel = -1; private hold: { i: number; ox: number; oz: number; x: number; y: number; v: Turn; on: boolean; to: Ship | null; no: No } | null = null;
   /** visée */ aims: number[] = []; hov = -1; sonar = false; private pt: { x: number; y: number; t: boolean; on: boolean } | null = null;
   busy = false; think = false; /** pour les lecteurs d'écran */ voice = ''; toast = ''; big = ''; end: { win: Side; why: Why } | null = null; /** 1 vérifiée, -1 fausse, 0 pas encore dévoilée */ verdict = 0; seek = 0; auto = false; dead = false; alive = true; frozen = false; view: W = 1; left = 0; pub: Pub = blank(1); op: Pub | null = null; id = store.uid();
   private salt = ''; private q: Promise<void> = Promise.resolve(); private jobs = 0; private ep = 0; private subs = new Set<() => void>(); private tt = 0; private iv: number; private due = 0; private live: { w: W; m: Uint8Array } | null = null; private hist: Beat[] = []; private scored = 0;
@@ -49,28 +49,33 @@ export class Table {
   /* ——— une manche ——— */
   private round(n: number, first: Side, keepSeed = false) { if (this.mode !== 'guest' && !keepSeed) this.r = { ...this.r, seed: 1 + Math.floor(dice() * 2147483000) }; this.ep++; this.st.sweepUp(); this.n = n; this.first = first; this.id = store.uid(); this.fleets = [null, null]; this.end = null; this.verdict = 0; this.busy = false; this.jobs = 0; this.q = Promise.resolve(); this.aims = []; this.sonar = false; this.pub = blank(n); this.salt = ''; this.live = null; this.due = 0; this.b = new Battle(this.r, first); this.d = new Battle(this.r, first); if (this.mode === 'solo') this.fleets[1] = randomFleet(this.r); this.grid(); this.seat = this.me; this.phase = this.mode === 'passe' ? 'rideau' : 'place'; this.deal(); }
   private deal() { this.draft = randomFleet(this.r); this.sel = -1; this.placing(true); }
-  private grid() { this.st.setGrid(this.r.n, this.r.fleet); this.st.setReefs([...reefsOf(this.r)]); this.camos(); }
+  /** la mer d'en face n'est dessinée que quand on y tire, jamais pendant qu'une flotte se cache */
+  private veil() { this.st.setOnly(this.phase === 'rideau' || this.phase === 'place' || this.mode === 'passe' && this.phase === 'jeu'); }
+  private grid() { this.veil(); this.st.setGrid(this.r.n, this.r.fleet); this.st.setReefs([...reefsOf(this.r)]); this.camos(); }
   private camos() { const a = this.phase === 'place' || this.phase === 'rideau' ? this.p[this.seat] : this.p[this.me], b = this.p[other(this.me)], mine = JSON.stringify(a.c) === JSON.stringify(b.c); this.st.setCamos(a.c, mine && a.id !== b.id ? { ...b.c, g: TINTS[(TINTS.findIndex(t => t.id === b.c.g) + 1) % TINTS.length].id } : b.c); }
   /** la scène du placement */
-  private placing(now = false) { const st = this.st; st.radar = false; st.setTags([]); st.embers = []; st.setStorm(null); st.setAim(1, []); this.camos(); st.setVessels(1, [], true); st.setVessels(0, this.phase === 'rideau' ? [] : this.draft.map((s, i) => ({ i, s, hits: [], dead: false })), now); this.ghost(); void st.look_(0, 'mer', now); }
-  private ghost() { const m = new Uint8Array(this.r.n ** 2); reefsOf(this.r).forEach(c => m[c] = 4); const h = this.hold; if (h?.on) for (const c of h.to ? cellsOf(this.r.n, this.r.fleet[h.i], h.to) : []) m[c] = h.no ? 6 : 5; this.st.setCells(0, m); this.st.setCells(1, m.map(x => x === 4 ? 4 : 0)); }
+  private placing(now = false) { const st = this.st; this.veil(); st.radar = false; st.setTags([]); st.embers = []; st.setStorm(null); st.setAim(1, []); this.camos(); st.setVessels(1, [], true); st.setVessels(0, this.phase === 'rideau' ? [] : this.draft.map((s, i) => ({ i, s, hits: [], dead: false })), now); this.ghost(); void st.look_(0, 'mer', now); }
+  private ghost() { const m = new Uint8Array(this.r.n ** 2); reefsOf(this.r).forEach(c => m[c] = 4); const h = this.hold; if (!h?.on && this.sel >= 0 && this.draft[this.sel]) for (const c of cellsOf(this.r.n, this.r.fleet[this.sel], this.draft[this.sel])) m[c] = 5; if (h?.on) for (const c of h.to ? cellsOf(this.r.n, this.r.fleet[h.i], h.to) : []) m[c] = h.no ? 6 : 5; this.st.setCells(0, m); this.st.setCells(1, m.map(x => x === 4 ? 4 : 0)); }
   lift() { if (this.phase !== 'rideau') return; this.phase = 'place'; this.deal(); sound.start(); this.emit(); }
   shuffle() { if (this.phase !== 'place') return; const o = this.draft; this.draft = randomFleet(this.r); void o; this.sel = -1; this.hold = null; this.st.setVessels(0, this.draft.map((s, i) => ({ i, s, hits: [], dead: false }))); this.ghost(); sound.slide(); this.draft.forEach((_, i) => this.st.bump(i)); this.emit(); }
-  /** fait tourner un navire autour de son milieu, en cherchant la place libre la plus proche */
-  rotate(i = this.sel) {
-    if (this.phase !== 'place' || i < 0) return; const n = this.r.n, l = this.r.fleet[i], s = this.draft[i], C = cellsOf(n, l, s), m = C[(l - 1) >> 1], v = (1 - s.v) as 0 | 1, mx = m % n, my = m / n | 0; let best: Ship | null = null, bd = 1e9;
-    for (let c = 0; c < n * n; c++) { const D = cellsOf(n, l, { c, v }); if (!D.length) continue; const q = D[(l - 1) >> 1], d = (q % n - mx) ** 2 + ((q / n | 0) - my) ** 2; if (d < bd && d <= 8 && !why(this.r, this.draft, i, { c, v })) { bd = d; best = { c, v }; } }
-    this.sel = i; if (!best) { sound.nope(); haptic.tap([8, 30, 8]); this.st.bump(i); this.say('Pas la place de tourner'); return; } this.draft[i] = best; this.st.setVessels(0, this.draft.map((x, j) => ({ i: j, s: x, hits: [], dead: false }))); this.st.bump(i); sound.slide(); haptic.tap(); this.ghost(); this.emit();
+  /** fait tourner un navire autour de son milieu, en cherchant la place libre la plus proche ; mirror le retourne */
+  rotate(i = this.sel, mirror = false) {
+    if (this.phase !== 'place' || i < 0) return; const n = this.r.n, l = this.r.fleet[i], s = this.draft[i], f = form(l, s.v), mx = s.c % n + f.w / 2, my = (s.c / n | 0) + f.h / 2; let best: Ship | null = null;
+    /* quart de tour ; s'il n'y a la place nulle part à côté, demi-tour, puis trois quarts */
+    for (const q of mirror ? [0] : [1, 2, 3]) { const v = (mirror ? s.v ^ 4 : s.v & 4 | s.v + q & 3) as Turn, g = form(l, v); let bd = 7; for (let c = 0; c < n * n; c++) { const d = (c % n + g.w / 2 - mx) ** 2 + ((c / n | 0) + g.h / 2 - my) ** 2; if (d < bd && !why(this.r, this.draft, i, { c, v })) { bd = d; best = { c, v }; } } if (best) break; }
+    this.sel = i; if (!best) { sound.nope(); haptic.tap([8, 30, 8]); this.st.bump(i); this.say('Pas la place ici'); return; } this.draft[i] = best; this.st.setVessels(0, this.draft.map((x, j) => ({ i: j, s: x, hits: [], dead: false }))); this.st.bump(i); sound.slide(); haptic.tap(); this.ghost(); this.emit();
   }
-  nudge(dx: number, dy: number) { const i = this.sel, n = this.r.n; if (this.phase !== 'place' || i < 0) return; const s = this.draft[i], x = s.c % n + dx, y = (s.c / n | 0) + dy, t = { c: y * n + x, v: s.v }; if (x < 0 || y < 0 || x >= n || y >= n || why(this.r, this.draft, i, t)) { sound.nope(); this.st.bump(i); return; } this.draft[i] = t; this.st.setVessels(0, this.draft.map((q, j) => ({ i: j, s: q, hits: [], dead: false }))); sound.tap(); this.emit(); }
+  /** le navire choisi a-t-il un reflet différent de lui-même ? */
+  get mirror() { return this.sel >= 0 && chiral(this.r.fleet[this.sel]); }
+  nudge(dx: number, dy: number) { const i = this.sel, n = this.r.n; if (this.phase !== 'place' || i < 0) return; const s = this.draft[i], x = s.c % n + dx, y = (s.c / n | 0) + dy, t = { c: y * n + x, v: s.v }; if (x < 0 || y < 0 || x >= n || y >= n || why(this.r, this.draft, i, t)) { sound.nope(); this.st.bump(i); return; } this.draft[i] = t; this.st.setVessels(0, this.draft.map((q, j) => ({ i: j, s: q, hits: [], dead: false }))); sound.tap(); this.ghost(); this.emit(); }
   /** la flotte est en place */
   done() {
     if (this.phase !== 'place' || !okFleet(this.r, this.draft)) return; this.hold = null; this.sel = -1; this.fleets[this.seat] = this.draft.map(s => ({ ...s })); sound.horn(5); haptic.tap(14);
     if (this.mode === 'passe') { if (this.seat === this.me) { this.seat = other(this.me); this.phase = 'rideau'; this.placing(true); this.emit(); } else this.start(); }
-    else if (this.far) { const n = this.n, f = packFleet(this.fleets[this.me]!); this.salt = newSalt(); this.phase = 'attente'; this.emit(); void sealFleet(f, this.salt).then(c => { if (this.dead || this.n !== n) return; this.pub.c = c; this.publish(); this.absorb(); }); }
+    else if (this.far) { const n = this.n, f = packFleet(this.fleets[this.me]!); this.salt = newSalt(); this.phase = 'attente'; this.veil(); this.emit(); void sealFleet(f, this.salt).then(c => { if (this.dead || this.n !== n) return; this.pub.c = c; this.publish(); this.absorb(); }); }
     else this.start();
   }
-  private start() { this.phase = 'jeu'; this.b = new Battle(this.r, this.first); this.d = new Battle(this.r, this.first); this.camos(); this.show(true); sound.start(); const s = this.first, mine = !(this.mode === 'passe') && s === this.me; this.say(mine ? 'Tu commences' : `${this.p[s].name || 'Joueur'} commence`, 1700, true); this.keep(); this.turn(); }
+  private start() { this.phase = 'jeu'; this.veil(); this.b = new Battle(this.r, this.first); this.d = new Battle(this.r, this.first); this.camos(); this.show(true); sound.start(); const s = this.first, mine = !(this.mode === 'passe') && s === this.me; this.say(mine ? 'Tu commences' : `${this.p[s].name || 'Joueur'} commence`, 1700, true); this.keep(); this.turn(); }
 
   /* ——— ce que la scène montre ——— */
   private sees(s: Side) { if (this.mode === 'revoir') return true; if (this.phase === 'fin') return !!this.fleets[s]; /* un seul téléphone : personne ne revoit une flotte avant la fin */ return this.mode !== 'passe' && s === this.me; }
@@ -83,8 +88,9 @@ export class Table {
   }
   look(w: W, now = false) { this.view = w; const go = this.st.look_(w, this.phase === 'fin' ? 'fin' : 'mer', now); this.sky(now); return go; }
   private sky(now = false) { const z = this.phase === 'jeu' && !this.end ? stormAt(this.r, this.d.round) : null; this.st.setStorm(z, now); }
-  /** jette un œil à l'autre mer */
-  peek() { if (this.busy || this.phase === 'rideau' || this.phase === 'place') return; const w = (1 - this.view) as W; sound.tap(); void this.look(w).then(() => { this.cells(); this.emit(); }); this.emit(); }
+  /** regarder sa propre flotte, puis revenir viser. Jamais l'inverse : la mer d'en face ne s'ouvre qu'à son tour. */
+  get peeks() { return this.mode === 'revoir' ? !this.busy : this.mode !== 'passe' && this.can; }
+  peek() { if (!this.peeks) return; const w = (1 - this.view) as W; sound.tap(); void this.look(w).then(() => { this.cells(); this.emit(); }); this.emit(); }
 
   /* ——— le tour ——— */
   private turn(now = false) {
@@ -110,14 +116,14 @@ export class Table {
 
   /* ——— le doigt ——— */
   down(x: number, y: number, touch: boolean) {
-    if (this.phase === 'place') { const g = this.st.ground(x, y); if (!g) return; let best = -1, bd = .8; this.draft.forEach((s, i) => { for (const c of cellsOf(this.r.n, this.r.fleet[i], s)) { const [cx, cz] = this.st.cell(0, c), d = Math.max(Math.abs(cx - g.x), Math.abs(cz - g.z)); if (d < bd) { bd = d; best = i; } } }); this.sel = best; if (best >= 0) { const b = this.st.boat(0, best)!; this.hold = { i: best, ox: b.x - g.x, oz: b.z - g.z, x, y, v: this.draft[best].v, on: false, to: null, no: '' }; sound.tap(); } this.emit(); return; }
+    if (this.phase === 'place') { const g = this.st.ground(x, y); if (!g) return; let best = -1, bd = .8; this.draft.forEach((s, i) => { for (const c of cellsOf(this.r.n, this.r.fleet[i], s)) { const [cx, cz] = this.st.cell(0, c), d = Math.max(Math.abs(cx - g.x), Math.abs(cz - g.z)); if (d < bd) { bd = d; best = i; } } }); this.sel = best; if (best >= 0) { const b = this.st.boat(0, best)!; this.hold = { i: best, ox: b.x - g.x, oz: b.z - g.z, x, y, v: this.draft[best].v, on: false, to: null, no: '' }; sound.tap(); } this.ghost(); this.emit(); return; }
     if (this.busy) { if (this.st.sinking) this.st.rush = 3.5; return; } if (!this.can) return; const t = this.w(other(this.hand)); const q = this.st.pick(x, y, .3); if (!q || q[0] !== t) { this.pt = null; if (this.st.wide || !q) return; return; } this.pt = { x, y, t: touch, on: false }; this.over(q[1]);
   }
   move(x: number, y: number) {
     const h = this.hold; if (this.phase === 'place' && h) { if (!h.on && Math.hypot(x - h.x, y - h.y) < 9) return; if (!h.on) { h.on = true; haptic.tap(8); } const g = this.st.ground(x, y); if (!g) return; this.drag(g.x + h.ox, g.z + h.oz); return; }
     if (!this.can) return; const p = this.pt, t = this.w(other(this.hand)); if (p && !p.on && Math.hypot(x - p.x, y - p.y) > 14) p.on = true; const q = this.st.pick(x, y - (p?.t && p.on ? 44 : 0), .3); this.over(q && q[0] === t ? q[1] : -1);
   }
-  private drag(cx: number, cz: number) { const h = this.hold!, n = this.r.n, l = this.r.fleet[h.i], [x0, z0] = this.st.cell(0, 0), lx = h.v ? 1 : l, ly = h.v ? l : 1; const gx = Math.max(-.4, Math.min(n - lx + .4, cx - x0 + .5 - lx / 2)), gy = Math.max(-.4, Math.min(n - ly + .4, cz - z0 + .5 - ly / 2)); const c = Math.max(0, Math.min(n - ly, Math.round(gy))) * n + Math.max(0, Math.min(n - lx, Math.round(gx))); const was = h.to?.c; h.to = { c, v: h.v }; h.no = why(this.r, this.draft, h.i, h.to); if (was !== c) { this.ghost(); haptic.tap(3); } this.st.drag(h.i, x0 - .5 + gx + lx / 2, z0 - .5 + gy + ly / 2, h.v); }
+  private drag(cx: number, cz: number) { const h = this.hold!, n = this.r.n, l = this.r.fleet[h.i], [x0, z0] = this.st.cell(0, 0), { w: lx, h: ly } = form(l, h.v); const gx = Math.max(-.4, Math.min(n - lx + .4, cx - x0 + .5 - lx / 2)), gy = Math.max(-.4, Math.min(n - ly + .4, cz - z0 + .5 - ly / 2)); const c = Math.max(0, Math.min(n - ly, Math.round(gy))) * n + Math.max(0, Math.min(n - lx, Math.round(gx))); const was = h.to?.c; h.to = { c, v: h.v }; h.no = why(this.r, this.draft, h.i, h.to); if (was !== c) { this.ghost(); haptic.tap(3); } this.st.drag(h.i, x0 - .5 + gx + lx / 2, z0 - .5 + gy + ly / 2, h.v); }
   up(x: number, y: number) {
     if (this.phase === 'place') { const h = this.hold; this.hold = null; if (!h) return; if (!h.on) { this.rotate(h.i); return; } if (h.to && !h.no) { this.draft[h.i] = h.to; sound.slide(); haptic.tap(8); } else { sound.nope(); haptic.tap([8, 30, 8]); this.say(NO[h.no]); } this.st.setVessels(0, this.draft.map((s, i) => ({ i, s, hits: [], dead: false }))); this.st.bump(h.i); this.ghost(); this.emit(); return; }
     const p = this.pt; this.pt = null; if (!p || !this.can) { this.over(-1); return; } const q = this.st.pick(x, y - (p.t && p.on ? 44 : 0), .3), c = q && q[0] === this.w(other(this.hand)) ? q[1] : -1; this.hov = -1; if (c < 0) { this.cells(); return; } this.aimAt(c, !p.on);
@@ -145,7 +151,7 @@ export class Table {
   resign() { if (this.end || this.phase === 'fin') return; const s = this.hand; if (this.far) { this.pub.q = true; this.reveal(); this.publish(); } this.finish(other(s), 'abandon'); }
   private reveal() { const f = this.fleets[this.me]; if (f && !this.pub.rv) this.pub.rv = { f: packFleet(f), s: this.salt }; }
   private finish(win: Side, w: Why, cheat = false) {
-    if (this.end || this.mode === 'revoir') return; this.end = { win, why: w }; this.toast = ''; this.ep++; this.jobs = 0; this.busy = false; this.live = null; this.think = false; this.q = Promise.resolve(); if (cheat) this.verdict = -1; if (w === 'abandon') { this.st.sweepUp(); this.catchUp(); } this.phase = 'fin';
+    if (this.end || this.mode === 'revoir') return; this.end = { win, why: w }; this.toast = ''; this.ep++; this.jobs = 0; this.busy = false; this.live = null; this.think = false; this.q = Promise.resolve(); if (cheat) this.verdict = -1; if (w === 'abandon') { this.st.sweepUp(); this.catchUp(); } this.phase = 'fin'; this.veil();
     if (this.scored !== this.n && this.mode !== 'guest') { this.scored = this.n; this.sc[win]++; } if (this.far) { this.reveal(); this.publish(); } this.check(); this.show(); void this.look(this.w(win)); const won = this.mode === 'passe' || win === this.me; if (won) sound.win(); else sound.lose(); haptic.tap(won ? [20, 40, 20, 40, 40] : [60]); this.st.partying = true; void this.st.party(this.w(win)); this.record(); store.up({ resume: null }); this.emit();
   }
   private catchUp() { this.d = new Battle(this.r, this.first); beats(this.b).forEach(x => feed(this.d, x)); }
@@ -176,7 +182,7 @@ export class Table {
   private check() { const o = this.op, t = other(this.me); if (!this.far || !o?.rv || this.fleets[t] || this.phase !== 'fin') return; const f = unpackFleet(o.rv.f), n = this.n; if (!okFleet(this.r, f)) { this.verdict = -1; this.emit(); return; } void sealFleet(o.rv.f, o.rv.s).then(h => { if (this.dead || this.n !== n) return; if (this.verdict >= 0) this.verdict = (h === o.c || h === 'x' || o.c === 'x') && honest(this.b, t, f) ? 1 : -1; this.fleets[t] = f; this.show(); this.record(); this.emit(); }); }
   hush(alive: boolean) { this.alive = alive; this.emit(); }
   wire(): Kept { const f = this.fleets[this.me]; return { r: this.r, first: this.first, n: this.n, sc: this.sc, p: this.p, pub: this.pub, op: this.op, f: f ? packFleet(f) : '', salt: this.salt }; }
-  private restore(o: Kept) { this.r = cleanRules(o.r); this.sc = o.sc; this.p = o.p; this.round(o.n, o.first ? 1 : 0, true); if (!o.f) return; const f = unpackFleet(o.f); if (!okFleet(this.r, f)) return; this.fleets[this.me] = f; this.salt = o.salt; this.pub = okPub(o.pub); this.op = o.op ? okPub(o.op) : null; this.phase = 'attente'; this.st.setVessels(0, f.map((s, i) => ({ i, s, hits: [], dead: false })), true); if (!this.pub.c) { this.phase = 'place'; this.draft = f; this.fleets[this.me] = null; return; } if (!this.op?.c) return; const t = other(this.me); this.b = new Battle(this.r, this.first); this.b.acts[this.me] = [...this.pub.sh]; this.b.ans[this.me] = [...this.pub.an]; this.b.acts[t] = [...this.op.sh]; this.b.ans[t] = [...this.op.an]; this.b.step(); this.catchUp(); this.phase = 'jeu'; this.camos(); this.show(true); if (this.b.win >= 0) { this.scored = this.n; this.finish(this.b.win as Side, 'coule'); } else { this.turn(true); this.pump(); } }
+  private restore(o: Kept) { this.r = cleanRules(o.r); this.sc = o.sc; this.p = o.p; this.round(o.n, o.first ? 1 : 0, true); if (!o.f) return; const f = unpackFleet(o.f); if (!okFleet(this.r, f)) return; this.fleets[this.me] = f; this.salt = o.salt; this.pub = okPub(o.pub); this.op = o.op ? okPub(o.op) : null; this.phase = 'attente'; this.veil(); this.st.setVessels(0, f.map((s, i) => ({ i, s, hits: [], dead: false })), true); if (!this.pub.c) { this.phase = 'place'; this.draft = f; this.fleets[this.me] = null; return; } if (!this.op?.c) return; const t = other(this.me); this.b = new Battle(this.r, this.first); this.b.acts[this.me] = [...this.pub.sh]; this.b.ans[this.me] = [...this.pub.an]; this.b.acts[t] = [...this.op.sh]; this.b.ans[t] = [...this.op.an]; this.b.step(); this.catchUp(); this.phase = 'jeu'; this.veil(); this.camos(); this.show(true); if (this.b.win >= 0) { this.scored = this.n; this.finish(this.b.win as Side, 'coule'); } else { this.turn(true); this.pump(); } }
 
   /* ——— revoir une partie ——— */
   get length() { return this.hist.length; }

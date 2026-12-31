@@ -112,7 +112,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:32px;border:0;border-radiu
 .teints{display:flex;gap:8px}.teints button{flex:1;height:44px;clip-path:var(--biais)}.teints button[aria-pressed=true]{box-shadow:inset 0 -9px 0 var(--ac),inset 0 -12px 0 var(--sol)}
 .matieres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.matieres button{font-size:15px;font-weight:700;text-align:center;line-height:1.1;padding-bottom:7px}.galet{display:block;aspect-ratio:1.25;overflow:hidden}.galet img{display:block;width:100%;aspect-ratio:1;margin-top:-10%}.matieres button[aria-pressed=true]{background:var(--ink);color:var(--sol)}
 .jeubase+h3{margin:22px 0 10px}.jeubase{width:100%;display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center;padding:14px;background:color-mix(in srgb,var(--ink) 8%,var(--sol));text-align:left}.jeubase b{display:block;font:850 30px/1 var(--gros);margin-bottom:6px}.jeubase small{display:block;line-height:1.25}.jeubase[aria-pressed=true]{background:var(--ink);color:var(--sol)}
-.plan{width:104px;height:104px;display:block;overflow:visible}.plan path{fill:none;stroke:currentColor;stroke-width:.05;opacity:.45}.plan rect{fill:var(--ac)}
+.plan{width:104px;height:104px;display:block;overflow:visible}.plan path{fill:none;stroke:currentColor;stroke-width:.05;opacity:.45}.plan .nav{fill:var(--ac);stroke:none;opacity:1}
 .pas{display:flex;align-items:center;min-height:52px;gap:4px;font-weight:700}.pas>span{flex:1}.pas small{display:block;font-weight:500}.pas b{min-width:26px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}.pas .ib{font-size:26px;font-weight:700}
 .puces{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.puces button{min-height:46px;padding:0 10px;font-weight:700;background:color-mix(in srgb,var(--ink) 12%,var(--sol));clip-path:var(--biais)}.puces button[aria-pressed=true]{background:var(--ink);color:var(--sol)}.puces button:disabled{opacity:.4}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-20px - var(--sr)) 0 calc(-20px - var(--sl));padding:0 16px}
@@ -150,7 +150,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:32px;border:0;border-radiu
 .low::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--top);clip-path:polygon(0 14px,100% 0,100% 100%,0 100%)}
 .pont{display:flex;align-items:stretch;gap:8px;height:88px}
 .carte{width:88px;flex:none;position:relative;background:var(--bg)}
-.carte svg{display:block;width:88px;height:70px}.carte small{position:absolute;left:0;bottom:0;right:0;background:var(--top);font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap}
+.carte svg{position:absolute;top:0;left:0;width:88px;height:70px}.carte small{position:absolute;left:0;bottom:0;right:0;background:var(--top);font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap}
 .carte:disabled{opacity:1}.carte .na{fill:var(--ink)}.carte .mo{fill:color-mix(in srgb,var(--to) 60%,var(--ink))}.carte .ea{fill:#fff}.carte .to{fill:var(--to)}.carte .co{fill:var(--co)}
 .feu{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:color-mix(in srgb,var(--sol) 16%,var(--top));color:var(--sol);text-align:center;padding:0 20px}
 .feu b{font:850 23px/1 var(--gros)}.feu span{font-weight:700;font-size:16px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -197,3 +197,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:32px;border:0;border-radiu
 @media (orientation:landscape) and (max-height:560px){.home h1{padding-top:calc(14px + var(--st))}.logo{max-height:70px}.jouer button{min-height:62px}.deck{gap:4px;padding-top:46px}.low{padding-top:4px;gap:8px}.row .btn{padding:0 12px;font-size:19px;white-space:nowrap}.aide{font-size:15px}.titre h1{font-size:22px}.end h2{font-size:32px}.end{gap:6px}}
 @media (min-width:900px) and (min-height:640px){.derniers{display:block;margin-bottom:auto;padding-top:24px}.derniers li{min-height:46px;border-color:color-mix(in srgb,var(--sol) 18%,transparent)!important}.derniers em{background:color-mix(in srgb,var(--sol) 16%,var(--top))}.derniers .co{background:var(--co);color:#14182a}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* bateaux droits ou variés */
+.bateaux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bateaux button{display:flex;flex-direction:column;gap:10px;padding:14px;text-align:left;background:color-mix(in srgb,var(--ink) 8%,var(--sol))}.bateaux b{font:850 26px/1 var(--gros)}.bateaux span{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:8px;height:92px}.bateaux small{line-height:1.25}.bateaux button[aria-pressed=true]{background:var(--ink);color:var(--sol)}
+.forme{display:block;flex:none;fill:var(--ac)}.flotte .forme{fill:var(--ink)}.sil.vue{align-self:center;max-height:28px}.carte>.i{display:block;width:88px;height:70px;padding:9px 18px;color:var(--ink)}
+.tourner .btn{flex:1}.place .low .row .btn{white-space:nowrap}
+@media (orientation:landscape){.place .low .row .btn{padding:0 12px;font-size:19px;gap:7px}}

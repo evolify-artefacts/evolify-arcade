@@ -1,11 +1,11 @@
 /* FLEET — l'adversaire du mode solo. Il ne reçoit que ce qu'un humain verrait : la mer d'en face, jamais la flotte. */
-import { type Battle, HIT, MISS, SUNK, around, scanOf, shotOf } from './battle.ts'; import { type Side, cellsOf, near8, stormCells } from './rules.ts';
+import { type Battle, HIT, MISS, SUNK, around, scanOf, shotOf } from './battle.ts'; import { type Side, cellsOf, near8, stormCells, turns } from './rules.ts';
 export type Level = 1 | 2 | 3;
 /** pour chaque case, combien de positions encore possibles la couvrent */
 export function density(b: Battle, t: Side): Float64Array {
   const { n, gap } = b.r, W = b.w[t], D = new Float64Array(n * n), no = new Uint8Array(n * n); for (let c = 0; c < no.length; c++) if (W.m[c] === MISS || W.m[c] === SUNK || b.reefs.has(c)) no[c] = 1; if (gap) for (let c = 0; c < no.length; c++) if (W.m[c] === SUNK) for (const q of near8(n, c)) no[q] = 1;
   const left = b.r.fleet.filter((_, i) => !W.sunk.some(s => s.i === i)), open = W.m.some(x => x === HIT);
-  for (const l of left) for (let c = 0; c < n * n; c++) for (const v of [0, 1] as const) { const C = cellsOf(n, l, { c, v }); if (!C.length || C.some(x => no[x])) continue; let h = 0; for (const x of C) if (W.m[x] === HIT) h++; if (open && !h) { for (const x of C) D[x] += .02; continue; } const w = h ? 14 ** h : 1; for (const x of C) if (!W.m[x]) D[x] += w; }
+  for (const l of left) for (const v of turns(l)) for (let c = 0; c < n * n; c++) { const C = cellsOf(n, l, { c, v }); if (!C.length || C.some(x => no[x])) continue; let h = 0; for (const x of C) if (W.m[x] === HIT) h++; if (open && !h) { for (const x of C) D[x] += .02; continue; } const w = h ? 14 ** h : 1; for (const x of C) if (!W.m[x]) D[x] += w; }
   /* un sonar vide écarte sa zone, un sonar plein l'attire */
   for (const s of W.scans) { const Z = around(n, s.c), f = Z.filter(x => W.m[x] >= HIT).length, u = Z.filter(x => !W.m[x]); if (!u.length) continue; const rest = Math.max(0, s.k - f), k = s.k === 0 ? 0 : .35 + 4 * rest / u.length; for (const x of u) D[x] *= k; } return D;
 }

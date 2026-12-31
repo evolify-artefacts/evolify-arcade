@@ -1,6 +1,6 @@
 /* FLEET — la mer : un seul grand plan, dessiné par la carte graphique. Il porte les deux grilles, les marques, les ondes, l'écume des coques et le radar. */
 import * as T from 'three';
-export const RIP = 12, HULLS = 16;
+export const RIP = 12, HULLS = 30;
 /** bruit doux, réseau de reflets, grain et points, sur un carreau de 256 */
 function noiseTex() {
   const Z = 256, o = new Uint8Array(Z * Z * 4), H = (x: number, y: number, s: number) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }, S = (t: number) => t * t * (3 - 2 * t);
@@ -48,9 +48,9 @@ void main(){
     else{c=mix(cA*.8,cA,smoothstep(.3,.75,a));c=mix(c,cB,clamp((h-.85)*.95+(df-.72)*1.1,0.,.8));float m1=texture2D(nz,q*.11+vec2(t*.014,t*.009)+h*.05).g,m2=texture2D(nz,q*.093+vec2(-t*.012,t*.011)+.37).g;c=mix(c,mix(cB,cF,.25),pow(1.-min(m1,m2),7.)*.42*smoothstep(.35,.7,a));}
     c=mix(c,fog,fr*(mode==7?.12:.3));vec3 Hv=normalize(V+normalize(vec3(-.42,.62,-.5)));float g=texture2D(nz,q*.33+vec2(t*.05,-t*.03)).b*texture2D(nz,q*.27-vec2(t*.04,t*.05)).b,sp=pow(max(dot(N,Hv),0.),70.);c+=(mode==7?cF*.25:vec3(1.,.97,.88))*(sp*.5+smoothstep(.36,.54,g)*smoothstep(.9,1.,dot(N,Hv))*(.8-.45*show));
     if(mode!=7&&mode!=9){float lace=texture2D(nz,q*.3+N.xz*.4).g,wf=crest*smoothstep(.45,.62,texture2D(nz,q*.16).b);c=mix(c,cF,wf*(1.-smoothstep(.08,.34,lace))*(.7-.5*show));}
-    if(mode==6){vec2 e0=abs(p-o0),e1=abs(p-o1);float D0=max(e0.x,e0.y),D1=max(e1.x,e1.y),lim=n*.5+.9,out_=show<.5?1.:smoothstep(lim-.4,lim+1.6,min(D0,D1));vec2 z=(p-flow*t*.35)*.058+vec2(t*.0006,0.);vec4 v=texture2D(nz,z);float ed=v.g+(texture2D(nz,z*4.).b-.5)*.16,th=mix(1.6,.2,out_)+.1*sin(t*.5+a*9.);float fl=smoothstep(th,th+.035,ed),sh=smoothstep(th-.13,th,ed);c=mix(c,mix(cB,cF,.4),sh*.55);float tx=texture2D(nz,z*7.).r;c=mix(c,cF*(.84+.2*tx)*mix(vec3(.8,.93,1.),vec3(1.),smoothstep(th+.03,th+.2,ed)),fl);
+    if(mode==6){vec2 e0=abs(p-o0),e1=abs(p-o1);float D0=max(e0.x,e0.y)+(1.-lit.x)*9.,D1=max(e1.x,e1.y)+(1.-lit.y)*9.,lim=n*.5+.9,out_=show<.5?1.:smoothstep(lim-.4,lim+1.6,min(D0,D1));vec2 z=(p-flow*t*.35)*.058+vec2(t*.0006,0.);vec4 v=texture2D(nz,z);float ed=v.g+(texture2D(nz,z*4.).b-.5)*.16,th=mix(1.6,.2,out_)+.1*sin(t*.5+a*9.);float fl=smoothstep(th,th+.035,ed),sh=smoothstep(th-.13,th,ed);c=mix(c,mix(cB,cF,.4),sh*.55);float tx=texture2D(nz,z*7.).r;c=mix(c,cF*(.84+.2*tx)*mix(vec3(.8,.93,1.),vec3(1.),smoothstep(th+.03,th+.2,ed)),fl);
       float b2=texture2D(nz,q*.21+.3).g+(texture2D(nz,q*.6).b-.5)*.3;c=mix(c,cF*.96,smoothstep(.72,.76,b2)*step(.62,texture2D(nz,q*.05).b+.12)*(1.-out_)*.0);}
-    if(mode==9){float z=texture2D(nz,p*.045+vec2(t*.002,0.)).r+(texture2D(nz,p*.4).g-.4)*.12;vec2 e0=abs(p-o0),e1=abs(p-o1);float lim=n*.5+.7,o=show<.5?.4:smoothstep(lim,lim+1.4,min(max(e0.x,e0.y),max(e1.x,e1.y)));float fz=smoothstep(.0,.05,z-mix(1.3,.52,o)),bu=texture2D(nz,p*.75).g;c=mix(c,vec3(.93,.97,1.)*(.86+.18*smoothstep(.02,.35,bu)),fz);}
+    if(mode==9){float z=texture2D(nz,p*.045+vec2(t*.002,0.)).r+(texture2D(nz,p*.4).g-.4)*.12;vec2 e0=abs(p-o0),e1=abs(p-o1);float lim=n*.5+.7,o=show<.5?.4:smoothstep(lim,lim+1.4,min(max(e0.x,e0.y)+(1.-lit.x)*9.,max(e1.x,e1.y)+(1.-lit.y)*9.));float fz=smoothstep(.0,.05,z-mix(1.3,.52,o)),bu=texture2D(nz,p*.75).g;c=mix(c,vec3(.93,.97,1.)*(.86+.18*smoothstep(.02,.35,bu)),fz);}
   }
   else if(mode==8){vec2 z=q*.07;float w=texture2D(nz,z*.5+vec2(t*.004,t*.002)).r,ed=texture2D(nz,z+w*.16+vec2(t*.0016,0.)).g,e2=texture2D(nz,z*2.7+w*.3-vec2(0.,t*.002)).g,tx=texture2D(nz,q*.31).r;float hot=1.-smoothstep(.0,.2+.2*w,ed),h2=(1.-smoothstep(.0,.13,e2))*smoothstep(.42,.62,w);float pu=.82+.18*sin(t*1.3+w*20.);c=cA*(.55+1.1*tx+.35*smoothstep(.2,.8,ed));c=mix(c,cB*.55,smoothstep(.3,.0,ed)*.5);c=mix(c,cB,clamp(hot+h2*.75,0.,1.)*pu);c=mix(c,cF,pow(clamp(hot,0.,1.),3.)*pu*.9);c+=cB*rp*.9;}
   else if(mode==5){float a=texture2D(nz,q*.031+vec2(t*.006,0.)).r,b=texture2D(nz,q*.021-vec2(0.,t*.005)).r;float w=smoothstep(.36,.64,(a+b)*.5);c=mix(cA*.8,mix(cA,cB,.6),w);
@@ -66,7 +66,7 @@ void main(){
   float fo=0.;for(int i=0;i<${HULLS};i++){if(hw[i]<=0.)continue;float d=cap(p,hull[i])-hw[i];float z=texture2D(nz,p*.35+vec2(t*.05,-t*.03)).b;if(d>.7)continue;float la=texture2D(nz,p*.55+vec2(t*.04,t*.03)).g;c*=1.-.3*smoothstep(.34,.0,d);float dn=smoothstep(-.16,-.03,d);fo=max(fo,dn*aa(d-.015-.05*z,px+.02)*.8+dn*smoothstep(.34,.02,d)*(1.-smoothstep(.1,.36,la+d*.7))*.95+.55*aa(abs(d-.3-.06*sin(t*1.4+p.x))-.012-.02*z,px)*step(.5,z));}
   if(mode==0||mode==6||mode==7||mode==9)c=mix(c,cF,min(1.,fo)*.9);else if(mode==8)c=mix(c,mix(cB,cF,.5),min(1.,fo)*.9);else if(mode==1||mode==2)c+=(mode==2?cG:cB)*fo*.35;
   if(mode==0||mode==5||mode==6||mode==7||mode==9)c=mix(c,cF,clamp(rp*.8,0.,.75)*(.35+.65*smoothstep(.42,.08,texture2D(nz,p*.42+bend*.2).g)));
-  if(show>0.){wv=sin(t*2.+p.x+p.y);c=board(c,p,o0,d0,0.,lit.x,wv);c=board(c,p,o1,d1,1.,lit.y,wv);}
+  if(show>0.){wv=sin(t*2.+p.x+p.y);if(lit.x>0.)c=mix(c,board(c,p,o0,d0,0.,lit.x,wv),lit.x);if(lit.y>0.)c=mix(c,board(c,p,o1,d1,1.,lit.y,wv),lit.y);}
   c=mix(c,fog,smoothstep(near,far,D));gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
 }`;

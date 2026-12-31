@@ -1,6 +1,6 @@
 /* FLEET — la bataille. Chaque camp ne publie que deux listes : les coups qu'il tire et les réponses qu'il donne.
    Les deux téléphones rejouent ces listes et arrivent au même état. Personne n'a besoin de connaître la flotte de l'autre. */
-import { type Rules, type Ship, type Side, cellsOf, near8, okFleet, reefsOf, stormCells } from './rules.ts';
+import { type Rules, type Ship, type Side, TURN, type Turn, cells, cellsOf, near8, okFleet, reefsOf, stormCells } from './rules.ts';
 /** état d'une case de mer */
 export const SEA = 0, MISS = 1, HIT = 2, SUNK = 3;
 export interface Sunk { i: number; s: Ship }
@@ -32,7 +32,7 @@ export class Battle {
   /** réponse honnête du défenseur, calculée depuis sa flotte */
   reply(f: Ship[]): string | null {
     const a = this.pending; if (a === null) return null; const c = this.legal(a), W = this.w[1 - this.turn], n = this.r.n; if (!c) return null; const S = f.map((s, i) => cellsOf(n, this.r.fleet[i], s)); if (a[0] === 's') return String(around(n, c[0]).filter(x => !W.m[x] && S.some(q => q.includes(x))).length);
-    const m = W.m.slice(); return c.map(x => { const i = S.findIndex(q => q.includes(x)); if (i < 0) { m[x] = MISS; return 'm'; } m[x] = HIT; return S[i].every(q => m[q]) && (!this.r.hush || S.every(o => o.every(q => m[q]))) ? `c${i}-${f[i].c}${f[i].v ? 'v' : 'h'}` : 't'; }).join('.');
+    const m = W.m.slice(); return c.map(x => { const i = S.findIndex(q => q.includes(x)); if (i < 0) { m[x] = MISS; return 'm'; } m[x] = HIT; return S[i].every(q => m[q]) && (!this.r.hush || S.every(o => o.every(q => m[q]))) ? `c${i}-${f[i].c}${TURN[f[i].v]}` : 't'; }).join('.');
   }
   /** avance tant que la suite est connue ; rend les coups tout juste résolus */
   step(): Entry[] {
@@ -42,9 +42,9 @@ export class Battle {
       if (e.kind === 's') { e.k = Math.max(0, Math.min(9, parseInt(q, 10) || 0)); W.scans.push({ c: c[0], k: e.k }); }
       else { const P = q.split('.'); if (P.length !== c.length) { this.bad = d; return out; } for (let i = 0; i < c.length; i++) {
         const p = P[i]; if (p === 'm') { W.m[c[i]] = MISS; e.res.push(MISS); e.sunk.push(null); continue; } W.m[c[i]] = HIT; if (p === 't') { e.res.push(HIT); e.sunk.push(null); continue; }
-        const z = p.match(/^c(\d+)-(\d+)([vh])$/), ix = z ? +z[1] : -1, s: Ship = { c: z ? +z[2] : -1, v: z?.[3] === 'v' ? 1 : 0 }, C = z && this.r.fleet[ix] ? cellsOf(this.r.n, this.r.fleet[ix], s) : []; if (!C.length || W.sunk.some(o => o.i === ix) || !C.every(x => W.m[x] === HIT)) { this.bad = d; return out; }
+        const z = p.match(/^c(\d+)-(\d+)([hvk-p])$/), ix = z ? +z[1] : -1, s: Ship = { c: z ? +z[2] : -1, v: (z ? TURN.indexOf(z[3]) : 0) as Turn }, C = z && this.r.fleet[ix] ? cellsOf(this.r.n, this.r.fleet[ix], s) : []; if (!C.length || W.sunk.some(o => o.i === ix) || !C.every(x => W.m[x] === HIT)) { this.bad = d; return out; }
         for (const x of C) W.m[x] = SUNK; const K = { i: ix, s }; W.sunk.push(K); e.res.push(SUNK); e.sunk.push(K); } }
-      this.log.push(e); out.push(e); if (W.sunk.length === this.r.fleet.length || this.r.hush && W.m.filter(x => x >= HIT).length >= this.r.fleet.reduce((a, l) => a + l, 0)) { this.win = by; return out; } if (!(this.r.again && e.res.some(x => x >= HIT))) { this.turn = d; this.count++; }
+      this.log.push(e); out.push(e); if (W.sunk.length === this.r.fleet.length || this.r.hush && W.m.filter(x => x >= HIT).length >= cells(this.r.fleet)) { this.win = by; return out; } if (!(this.r.again && e.res.some(x => x >= HIT))) { this.turn = d; this.count++; }
     }
   }
   /** touchés, tirs et plus longue série d'un camp */
