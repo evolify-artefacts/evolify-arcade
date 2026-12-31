@@ -4,7 +4,7 @@ type T = 'univers' | 'cartes' | 'dos' | 'tables' | 'fin'; const VIC = [['cascade
 const A = [-3, 7, 12, null], B = [0, 4, 9, null];
 export function StylePage({ stage, back }: { stage: Stage; back: () => void }) {
   const d = useStore(), [t, setT] = useState<T>('univers'), hole = useRef<HTMLDivElement>(null), demo = useRef<ReturnType<Stage['show']> | null>(null), alt = useRef(false), l = d.look;
-  useEffect(() => { const box = () => { const r = hole.current!.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }; demo.current = stage.show(box(), A, 'rang'); const o = new ResizeObserver(() => demo.current?.move(box())); o.observe(hole.current!); return () => { o.disconnect(); stage.calm(); }; }, []);
+  useEffect(() => { const el = hole.current!, box = () => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }; demo.current = stage.show(box(), A, 'rang'); const o = new ResizeObserver(() => demo.current?.move(box())); o.observe(hole.current!); return () => { o.disconnect(); stage.calm(); }; }, []);
   const set = (o: Partial<typeof l>) => { store.up({ look: { ...l, ...o } }); if (o.family || o.back || o.colors) { alt.current = !alt.current; void demo.current?.flip(alt.current ? B : A); } };
   const G = ({ items, cur, on, img, w = '' }: { items: { id: string; n: string }[]; cur: string; on: (id: string) => void; img: (id: string) => React.ReactNode; w?: string }) => <div className={'thumbs ' + w}>{items.map(x => <button key={x.id} aria-pressed={x.id === cur} onClick={tap(() => on(x.id))}>{img(x.id)}<span>{x.n}</span></button>)}</div>;
   const f = FAMILIES.find(x => x.id === l.family)!, uni = f.back === l.back && f.table === l.table ? f.id : '';

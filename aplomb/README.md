@@ -18,7 +18,7 @@ Le jeu est publié sur https://evolify-artefacts.github.io/evolify-arcade/aplomb
 
 ## Jeu à distance
 
-Le salon survit à un rechargement de la page, chez l'hôte comme chez l'invité, et les deux joueurs ont toujours des jetons différents. L'hôte fait autorité et l'invité propose ses coups. Dans Claude, la partie passe par la salle de l'artefact. Sur le web, elle passe par trois relais MQTT publics et gratuits, réglés dans `config.js` : les messages sont chiffrés avec une clé tirée du code du salon, mais ces relais appartiennent à des tiers et n'offrent aucune garantie de disponibilité. Un projet Supabase personnel peut s'y ajouter, facultatif. Le reste du jeu n'a besoin d'aucun service.
+Le salon survit à un rechargement de la page, chez l'hôte comme chez l'invité, et les deux joueurs ont toujours des jetons différents. Une liaison coupée sans prévenir (veille, changement de réseau) est repérée et refaite en quelques secondes, et un bouton « Se reconnecter » permet de tout relancer à la main. L'hôte fait autorité et l'invité propose ses coups. Dans Claude, la partie passe par la salle de l'artefact. Sur le web, elle passe par trois relais MQTT publics et gratuits, réglés dans `config.js` : les messages sont chiffrés avec une clé tirée du code du salon, mais ces relais appartiennent à des tiers et n'offrent aucune garantie de disponibilité. Un projet Supabase personnel peut s'y ajouter, facultatif. Le reste du jeu n'a besoin d'aucun service.
 
 ## Fichiers
 

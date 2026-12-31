@@ -3,7 +3,22 @@
   'use strict';
   const { store, Table, net } = G;
   class Session {
-    constructor(role, code) { this.role = role; this.code = code; this.subs = new Set(); this.up = 0; this.alive = false; this.phase = 'lobby'; this.peer = null; this.table = null; this.err = ''; this.emo = {}; this.sid = G.game.uid(); this.em = null; this.wakeF = () => { if (!document.hidden && this.n) this.n.wake(); }; document.addEventListener('visibilitychange', this.wakeF); window.addEventListener('online', this.wakeF); }
+    constructor(role, code) { this.role = role; this.code = code; this.subs = new Set(); this.up = 0; this.alive = false; this.phase = 'lobby'; this.peer = null; this.table = null; this.err = ''; this.emo = {}; this.sid = G.game.uid(); this.em = null; this.recal = ''; this.born = Date.now();
+      /* au retour de veille ou d'une autre app, les liaisons ont souvent été coupées sans prévenir */
+      this.vis = () => { if (document.hidden) this.hid = Date.now(); else if (this.n) { const long = !this.hid || Date.now() - this.hid > 2500; this.hid = 0; this.n.wake(long ? 1 : 0); } }; this.wakeF = () => { if (this.n) this.n.wake(1); };
+      document.addEventListener('visibilitychange', this.vis); window.addEventListener('online', this.wakeF); window.addEventListener('pageshow', this.wakeF); this.tick = setInterval(() => this.watch(), 500); }
+    /* ce qui cloche dans la liaison, ou '' : '' | 'moi' (plus aucun relais) | 'autre' (l'autre ne répond plus) | 'parti' */
+    watch() { const c = this.trouble(); if (c !== this.bad) { this.bad = c; if (!c && this.recal === 'non') this.recal = ''; this.emit(); } }
+    trouble() { if (this.err || Date.now() - this.born < 3000) return ''; if (this.left) return 'parti'; if (!this.up) { this.down = this.down || Date.now(); return Date.now() - this.down > 700 ? 'moi' : ''; } this.down = 0; return this.alive || (this.role === 'host' ? !this.peer : !this.table) ? '' : 'autre'; }
+    /* le bouton « Se reconnecter » : tout est refait, et l'état de l'hôte fait foi. recal : 'va', puis 'ok' ou 'non' */
+    async reconnect() {
+      if (this.recal === 'va') return; const say = r => { this.recal = r; this.emit(); }; say('va'); const t0 = Date.now(), id = this.rid = (this.rid || 0) + 1, pause = ms => new Promise(r => setTimeout(r, ms));
+      if (this.n) this.n.wake(2); await pause(300);
+      /* un hôte encore seul n'attend personne : retrouver un relais suffit */
+      const back = () => !!(this.n && this.up && (this.n.heard() > t0 + 250 || (this.role === 'host' && !this.peer)));
+      while (Date.now() - t0 < 9000 && !this.shut && !back()) await pause(150);
+      if (this.shut) return; const ok = back(); this.watch(); say(ok ? 'ok' : 'non'); await pause(ok ? 2200 : 4500); if (this.rid === id && this.recal !== 'va' && !this.shut) say('');
+    }
     on(f) { this.subs.add(f); return () => this.subs.delete(f); } emit() { this.subs.forEach(f => f()); }
     get me() { const p = store.prof(store.d.me); return { id: this.pid(), name: p.name, av: p.av, skin: p.skin }; }
     /* hôte : lui et son invité, avec des jetons toujours différents */
@@ -17,7 +32,8 @@
           this.n = await net.host(this.code, {
             gid: resume && resume.gid, onNet: net_, onPeer: a => { this.alive = a; if (a) G.sound.hello(); this.emit(); }, onClash: () => { if (this.phase === 'lobby' && !this.peer) { this.err = 'pris'; this.emit(); } },
             onGuest: p => { if (JSON.stringify(p) !== JSON.stringify(this.peer)) { this.peer = p; if (this.table) { this.table.players = this.pair(); this.table.view && this.table.view.setup(this.table.st, this.table.skins(), store.d.look, this.table.opts()); this.table.emit(); } this.push(); this.save(); this.emit(); } },
-            onAct: a => { if (this.table) { this.table.guestAct(a); this.push(); } }, onReady: k => { const t = this.table; if (t && k === t.key && t.st.result && t.ready.other !== k) { t.ready.other = k; t.emit(); this.advance(); } }, onEmote: i => emo('peer', i), onRestart: k => { const t = this.table; if (t && k === t.key && !t.st.result && this.rsO !== k) { this.rsO = k; this.again(); this.emit(); } },
+            onAct: a => { if (this.table) { this.table.guestAct(a); this.push(); } }, onReady: k => { const t = this.table; if (t && k === t.key && t.st.result && t.ready.other !== k) { t.ready.other = k; t.emit(); this.advance(); } }, onTaken: () => { this.gone = true; this.err = 'ailleurs'; if (this.table) { this.table.destroy(); this.table = null; } this.phase = 'lobby'; this.emit(); },
+            onEmote: i => emo('peer', i), onRestart: k => { const t = this.table; if (t && k === t.key && !t.st.result && this.rsO !== k) { this.rsO = k; this.again(); this.emit(); } },
           });
           if (resume && resume.table) { this.peer = resume.peer; this.begin(resume.table); } else if (resume && resume.peer) this.peer = resume.peer; this.push(); this.save();
         } else {
@@ -47,8 +63,8 @@
     again() { const t = this.table; if (this.role === 'host' && t && this.rsM === t.key && this.rsO === t.key) { t.redeal(); t.bak = null; } }
     emote(i) { this.em = [Date.now(), i]; if (this.role === 'host') this.push(); else this.n.set({ em: this.em }); this.emo = { ...this.emo, me: { i, t: Date.now() } }; this.emit(); setTimeout(() => this.emit(), 3100); }
     look() { if (this.role === 'guest' && this.n) this.n.set({ prof: this.me }); else { if (this.table) { const t = this.table; t.players = this.pair(); t.view && t.view.setup(t.st, t.skins(), store.d.look, t.opts()); t.emit(); } this.push(); } }
-    save() { store.up({ resume: { t: this.role, code: this.code, sid: this.sid, gid: this.n && this.n.gid && this.n.gid(), peer: this.peer, table: this.role === 'host' && this.table ? this.table.dump() : null, at: Date.now() } }); }
-    close() { document.removeEventListener('visibilitychange', this.wakeF); window.removeEventListener('online', this.wakeF); if (this.n) this.n.close(); if (this.table) this.table.destroy(); store.up({ resume: null }); }
+    save() { if (this.gone) return; store.up({ resume: { t: this.role, code: this.code, sid: this.sid, gid: this.n && this.n.gid && this.n.gid(), peer: this.peer, table: this.role === 'host' && this.table ? this.table.dump() : null, at: Date.now() } }); }
+    close() { this.shut = true; clearInterval(this.tick); document.removeEventListener('visibilitychange', this.vis); window.removeEventListener('online', this.wakeF); window.removeEventListener('pageshow', this.wakeF); if (this.n) this.n.close(); if (this.table) this.table.destroy(); if (!this.gone) store.up({ resume: null }); }
   }
   G.Session = Session;
 })(globalThis.APLOMB = globalThis.APLOMB || {});

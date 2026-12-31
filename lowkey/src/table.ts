@@ -13,8 +13,18 @@ export class Table {
     if (fresh) { this.shown = 0; this.hud = P; void this.pump(); } else { this.shown = P.n; st.sync(P); st.jump(this.home); this.rec = P.ph === 'end' ? P.sid : ''; this.after(); } document.addEventListener('visibilitychange', this.vis);
   }
   static local(st: Stage, ps: Player[], cfg: Cfg) { const S = create(ps, cfg); return new Table(st, 'local', S, pub(S), '', true); }
-  private vis = () => { if (!document.hidden) this.hub?.wake(); };
-  destroy() { this.dead = true; clearTimeout(this.bot); clearTimeout(this.tm); this.hub?.close(); this.subs.clear(); this.st.onSum = () => { }; this.st.onView = () => { }; this.st.onBanner = () => { }; document.removeEventListener('visibilitychange', this.vis); }
+  private vis = () => { if (!document.hidden) this.st.touch(1); };
+  /** invité : l'hôte ne répond plus, l'état affiché est peut-être dépassé */ get cut() { return this.mode === 'guest' && !!this.hub && !this.hub.alive; }
+  /** geste parti, pas encore confirmé par l'hôte (heure de l'envoi) */ pend = 0;
+  /** reconnexion demandée : 1 en cours, 2 c'est fait */ recal: 0 | 1 | 2 = 0; private recT = 0; private recI = 0; private trust = false; private pid = 0;
+  /** « Se reconnecter » : l'invité attend l'état de l'hôte, l'hôte renvoie le sien à tous */
+  resync() { if (!this.hub) return; this.recal = 1; this.recT = Date.now(); this.hub.reconnect(); if (this.S) { this.reset(pub(this.S)); this.sync(); } clearInterval(this.recI); this.recI = window.setInterval(() => this.relink(), 250); this.emit(); }
+  private relink() { const dt = Date.now() - this.recT, h = this.hub!; if (this.recal === 1 && this.S && dt > 700 && (h.heard > this.recT + 300 || (dt > 1500 && h.links > 0))) { this.recal = 2; this.recT = Date.now(); this.emit(); } else if (dt > (this.recal === 1 ? 12000 : 1800)) { this.recal = 0; clearInterval(this.recI); this.emit(); } }
+  /** la liaison revient ou tombe : on ne montre plus de coups possibles sur la foi d'un vieil état */
+  linked(v: boolean) { if (v) this.trust = true; if (!this.running && !this.hold) this.marks(); this.emit(); }
+  /** on oublie ce qui était en train de se jouer et on se cale sur l'état donné */
+  private reset(P: Pub) { this.pid++; this.running = false; if (!this.hub?.pending) this.pend = 0; this.P = P; this.learn(P); this.shown = P.n; this.hud = P; this.sum = null; if (!this.hold) { this.st.calm(); this.st.sync(P); this.st.jump(this.home); } this.after(); }
+  destroy() { this.dead = true; clearInterval(this.recI); clearTimeout(this.bot); clearTimeout(this.tm); this.hub?.close(); this.subs.clear(); this.st.onSum = () => { }; this.st.onView = () => { }; this.st.onBanner = () => { }; document.removeEventListener('visibilitychange', this.vis); }
   sub(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; } emit() { this.subs.forEach(f => f()); }
   get far() { return this.mode !== 'local'; }
   /** ma place ; -1 si je regarde seulement */
@@ -23,21 +33,21 @@ export class Table {
   /** celui qu'on attend alors qu'il n'est plus relié ; -1 sinon */
   get lost() { const P = this.P; if (!this.far || !this.on) return -1; const q = (p: number) => p !== this.me && !this.isBot(p) && !this.on!.includes(P.ps[p]?.id); return P.ph === 'open' ? P.g.findIndex((g, p) => q(p) && [...g].filter(c => c !== '?').length < P.cfg.shown) : P.ph === 'play' && q(P.turn) ? P.turn : -1; }
   /** qui peut jouer sur cet écran, là, maintenant ; -1 sinon */
-  get actor() { const P = this.P; if (P.ph === 'open') { const o = (p: number) => p >= 0 && !this.isBot(p) && [...P.g[p]].filter(c => c !== '?').length < P.cfg.shown; if (this.far) return o(this.me) ? this.me : -1; return o(P.turn) ? P.turn : -1; } if (P.ph !== 'play') return -1; return this.far ? (P.turn === this.me ? P.turn : -1) : this.isBot(P.turn) ? -1 : P.turn; }
+  get actor() { const P = this.P; if (this.cut) return -1; if (P.ph === 'open') { const o = (p: number) => p >= 0 && !this.isBot(p) && [...P.g[p]].filter(c => c !== '?').length < P.cfg.shown; if (this.far) return o(this.me) ? this.me : -1; return o(P.turn) ? P.turn : -1; } if (P.ph !== 'play') return -1; return this.far ? (P.turn === this.me ? P.turn : -1) : this.isBot(P.turn) ? -1 : P.turn; }
   /** la grille à retrouver quand on touche « Ma grille » */
   get home() { if (this.far) return this.me >= 0 ? this.me : Math.max(0, this.P.turn); const P = this.P; if (!this.isBot(P.turn)) return P.turn; const h = P.ps.findIndex((_, p) => !this.isBot(p)); return h < 0 ? P.turn : h; }
-  can(a: Act) { return canPub(this.P, a) && !(this.running && this.P.ph === 'play' && Date.now() - this.at < (a.k === 'back' || a.k === 'drop' || a.k === 'call' ? 360 : 120)); }
-  do(a: Act): boolean { if (!this.can(a)) return false; this.at = Date.now(); if (this.mode === 'guest') { this.hub?.act(a); return true; } return this.apply(a); }
+  can(a: Act) { return !this.cut && !this.pend && canPub(this.P, a) && !(this.running && this.P.ph === 'play' && Date.now() - this.at < (a.k === 'back' || a.k === 'drop' || a.k === 'call' ? 360 : 120)); }
+  do(a: Act): boolean { if (!this.can(a)) return false; this.at = Date.now(); if (this.mode === 'guest') { if (this.P.ph === 'play') { this.pend = this.at; this.marks(); setTimeout(() => { if (this.pend) this.emit(); }, 950); this.hub?.act({ ...a, n: this.P.n }); this.emit(); } else this.hub?.act(a); return true; } return this.apply(a); }
   private apply(a: Act) { if (!this.S || !act(this.S, a)) return false; this.set(pub(this.S)); return true; }
   /** ordre reçu d'un invité : la place est relue ici, jamais crue sur parole */
-  guestAct(id: string, a: any) { if (!a || typeof a.k !== 'string') return; if (a.k === 'encore') { if (this.P.ph === 'end') this.again(); return; } const p = this.P.ps.findIndex(x => x.id === id); if (p < 0 || !this.S) return; const i = a.i === undefined ? undefined : +a.i; if (i !== undefined && !(i >= 0 && i < 15 && i % 1 === 0)) return; this.apply({ k: a.k, p, ...(i === undefined ? {} : { i }) } as Act); }
+  guestAct(id: string, a: any) { if (!a || typeof a.k !== 'string') return; if (a.k === 'encore') { if (this.P.ph === 'end') this.again(); return; } const p = this.P.ps.findIndex(x => x.id === id); if (p < 0 || !this.S) return; /* geste resté en route pendant une coupure : le jeu a avancé, il ne compte plus */ if (this.S.ph === 'play' && a.n !== undefined && +a.n !== this.S.n) return; const i = a.i === undefined ? undefined : +a.i; if (i !== undefined && !(i >= 0 && i < 15 && i % 1 === 0)) return; this.apply({ k: a.k, p, ...(i === undefined ? {} : { i }) } as Act); }
   private learn(P: Pub) { for (const e of P.ev) { if (e.t === 'deal') this.mem = {}; if (e.t === 'open' || e.t === 'flip' || e.t === 'swap') this.mem[e.p + ':' + e.i] = e.v!; } }
   set(P: Pub) { this.P = P; this.learn(P); this.keep(); this.sync(); void this.pump(); }
   /** l'invité se cale sur l'état de l'hôte */
-  follow(P: Pub) { if (P.sid !== this.P.sid) { this.shown = 0; this.rec = ''; this.st.calm(); } else if (P.n <= this.P.n) return; this.P = P; this.learn(P); void this.pump(); }
+  follow(P: Pub) { if (this.pend && !this.hub?.pending) { this.pend = 0; if (P.n <= this.P.n && !this.running && !this.hold) this.marks(); } const back = this.trust; this.trust = false; if (this.recal === 1) { this.recal = 2; this.recT = Date.now(); this.reset(P); return; } if (back && P.sid === this.P.sid && P.n < this.P.n) { this.reset(P); return; } if (P.sid !== this.P.sid) { this.shown = 0; this.rec = ''; this.st.calm(); } else if (P.n <= this.P.n) return; this.P = P; this.learn(P); void this.pump(); }
   private async pump() {
-    if (this.running) return; this.running = true; clearTimeout(this.bot); if (this.P.ph !== 'open') this.st.marks({}, -1); this.emit();
-    while (!this.dead && this.P.n > this.shown) { const P = this.P, evs = P.ev.filter(e => e.n > this.shown), hole = !evs.length || (evs[0].n > this.shown + 1 && evs[0].t !== 'deal'); if (evs.some(e => e.t === 'deal')) { this.peek = false; this.hud = { ...P }; } if (P.turn === this.me) this.peek = false; this.shown = P.n; if (this.hold) { /* un autre écran occupe la scène */ } else if (hole) this.st.sync(P); else await this.st.play(evs, P, { follow: !this.far || (store.d.follow && !this.peek && !(P.ph === 'open' && this.me >= 0)), me: this.me }); if (this.dead) return; this.hud = P; this.emit(); }
+    if (this.running) return; this.running = true; const id = ++this.pid; clearTimeout(this.bot); if (this.P.ph !== 'open') this.st.marks({}, -1); this.emit();
+    while (!this.dead && this.P.n > this.shown) { const P = this.P, evs = P.ev.filter(e => e.n > this.shown), hole = !evs.length || (evs[0].n > this.shown + 1 && evs[0].t !== 'deal'); if (evs.some(e => e.t === 'deal')) { this.peek = false; this.hud = { ...P }; } if (P.turn === this.me) this.peek = false; this.shown = P.n; if (this.hold) { /* un autre écran occupe la scène */ } else if (hole) this.st.sync(P); else await this.st.play(evs, P, { follow: !this.far || (store.d.follow && !this.peek && !(P.ph === 'open' && this.me >= 0)), me: this.me }); if (this.dead || id !== this.pid) return; this.hud = P; this.emit(); }
     this.running = false; this.after();
   }
   /** retour d'un autre écran : la scène reprend l'état du moment */
@@ -54,7 +64,7 @@ export class Table {
   /** les joueurs automatiques, et ceux que l'hôte fait jouer en leur absence */
   think() { clearTimeout(this.bot); if (!this.S || this.dead || this.running || (this.hold && !this.far)) return; const P = this.P, p = P.ph === 'open' ? P.g.findIndex((g, q) => this.isBot(q) && [...g].filter(c => c !== '?').length < P.cfg.shown) : P.ph === 'play' && this.isBot(P.turn) ? P.turn : -1; if (p < 0 || (P.ph === 'open' && !this.far && p !== P.turn)) return; this.bot = window.setTimeout(() => { if (this.dead || this.running) return; const a = think(this.P, p, Math.random, this.mem); if (a) this.apply(a); }, store.d.level ? (P.ph === 'open' ? 160 : P.held ? 620 : 520) : 260); }
   marks() {
-    const P = this.P, p = this.actor; if (p < 0 || !store.d.hints || this.running) { this.st.marks({}, -1); return; } const N = P.g[p].length, all = Array.from({ length: N }, (_, i) => i); if (P.ph === 'open') { this.st.marks({ cells: all.filter(i => canPub(P, { k: 'open', p, i })) }, p); return; }
+    const P = this.P, p = this.actor; if (p < 0 || !store.d.hints || this.running || this.pend) { this.st.marks({}, -1); return; } const N = P.g[p].length, all = Array.from({ length: N }, (_, i) => i); if (P.ph === 'open') { this.st.marks({ cells: all.filter(i => canPub(P, { k: 'open', p, i })) }, p); return; }
     if (P.held) this.st.marks({ cells: all.filter(i => canPub(P, { k: 'swap', p, i })), disc: true, best: this.pick >= 0 ? [this.pick] : [] }, p); else if (P.must) this.st.marks({ cells: all.filter(i => canPub(P, { k: 'flip', p, i })) }, p); else this.st.marks({ deck: true, disc: true }, p);
   }
   /** case choisie, en attente de confirmation ou survolée par la carte tenue */

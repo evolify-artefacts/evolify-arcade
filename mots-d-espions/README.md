@@ -46,6 +46,10 @@ npm run artefact # écrit dist-artefact/, la version pour Claude
 
 `dist/` est un site statique complet, à la racine d'un domaine comme dans un sous-dossier. En développement, `?essai=60,30,0&qui=lea` relie plusieurs onglets avec une latence, une irrégularité et des pertes choisies.
 
+### Quand un téléphone se met en veille
+
+Une liaison coupée pendant la veille reste souvent « ouverte » pour le navigateur. Un relais renvoie nos propres messages : s'il se tait trois secondes après un envoi, la liaison est refaite aussitôt. Elle l'est aussi au retour de veille et au retour du réseau. Le bouton « Se reconnecter », toujours visible à plusieurs téléphones, refait tout et reprend l'état de l'hôte tel quel. Un geste resté en route pendant la coupure ne compte pas au tour suivant.
+
 ## Mettre en ligne
 
 Le jeu est publié sur https://evolify-artefacts.github.io/evolify-arcade/mots-d-espions/ par `.github/workflows/pages.yml`, à la racine du dépôt : types, tests, assemblage et publication à chaque envoi. L'adresse est en `https`, ce dont l'appareil photo, le mode hors ligne et la liaison entre téléphones ont besoin.
