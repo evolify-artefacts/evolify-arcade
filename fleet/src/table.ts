@@ -13,7 +13,7 @@ const blank = (n: number): Pub => ({ n, c: '', sh: [], an: [], rv: null, ag: fal
 /** un doigt qui glisse de moins que ça, en pixels, a seulement touché : c'est la case de départ qui compte */
 const SLIP = 18;
 const okProf = (p: any): Prof => ({ id: String(p?.id || '').slice(0, 24), name: String(p?.name || 'Joueur').slice(0, 14), c: { m: PATTERNS.some(x => x.id === p?.c?.m) ? p.c.m : 'dazzle', g: TINTS.some(x => x.id === p?.c?.g) ? p.c.g : 'corail', ...(MATTERS.some(x => x.id && x.id === p?.c?.x) ? { x: p.c.x as string } : {}) }, f: heroOf(p?.f) });
-const strs = (x: unknown) => (Array.isArray(x) ? x : []).slice(0, 300).map(s => String(s).slice(0, 60));
+const strs = (x: unknown) => (Array.isArray(x) ? x : []).slice(0, 300).map(s => String(s).slice(0, 120));
 const okPub = (p: any): Pub => ({ n: k(p?.n, 9999), c: String(p?.c || '').slice(0, 40), sh: strs(p?.sh), an: strs(p?.an), rv: p?.rv ? { f: String(p.rv.f).slice(0, 60), s: String(p.rv.s).slice(0, 40) } : null, ag: !!p?.ag, q: !!p?.q });
 const NO: Record<No, string> = { '': '', bord: 'Ça dépasse de la grille', navire: 'La place est prise', ile: 'Il y a un rocher', contact: 'Garde une case d’écart' };
 
@@ -42,7 +42,7 @@ export class Table {
   w(s: Side): W { return s === this.me ? 0 : 1; }
   /** camp qui tient le téléphone */
   get hand(): Side { return this.mode === 'passe' && this.phase === 'jeu' ? this.d.turn : this.me; }
-  get can() { return this.phase === 'jeu' && !this.busy && !this.jobs && this.mode !== 'revoir' && !this.end && this.b.win < 0 && this.b.bad < 0 && this.b.pending === null && this.b.turn === this.hand && this.d.turn === this.b.turn && (!this.far || !!this.op); }
+  get can() { return this.phase === 'jeu' && !this.busy && !this.jobs && this.mode !== 'revoir' && !this.end && this.b.win < 0 && this.b.bad < 0 && this.b.pending === null && this.b.turn === this.hand && this.d.turn === this.b.turn && (!this.far || (!!this.op && this.alive)); }
   get need() { return this.sonar ? 1 : this.d.shots(this.hand); }
   get ready() { return this.can && this.aims.length === this.need && this.need > 0; }
   /** navires d'un camp, dans l'ordre de la flotte : encore à flot ? */
@@ -145,7 +145,7 @@ export class Table {
 
   /* ——— horloge, présence ——— */
   private tick() {
-    if (this.dead) return; if (!this.due || this.phase !== 'jeu' || this.end) { if (this.left) { this.left = 0; this.emit(); } return; } if (this.busy || (this.far ? !this.alive : this.frozen || document.hidden)) { this.due += 250; return; } const l = Math.max(0, Math.min(this.r.t, Math.ceil((this.due - Date.now()) / 1000))); if (l !== this.left) { this.left = l; if (l <= 5 && l > 0 && this.can) sound.tick(); this.emit(); }
+    if (this.dead) return; if (this.reco && Date.now() - this.recoT > (this.reco === 1 ? 9000 : 1800)) { this.reco = 0; this.emit(); } if (!this.due || this.phase !== 'jeu' || this.end) { if (this.left) { this.left = 0; this.emit(); } return; } if (this.busy || (this.far ? !this.alive : this.frozen || document.hidden)) { this.due += 250; return; } const l = Math.max(0, Math.min(this.r.t, Math.ceil((this.due - Date.now()) / 1000))); if (l !== this.left) { this.left = l; if (l <= 5 && l > 0 && this.can) sound.tick(); this.emit(); }
     if (l <= 0 && this.can) { this.sonar = false; this.aims = this.aims.slice(0, this.need); this.lucky(); this.say('Temps écoulé, tir au hasard', 1400); this.fire(); }
   }
 
@@ -182,7 +182,11 @@ export class Table {
   }
   /** la flotte dévoilée doit correspondre à l'empreinte et à toutes les réponses */
   private check() { const o = this.op, t = other(this.me); if (!this.far || !o?.rv || this.fleets[t] || this.phase !== 'fin') return; const f = unpackFleet(o.rv.f), n = this.n; if (!okFleet(this.r, f)) { this.verdict = -1; this.emit(); return; } void sealFleet(o.rv.f, o.rv.s).then(h => { if (this.dead || this.n !== n) return; if (this.verdict >= 0) this.verdict = (h === o.c || h === 'x' || o.c === 'x') && honest(this.b, t, f) ? 1 : -1; this.fleets[t] = f; this.show(); this.record(); this.emit(); }); }
-  hush(alive: boolean) { this.alive = alive; this.emit(); }
+  hush(alive: boolean) { this.alive = alive; if (alive && this.reco === 1) { this.reco = 2; this.settle(); } if (!alive) { this.hov = -1; this.cells(); } this.emit(); }
+  /** « Se reconnecter » : 1 en cours, 2 à jour */ reco: 0 | 1 | 2 = 0; private recoT = 0;
+  resync() { if (!this.link || this.reco === 1) return; this.reco = 1; this.recoT = Date.now(); this.link.reconnect(); this.emit(); }
+  /** l'affichage repart de l'état commun, sans attendre une animation restée en plan */
+  private settle() { this.recoT = Date.now(); if (this.phase !== 'jeu' || this.end) return; this.ep++; this.st.sweepUp(); this.jobs = 0; this.busy = false; this.live = null; this.toast = ''; this.q = Promise.resolve(); this.catchUp(); this.show(true); if (this.b.win >= 0) this.finish(this.b.win as Side, 'coule'); else { const due = this.due; this.turn(true); if (due > Date.now()) this.due = due; this.pump(); } }
   wire(): Kept { const f = this.fleets[this.me]; return { r: this.r, first: this.first, n: this.n, sc: this.sc, p: this.p, pub: this.pub, op: this.op, f: f ? packFleet(f) : '', salt: this.salt }; }
   private restore(o: Kept) { this.r = cleanRules(o.r); this.sc = o.sc; this.p = o.p; this.round(o.n, o.first ? 1 : 0, true); if (!o.f) return; const f = unpackFleet(o.f); if (!okFleet(this.r, f)) return; this.fleets[this.me] = f; this.salt = o.salt; this.pub = okPub(o.pub); this.op = o.op ? okPub(o.op) : null; this.phase = 'attente'; this.veil(); this.st.setVessels(0, f.map((s, i) => ({ i, s, hits: [], dead: false })), true); if (!this.pub.c) { this.phase = 'place'; this.draft = f; this.fleets[this.me] = null; return; } if (!this.op?.c) return; const t = other(this.me); this.b = new Battle(this.r, this.first); this.b.acts[this.me] = [...this.pub.sh]; this.b.ans[this.me] = [...this.pub.an]; this.b.acts[t] = [...this.op.sh]; this.b.ans[t] = [...this.op.an]; this.b.step(); this.catchUp(); this.phase = 'jeu'; this.veil(); this.camos(); this.show(true); if (this.b.win >= 0) { this.scored = this.n; this.finish(this.b.win as Side, 'coule'); } else { this.turn(true); this.pump(); } }
 

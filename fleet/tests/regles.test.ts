@@ -48,3 +48,16 @@ test('bateaux variés : placement, parties entières, réponses vérifiées, dan
   const r = cleanRules({ fleet: mixed(10, false) }); assert.equal(ruleWords(r), 'Bataille navale, bateaux variés'); assert.deepEqual(cleanRules({ fleet: [99, 16] }).fleet, [6, 16]);
 });
 test('les anciennes parties gardées se relisent', () => { assert.deepEqual(unpackFleet('12h.45v'), [{ c: 12, v: 0 }, { c: 45, v: 1 }]); });
+/* deux téléphones ne s'échangent que des listes qui s'allongent : c'est leur longueur qui sert de numéro d'état */
+test('tout coup accepté fait avancer l’état partagé, et jamais les deux camps n’ont la main', () => {
+  const vus = new Set<string>();
+  for (let g = 0; g < 60; g++) {
+    const R = rng(900 + g), r = cleanRules({ n: 8, fleet: g % 2 ? [14, 11, 2] : [4, 3, 2], salvo: g % 5 === 1, again: g % 5 === 2, hush: g % 5 === 3, shots: g % 5 === 4 ? 2 : 1, scans: g % 3, storm: g % 4 === 0, seed: g + 1 });
+    const f: [Ship[], Ship[]] = [randomFleet(r, R), randomFleet(r, R)], T = [new Battle(r, (g % 2) as Side), new Battle(r, (g % 2) as Side)], main = (s: Side) => T[s].win < 0 && T[s].pending === null && T[s].turn === s, num = (s: Side) => T[s].acts[s].length + T[s].ans[s].length;
+    const pompe = (s: Side) => { for (;;) { const b = T[s], d = (1 - b.turn) as Side; if (b.pending !== null && d === s && b.ans[s][b.log.filter(e => e.by === b.turn).length] === undefined) b.ans[s].push(b.reply(f[s])!); if (!b.step().length) return; } };
+    /* l'envoi porte tout, il peut se perdre ; le plus long fait foi */ const envoi = (de: Side) => { if (R() < .3) return; const a = (1 - de) as Side, m = JSON.parse(JSON.stringify([T[de].acts[de], T[de].ans[de]])); if (m[0].length > T[a].acts[de].length) T[a].acts[de] = m[0]; if (m[1].length > T[a].ans[de].length) T[a].ans[de] = m[1]; pompe(a); };
+    let k = 0; while (T[0].win < 0 || T[1].win < 0) { assert.ok(k++ < 5000); assert.ok(!(main(0) && main(1)), 'deux fois à toi'); for (const s of [0, 1] as Side[]) if (main(s)) { const a = choose(T[s], 2, R), n = num(s); assert.ok(T[s].push(a)); assert.ok(num(s) > n, a); assert.ok(!main(s)); vus.add(a[0]); } const d = (R() < .5 ? 0 : 1) as Side; envoi(d); envoi((1 - d) as Side); }
+    assert.equal(T[0].win, T[1].win); assert.deepEqual(T[0].acts, T[1].acts); assert.deepEqual(T[0].ans, T[1].ans);
+  }
+  assert.ok(vus.has('t') && vus.has('s'));
+});
