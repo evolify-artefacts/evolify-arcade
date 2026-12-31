@@ -85,3 +85,6 @@ h1,h2{font-family:Shrikhand,serif;font-weight:400;line-height:1.1;text-wrap:bala
 @media(max-width:360px){.actes{gap:7px}.actes .btn{padding:0 10px;min-width:0;font-size:16px;line-height:1.1}.actes .btn.cri{font-size:18px}}
 /* la course à l'annonce */
 .duel{z-index:5}.duel .btn{pointer-events:auto;text-decoration:none!important;min-height:56px;padding:0 24px;font-size:25px;box-shadow:0 0 0 4px var(--paper)}.proie-c .ava{box-shadow:0 0 0 6px var(--red)!important}
+/* à qui le tour : on ne peut pas le rater */
+.ligne .sur.moi{background:var(--paper);color:var(--ink);font:400 19px/1.15 Shrikhand,serif;padding:6px 18px 8px;border-radius:18px 5px;animation:atoi .5s var(--e)}@keyframes atoi{0%{transform:scale(.4) rotate(-6deg);opacity:0}55%{transform:scale(1.14) rotate(1deg);opacity:1}}
+.duel .btn{touch-action:none}.seats .act b{top:calc(100% + 11px)}

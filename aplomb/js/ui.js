@@ -7,6 +7,15 @@
   const Icon = ({ n, s }) => html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style=${s ? { width: s, height: s } : null}><path d=${G.icons[n]} /></svg>`;
   const tap = f => e => { G.sound.unlock(); G.sound.tap(); G.haptics.tap(6); f && f(e); };
 
+  /* un doigt qui glisse un peu sur un bouton compte quand même : le navigateur annule ce clic, on le rend */
+  (() => {
+    let p = null, ghost = null, gt = 0; const at = (x, y, b) => { const e = document.elementFromPoint(x, y); return e && b.contains(e); };
+    addEventListener('pointerdown', e => { const b = e.pointerType !== 'mouse' && e.target.closest && e.target.closest('button'); p = b ? { b, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null; }, true);
+    addEventListener('pointercancel', () => { p = null; }, true);
+    addEventListener('click', e => { if (!e.isTrusted) return; if (ghost && ghost.contains(e.target) && performance.now() - gt < 450) { ghost = null; e.stopPropagation(); e.preventDefault(); return; } if (p && p.b.contains(e.target)) p.done = true; }, true);
+    addEventListener('pointerup', e => { const q = p; if (!q || q.id !== e.pointerId) return; const d = Math.hypot(e.clientX - q.x, e.clientY - q.y); if (d < 6 || d > 56 || e.timeStamp - q.t > 900 || !at(e.clientX, e.clientY, q.b)) return; setTimeout(() => { if (q.done || q.b.disabled || !q.b.isConnected) return; ghost = q.b; gt = performance.now(); q.b.click(); }, 80); }, true);
+  })();
+
   /* jetons animés hors de la grille : une seule horloge, seulement ceux visibles */
   const live = new Set(); let lt = 0; (function run(n) { requestAnimationFrame(run); if (n - lt < 50 || document.hidden || !live.size) return; lt = n; for (const o of live) if (o.on) G.gl.skin(o.sk, o.x, o.px, n / 1000); })(0);
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.target._o) e.target._o.on = e.isIntersecting; })) : null;

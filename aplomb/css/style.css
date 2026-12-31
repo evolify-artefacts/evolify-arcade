@@ -179,3 +179,30 @@ input.code{height:66px;letter-spacing:.16em;text-indent:.16em}
 @media(max-width:400px){.pw{font-size:14px;gap:6px;padding:0 11px}.pw .i{width:21px;height:21px}.pill{padding:8px 11px;font-size:14px}}
 @media(max-height:700px){.btn.hero{min-height:70px}.home .nav button{padding:8px 2px}.word{margin-top:24px}}
 .stage{transition:transform .45s cubic-bezier(.2,.9,.3,1)}.play .head,.duo{position:relative;z-index:3}.play .head .sp{text-shadow:0 0 10px var(--bg),0 1px 3px var(--bg)}.play .score{text-shadow:0 0 10px var(--bg)}
+
+/* ——— version 3 ——— */
+/* toucher : sur les écrans qui ne défilent pas, un doigt qui glisse n'annule rien */
+.home .main button,.play>.head button,.play .bar button,.play .end button{touch-action:none}
+/* à qui de jouer : la carte s'allume en entier */
+.pl.act{background:var(--acc);color:var(--on);border-color:transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent),0 10px 26px rgba(0,0,0,.24)}.pl.act .soft{color:inherit}.pl.act .t.low{color:#b3200f}
+.pl:not(.act){opacity:.8}.pl .turn{font-weight:700;opacity:.82}
+.pill{display:inline-flex;align-items:center;gap:9px;font-size:16px;font-weight:700;padding:9px 16px 9px 10px;border-radius:17px}.pill>span:only-child{padding-left:6px}.pill canvas{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+/* lisible sur tous les décors */
+.scr>.seg,.body>.seg{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:18px}
+.body>.chips .chip:not(.on),.body>.col>.chips .chip:not(.on){background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sec,.note{text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
+.seg button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seg button:nth-last-child(5),.seg button:nth-last-child(5)~button{font-size:14px;padding:0 2px}
+.skins button{background:var(--glass);text-shadow:none}
+.big2{width:100%;text-align:left;margin-top:12px}.big2 b{display:block;font-size:16px}.big2 .go{transform:rotate(180deg);display:grid}
+.pick{margin:0 -18px!important;padding:3px 18px!important}.pick button{flex:none;border-radius:50%;padding:3px}.pick .on{box-shadow:0 0 0 3px var(--acc)}
+.sws.two2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sws.two2 button{font-size:15px}
+.wins{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{text-align:center;margin-top:14px}
+.clash{text-align:left;max-width:300px}
+/* téléphone couché : la grille prend toute la hauteur, le reste se range à gauche */
+@media(orientation:landscape) and (max-height:480px){
+.scr.play{max-width:none!important;margin:0;display:grid;grid-template-columns:min(36vw,300px) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:22px;row-gap:12px}
+.play .stage{grid-column:2;grid-row:1/-1;margin:0;transform:none!important}
+.play .duo,.play .head,.play .bar{grid-column:1}.play .duo{grid-row:2}.play .bar{grid-row:4;flex-wrap:wrap}
+#app:has(.play){max-width:900px}.play .duo{grid-template-columns:1fr auto;gap:6px 12px}.play .duo .pl{grid-column:1;padding:6px 10px;text-align:left}.play .duo .pl .in{flex:1}.play .duo .score{grid-column:2;grid-row:1/3}
+.play .end .winav,.play .end .score{display:none}.play .end .btn{padding:0 8px}.play .end .row{gap:6px}.play .end{left:max(12px,env(safe-area-inset-left));right:auto;width:min(36vw,300px);padding:12px;gap:8px;bottom:8px;border-radius:22px}}
+@media(max-width:350px){.seg button{font-size:13px;padding:0 2px}}

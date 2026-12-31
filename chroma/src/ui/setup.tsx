@@ -5,9 +5,9 @@ const same = (a: Cfg, b: Cfg) => (Object.keys(a) as (keyof Cfg)[]).every(k => a[
 const Choice = ({ m, on, more }: { m: { n: string; d: string }; on: boolean; more: () => void }) => <button aria-pressed={on} onClick={tap(more)}><b>{m.n}</b><small>{m.d}</small></button>;
 /** le jeu d'origine d'abord, puis nos modes ; tout se règle, et on peut garder ses règles */
 export function Modes({ n = 0 }: { n?: number }) {
-  const d = useStore(), [more, setMore] = useState(false), c = d.cfg, pick = (id: string, cfg: Cfg) => store.up({ mode: id, cfg: { ...cfg } }), perso = d.mode === 'perso', h = n ? handFor(c, n) : c.hand;
-  return <><ul className="modes base"><li><Choice m={BASE} on={d.mode === BASE.id} more={() => pick(BASE.id, BASE.cfg)} /></li>{perso && <li><Choice m={{ n: 'À ma façon', d: maj(cfgText(c)) + '.' }} on more={() => setMore(true)} /></li>}</ul>
-    <Btn i="gear" on={() => setMore(!more)}>{more ? 'Refermer les réglages' : 'Personnaliser les règles'}</Btn>{more && <Custom />}
+  const d = useStore(), [more, setMore] = useState(false), c = d.cfg, pick = (id: string, cfg: Cfg) => store.up({ mode: id, cfg: { ...cfg } }), perso = d.mode === 'perso', h = n ? handFor(c, n) : c.hand, mien = <li><Choice m={{ n: 'À ma façon', d: maj(cfgText(c)) + '.' }} on more={() => setMore(true)} /></li>;
+  return <><ul className="modes base"><li><Choice m={BASE} on={d.mode === BASE.id} more={() => pick(BASE.id, BASE.cfg)} /></li>{perso && !more && mien}</ul>
+    <Btn i="gear" on={() => setMore(!more)}>{more ? 'Refermer les réglages' : 'Personnaliser les règles'}</Btn>{more && <Custom />}{/* sous les réglages quand ils sont ouverts, pour que rien ne bouge sous le doigt */}{more && perso && <ul className="modes base">{mien}</ul>}
     {h < c.hand && <p className="note">À {n} avec ce paquet, chacun reçoit {h} cartes. Avec deux paquets, il y en aura assez.</p>}
     {c.teams && n > 0 && !canTeam(n) && <p className="note">Les équipes demandent 4, 6 ou 8 joueurs. À {n}, chacun jouera pour soi.</p>}
     {d.mine.length > 0 && <><h2>Mes règles</h2><ul className="modes">{d.mine.map(m => <li key={m.id} className="mien"><Choice m={{ n: m.n, d: maj(cfgText(m.cfg)) + '.' }} on={d.mode === m.id} more={() => pick(m.id, m.cfg)} /><button className="ib" aria-label={`Effacer ${m.n}`} onClick={tap(() => store.up({ mine: d.mine.filter(x => x.id !== m.id), ...(d.mode === m.id ? { mode: 'perso' } : {}) }))}><Icon n="trash" s={20} /></button></li>)}</ul></>}

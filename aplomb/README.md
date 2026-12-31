@@ -1,10 +1,14 @@
 # Aplomb (x4)
 
-Le jeu où l'on aligne quatre jetons : seize modes, 136 jetons, 33 grilles, 27 décors et 67 personnages. À deux sur le même téléphone, contre l'ordi (quatre niveaux) ou à distance avec un lien, un code ou un QR code.
+Le jeu où l'on aligne quatre jetons : seize modes, 136 jetons, 35 grilles, 27 décors et 67 personnages. À deux sur le même téléphone, contre l'ordi (quatre niveaux) ou à distance avec un lien, un code ou un QR code.
 
 Gratuit, sans compte, sans publicité et sans abonnement. Premier jeu de la collection Evolify Arcade.
 
-Version d'origine : l'artefact https://claude.ai/artifact/W842Ki5ixKHR145iq6HdkM (copie du 31 décembre 2026, version `1798679138-32f1`).
+Le jeu existe aussi dans Claude : https://claude.ai/artifact/W842Ki5ixKHR145iq6HdkM
+
+## Jeu de base et modes
+
+« Classique » est le puissance quatre d'origine : grille de 7 sur 6, quatre jetons à aligner, aucune règle ajoutée. Il se personnalise sans quitter la partie : univers complets, jetons, grilles, lieux et animation de victoire. Sa grille, son format et qui commence se règlent aussi, et « Revenir au jeu d'origine » remet tout à zéro. Les quinze autres modes sont rangés à part.
 
 ## Lancer le jeu
 
@@ -14,7 +18,7 @@ Le jeu est publié sur https://evolify-artefacts.github.io/evolify-arcade/aplomb
 
 ## Jeu à distance
 
-L'hôte fait autorité et l'invité propose ses coups. Dans Claude, la partie passe par la salle de l'artefact. Sur le web, elle passe par trois relais MQTT publics et gratuits, réglés dans `config.js` : les messages sont chiffrés avec une clé tirée du code du salon, mais ces relais appartiennent à des tiers et n'offrent aucune garantie de disponibilité. Un projet Supabase personnel peut s'y ajouter, facultatif. Le reste du jeu n'a besoin d'aucun service.
+Le salon survit à un rechargement de la page, chez l'hôte comme chez l'invité, et les deux joueurs ont toujours des jetons différents. L'hôte fait autorité et l'invité propose ses coups. Dans Claude, la partie passe par la salle de l'artefact. Sur le web, elle passe par trois relais MQTT publics et gratuits, réglés dans `config.js` : les messages sont chiffrés avec une clé tirée du code du salon, mais ces relais appartiennent à des tiers et n'offrent aucune garantie de disponibilité. Un projet Supabase personnel peut s'y ajouter, facultatif. Le reste du jeu n'a besoin d'aucun service.
 
 ## Fichiers
 

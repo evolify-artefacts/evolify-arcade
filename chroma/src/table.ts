@@ -126,7 +126,7 @@ export class Table {
   /** le robot qui doit agir, après un temps de réflexion lisible */
   private plan() {
     clearTimeout(this.bot); const S = this.S; if (!S || this.dead || this.running || S.ph !== 'jeu' || (this.hidden && !this.far)) return; const p = S.turn, lv = store.d.skill, slow = store.d.level ? 1 : .55; const risk = S.risk;
-clearTimeout(this.jmp);
+    clearTimeout(this.jmp);
     /* un robot peut lui aussi poser une jumelle hors de son tour */
     if (S.cfg.jump && !S.drew && !S.pen) { const P = pub(S), n = S.n, w = S.ps.flatMap((_, q) => q !== p && this.isAuto(q) ? S.hands[q].filter(c => isTwin(psit(P), S.hands[q], c)).slice(0, 1).map(c => ({ q, c })) : [])[0]; if (w && Math.random() < [.4, .7, .95][lv]) this.jmp = window.setTimeout(() => { if (this.dead || this.S !== S || S.n !== n || this.running || (this.hidden && !this.far)) return; const o = P.nc.map((x, i) => ({ x, i })).filter(x => x.i !== w.q).sort((a, b) => a.x - b.x)[0].i; this.apply({ k: 'play', p: w.q, c: [w.c], ...(wantsWho(S.cfg, w.c) ? { q: o } : {}) }); }, REACT.jump[lv] + Math.random() * 700); }
     if (!this.isAuto(p)) return; const P = pub(S), h = S.hands[p], n = S.n; let d = (S.drew ? 420 : 640 + Math.random() * 480) * slow; if (risk >= 0) d = Math.max(d, 3600); if (S.ps.some((_, q) => !this.isAuto(q) && S.cfg.jump && S.hands[q].some(c => isTwin(psit(P), S.hands[q], c)))) d = Math.max(d, 1500);

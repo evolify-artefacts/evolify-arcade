@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const E = G.engine, KEY = 'aplomb.v1';
-  const DEF = { me: 'p1', profiles: [{ id: 'p1', name: 'Joueur 1', av: 'garcon1', skin: 'cerise' }, { id: 'p2', name: 'Joueur 2', av: 'fille1', skin: 'ivoire' }], vs: 'p2', look: { board: 'noyer', tint: '#1d3f94', hole: 'rond', theme: 'atelier' }, set: { sound: true, vol: .7, pack: 'matiere', hap: true, calm: false, marks: 'auto', ghost: true, amb: false }, vsk: 'duo', cpu: 'moyen', cfg: { mode: 'classique', rules: null, fmt: { k: 'one', n: 3 } }, byMode: {}, favs: [], hist: [], resume: null };
+  const DEF = { me: 'p1', profiles: [{ id: 'p1', name: 'Joueur 1', av: 'garcon1', skin: 'cerise' }, { id: 'p2', name: 'Joueur 2', av: 'fille1', skin: 'ivoire' }], vs: 'p2', look: { board: 'noyer', tint: '#1d3f94', hole: 'rond', theme: 'atelier' }, set: { sound: true, vol: .7, pack: 'matiere', hap: true, calm: false, marks: 'auto', ghost: true, amb: false, win: 'confettis' }, vsk: 'duo', cpu: 'moyen', cfg: { mode: 'classique', rules: null, fmt: { k: 'one', n: 3 }, go: '' }, byMode: {}, favs: [], hist: [], resume: null };
   let D; const subs = new Set();
   function load() { try { D = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { D = Object.assign({}, DEF); } D.look = Object.assign({}, DEF.look, D.look); D.set = Object.assign({}, DEF.set, D.set); if (!Array.isArray(D.profiles) || D.profiles.length < 2) D.profiles = DEF.profiles; D.profiles.forEach(p => { p.skin = G.skins.get(p.skin).id; p.av = G.avatars.id(p.av); }); if (!D.profiles.some(p => p.id === D.me)) D.me = D.profiles[0].id; if (!D.profiles.some(p => p.id === D.vs) || D.vs === D.me) D.vs = D.profiles.find(p => p.id !== D.me).id; if (!Array.isArray(D.hist)) D.hist = []; if (!Array.isArray(D.favs)) D.favs = []; return D; }
   let timer; const save = () => { clearTimeout(timer); timer = setTimeout(flush, 150); }, flush = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { } };
@@ -13,6 +13,8 @@
   /* deux jetons trop proches ? on ajoute des repères */
   const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const alike = (a, b) => { if (a === b) return true; const x = lum(G.skins.get(a).col[0]), y = lum(G.skins.get(b).col[0]); return Math.hypot(x[0] - y[0], (x[1] - y[1]) * 1.2, x[2] - y[2]) < 72; };
+  /* deux joueurs ne portent jamais le même jeton : le second reçoit le premier jeton de réserve bien distinct */
+  const SPARE = ['ivoire', 'cobalt', 'citron', 'encre', 'menthe', 'cerise'], distinct = (skin, taken) => alike(skin, taken) ? SPARE.find(x => !alike(x, taken)) || 'ivoire' : skin;
   const seed = () => 1 + Math.floor(Math.random() * 2e9), uid = () => Math.random().toString(36).slice(2, 9);
   const now = () => performance.now();
 
@@ -21,7 +23,7 @@
     destroy() { clearInterval(this.iv); document.removeEventListener('visibilitychange', this.vis); this.dead = true; this.view = null; }
     on(f) { this.subs.add(f); return () => this.subs.delete(f); } emit() { this.v = (this.v || 0) + 1; this.subs.forEach(f => f()); }
     get key() { return [this.sid, this.m, this.rd, this.q].join('.'); }
-    reset() { this.rules = rulesOf(this.cfg); this.fresh = true; this.rd = 1; this.score = { 1: 0, 2: 0, 0: 0 }; this.first = Math.random() < .5 ? 1 : 2; this.deal(); }
+    reset() { this.rules = rulesOf(this.cfg); this.fresh = true; this.rd = 1; this.score = { 1: 0, 2: 0, 0: 0 }; this.first = +this.cfg.go || (Math.random() < .5 ? 1 : 2); this.deal(); }
     deal() { this.seed = seed(); this.starter = this.rd % 2 ? this.first : 3 - this.first; this.log = []; this.st = E.create(this.rules, this.starter, this.seed); this.t0 = Date.now(); this.turnAt = now(); this.over = false; this.ready = { me: '', other: '' }; this.settled = null; this.show(!this.fresh); this.fresh = false; this.changed(); this.drive(); }
     /* recommencer la manche en cours ; keep permet d'annuler ce geste */
     redeal() { this.bak = this.st.result ? null : this.dump(); this.q++; this.busyAt = ''; this.deal(); }
@@ -57,9 +59,9 @@
       const x = E.play(this.st, mv); if (!x) return false; const res = x.s.result; this.st = x.s; this.log = this.log.concat(mv); this.turnAt = now() + 250;
       if (res && !this.over) { this.over = true; if (this.remote !== 'guest' && this.side !== -1) this.score = Object.assign({}, this.score, { [res.winner]: this.score[res.winner] + 1 }); this.record(res); }
       this.changed(); const st = this.st, v = this.view; this.settled = false;
-      if (v) this.queue = this.queue.then(async () => { if (this.view !== v || this.dead) return; const ok = await v.apply(st, x.ev); if (ok && this.st === st) { this.lanes(); this.turnAt = Math.max(this.turnAt, 0); this.settled = true; if (this.view) this.view.relic = false; if (res) this.fanfare(res); this.emit(); this.drive(); } }); else { this.settled = true; this.drive(); } return true;
+      if (v) this.queue = this.queue.then(async () => { if (this.view !== v || this.dead) return; const ok = await v.apply(st, x.ev); if (ok && this.st === st) { this.lanes(); if (this.view) this.view.relic = false; if (res) { this.fanfare(res); /* on laisse voir l'alignement avant le panneau de résultat */ if (res.cells.length && !v.opt.calm) { await v.wait(1.15); if (this.st !== st || this.dead) return; } } this.settled = true; this.emit(); this.drive(); } }); else { this.settled = true; this.drive(); } return true;
     }
-    fanfare(res) { if (res.winner === 0) G.sound.draw(); else if (this.side > 0 && res.winner !== this.side) G.sound.lose(); else { const big = this.done && this.cfg.fmt.k !== 'one'; big ? G.sound.champ() : G.sound.win(); G.ambient && G.ambient.party([...G.skins.get(this.players[res.winner].skin).col, '#ffffff', '#ffd45e'], big); } G.haptics.tap([14, 50, 22]); }
+    fanfare(res) { if (res.winner === 0) G.sound.draw(); else if (this.side > 0 && res.winner !== this.side) G.sound.lose(); else { const big = this.done && this.cfg.fmt.k !== 'one'; big ? G.sound.champ() : G.sound.win(); G.ambient && G.ambient.party([...G.skins.get(this.players[res.winner].skin).col, '#ffffff', '#ffd45e'], big, store.d.set.win, this.players[res.winner].skin); } G.haptics.tap([14, 50, 22]); }
     record(res) { const id = this.key, h = store.d.hist; if (h.some(x => x.id === id)) return; store.up({ hist: [{ id, d: Date.now(), mode: this.cfg.mode, p: [this.players[1].id, this.players[2].id], n: [this.players[1].name, this.players[2].name], w: res.winner, why: res.why, ply: this.st.ply, s: Math.round((Date.now() - this.t0) / 1000), r: this.remote ? 1 : 0, c: this.cpu || undefined, me: this.side }, ...h].slice(0, 400) }); }
     undo() { if (this.remote || this.st.result || !this.log.length || this.rules.clock) return; let n = this.log.length; do n--; while (this.cpu && n > 0 && E.replay(this.rules, this.starter, this.seed, this.log.slice(0, n)).turn !== 1); if (this.cpu && !n && this.starter === 2) return; this.busyAt = ''; this.log = this.log.slice(0, n); this.st = E.replay(this.rules, this.starter, this.seed, this.log); this.show(); G.sound.tap(); this.changed(); }
     peek(k) { const s = E.replay(this.rules, this.starter, this.seed, this.log.slice(0, k)); if (s && this.view) { this.view.sync(s); this.view.lanes = []; } }
@@ -82,5 +84,5 @@
       const st = E.replay(cfg.rules, S.st === 2 ? 2 : 1, S.sd >>> 0, want); if (!st) return; if (!same) { this.t0 = Date.now(); this.ready = { me: '', other: '' }; } this.sid = S.sid; this.m = S.mt; this.rd = S.rd; this.q = S.q | 0; this.cfg = cfg; this.rules = cfg.rules; this.seed = S.sd >>> 0; this.starter = S.st === 2 ? 2 : 1; this.log = want; this.st = st; this.over = !!st.result; this.settled = true; this.turnAt = now(); const had = this.synced; this.synced = true; this.show(had && !want.length); this.emit();
     }
   }
-  G.store = store; G.Table = Table; G.game = { rulesOf, alike, diff, uid };
+  G.store = store; G.Table = Table; G.game = { rulesOf, alike, distinct, diff, uid };
 })(globalThis.APLOMB = globalThis.APLOMB || {});
