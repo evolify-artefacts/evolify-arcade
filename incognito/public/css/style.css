@@ -102,3 +102,8 @@ svg.i:not(.perso){fill:none;stroke:currentColor;stroke-width:2.200;stroke-lineca
 @media(min-width:700px){.home .hero{margin-top:16px}.stylep{display:grid;grid-template:auto 1fr/1fr 1fr}.stylep>header{grid-column:1/-1}.essai{min-height:0}.tiroir{height:auto;min-height:0}.sheet{border-radius:14px;margin-bottom:4vh}}
 @media(max-height:560px){.miroir{position:relative;top:0}.passage{gap:6px}}
 @media(max-height:560px) and (min-width:560px){.choc{padding-bottom:0}.home{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:24px;padding-top:16px}.home h1{font-size:min(8vw,64px)}.home .hero{grid-area:1/2/5/3;width:100%;height:100%}.menu{grid-column:1}.game h1{font-size:24px}.dock{padding-top:6px}}
+/* se reconnecter, toujours sous la main quand on joue à plusieurs téléphones */
+.reco{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;font-weight:650;font-size:14.5px;white-space:nowrap;flex:none}.reco:not(.lien) span{text-decoration:underline;text-underline-offset:4px}.reco.va .i{animation:reco .8s linear infinite}@keyframes reco{to{transform:rotate(360deg)}}.bilan .reco{align-self:center;width:auto}
+.haut .reco+span{line-height:1.15;min-width:0}@media(max-width:374px){.haut .reco+span{display:none}.haut .reco{margin-right:auto}}
+.alerte.coupe{display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;padding:7px 14px;position:relative;z-index:13}.alerte .reco{background:#fff;color:#7c1420;border-radius:4px;padding:0 12px}.alerte .reco span{text-decoration:none!important}
+.game>.alerte.coupe:first-child,.coin+.alerte.coupe{padding-top:calc(var(--st) + 7px)}

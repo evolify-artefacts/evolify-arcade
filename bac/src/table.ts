@@ -12,6 +12,7 @@ export class Table {
   P: Pub; hub: Hub<Wire, null> | null = null; on: string[] = []; host = ''; dead = false; /** fin de l'étape, en temps de cet appareil */ until = 0; /** quand l'écriture commence vraiment */ start = 0;
   onKeep: (() => void) | null = null; nextPs: (() => Player[]) | null = null; draft: string[] = []; /** mes contestations et mon cœur, tout de suite à l'écran */ mask = 0; love = -1; oked = '';
   /** les colonnes déjà triées de la manche, pour la relire au bilan */ seen: { t: string; W: string[]; st: string[]; pts: number[] }[] = [];
+  /** reconnexion demandée : 1 en cours, 2 c'est fait */ recal: 0 | 1 | 2 = 0; private recT = 0;
   private subs = new Set<() => void>(); private loop = 0; private rec = ''; private st = ''; private dk = ''; private sentAt = 0; private plans: Plan[] = []; private tire: Tire;
   constructor(public mode: Kind, public S: State | null, P: Pub, public meId: string) { this.P = P; this.tire = mode === 'solo' ? connues : fresh; this.loop = window.setInterval(() => this.tick(), 250); if (P.ph === 'bilan' || P.ph === 'fin') this.rec = P.sid + P.rd + P.ph; this.turn(); }
   static make(mode: Kind, ps: Player[], cfg: Cfg, meId: string) { const S = create(ps, cfg, mode === 'solo' ? connues : fresh, mode === 'passe'); return new Table(mode, S, pub(S), meId); }
@@ -20,6 +21,8 @@ export class Table {
   get far() { return this.mode === 'host' || this.mode === 'guest'; } get boss() { return this.mode !== 'guest'; }
   /** ma place ; sur un seul téléphone, la personne qui le tient */
   get me() { return this.mode === 'passe' ? this.P.who : this.P.ps.findIndex(p => p.id === this.meId); }
+  /** l'hôte ne répond plus : l'état à l'écran est peut-être dépassé, on n'annonce le tour de personne */
+  get coupe() { return this.mode === 'guest' && !!this.hub && !this.hub.alive; }
   here(p: number) { const id = this.P.ps[p]?.id; return !this.far || id === this.meId || id === this.host || this.on.includes(id); }
   /* ——— gestes ——— */
   do(a: Act) { if (this.S) { if (act(this.S, a)) this.commit(); } else { this.hub?.act(a); this.emit(); } }
@@ -43,8 +46,11 @@ export class Table {
     const o: Act | null = a.k === 'tire' ? (S.post === p ? { k: 'tire', p } : null) : a.k === 'mots' ? { k: 'mots', p, rd: i(a.rd), w: Array.isArray(a.w) ? a.w : [], f: !!a.f } : a.k === 'stop' ? { k: 'stop', p, rd: i(a.rd), w: Array.isArray(a.w) ? a.w : [] } : a.k === 'seche' ? { k: 'seche', p, rd: i(a.rd), on: !!a.on } : a.k === 'jury' ? { k: 'jury', p, c: i(a.c), m: Number(a.m) } : a.k === 'love' ? { k: 'love', p, c: i(a.c), q: i(a.q) } : a.k === 'ok' ? { k: 'ok', p, n: String(a.n) } : null;
     if (o && act(S, o)) this.commit(); else this.sync();
   }
+  /** « Se reconnecter » : l'invité renvoie sa feuille et prend l'état de l'hôte tel quel ; l'hôte renvoie le sien à tous */
+  resync() { if (!this.hub) return; this.recal = 1; this.recT = now(); if (this.mode === 'guest' && this.P.ph === 'ecrit' && this.me >= 0) this.send(false); this.hub.reconnect(); this.sync(); this.emit(); }
+  private relink() { if (!this.recal) return; const dt = now() - this.recT; if (this.recal === 1 && this.S && this.hub && this.hub.heard > this.recT + 300) { this.recal = 2; this.recT = now(); this.emit(); } else if (dt > (this.recal === 1 ? 12000 : 1800)) { this.recal = 0; this.emit(); } }
   /** l'invité se cale sur l'état de l'hôte */
-  follow(P: Pub, left: number) { if (this.dead || (P.sid === this.P.sid && P.n < this.P.n)) return; this.P = P; this.turn(left); this.note(); this.finish(); this.emit(); }
+  follow(P: Pub, left: number) { if (this.dead) return; if (this.recal === 1) { this.recal = 2; this.recT = now(); } else if (P.sid === this.P.sid && P.n < this.P.n) return; this.P = P; this.turn(left); this.note(); this.finish(); this.emit(); }
   /** l'hôte : qui est là ? Un absent ne bloque pas la table */
   presence() { const S = this.S; if (!S || !this.far) return; if (absent(S, S.ps.map((_, p) => !this.here(p)))) this.commit(); }
   private commit() { this.P = pub(this.S!); this.turn(); this.note(); this.finish(); this.sync(); this.keep(); this.emit(); }
@@ -57,11 +63,13 @@ export class Table {
       if (dk !== this.dk) { this.dk = dk; this.draft = P.cols.map(() => ''); try { const j = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); if (j?.[0] === dk && Array.isArray(j[1])) this.draft = P.cols.map((_, i) => String(j[1][i] || '')); } catch { /* rien à reprendre */ } }
       if (P.ph === 'ecrit' && !reste) this.start = now() + LEVER;
       if (P.ph === 'stop' && this.far && !P.got[this.me]) setTimeout(() => { if (!this.dead && this.P.ph === 'stop') this.send(true); }, 0);
+      /* l'arrêt est passé pendant une coupure : la feuille part quand même */ if (P.ph === 'tri' && this.mode === 'guest' && !P.got[this.me] && this.draft.some(Boolean)) setTimeout(() => { if (!this.dead && this.P.ph === 'tri') this.send(true); }, 0);
       if (this.S) { const c = this.S.cfg; this.until = P.ph === 'lettre' ? now() + (c.draw ? 1900 : 14000) : P.ph === 'ecrit' ? P.stop >= 0 ? now() + c.grace * 1000 : P.pass ? now() + LEVER + (c.timer || 90) * 1000 : c.timer ? now() + LEVER + c.timer * 1000 : 0 : P.ph === 'stop' ? now() + (this.far ? 3500 : 1700) : 0; if (this.mode === 'solo') this.pigeons(neuf); }
     }
     if (left !== undefined) { const u = left > 0 ? now() + left : 0; if (!u || !this.until || Math.abs(u - this.until) > 350) this.until = u; }
   }
   private tick() {
+    this.relink();
     const S = this.S; if (!S) return; if (this.mode === 'solo' && S.ph === 'ecrit') this.vol(); if (!this.until || now() < this.until) return;
     if (S.ph === 'ecrit' && !S.pass) { this.until = 0; if (this.me >= 0) act(S, { k: 'mots', p: this.me, rd: S.rd, w: [...this.draft] }); } if (S.ph === 'stop' && this.mode === 'solo') act(S, { k: 'mots', p: this.me, rd: S.rd, w: [...this.draft] });
     if (['lettre', 'ecrit', 'stop'].includes(S.ph)) this.step();

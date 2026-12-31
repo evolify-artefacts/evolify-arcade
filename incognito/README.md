@@ -94,3 +94,7 @@ Le jeu fonctionne hors ligne une fois ouvert (un seul téléphone, ou en direct 
 ## Licence
 
 MIT. Voir [LICENCES.md](LICENCES.md) pour les bibliothèques et les polices.
+
+## Liaisons coupées
+
+Un téléphone qui revient de veille garde souvent une liaison qui semble ouverte mais ne transmet plus rien. Chaque relais renvoie nos propres messages : s'il se tait 3 secondes après un envoi, `bus.ts` ouvre une autre liaison. `hub.ts` refait aussi les liaisons au retour de veille, au retour du réseau et quand l'hôte se tait. Le bouton « Se reconnecter » refait tout et prend l'état de l'hôte tel quel. Tant qu'un geste n'est pas confirmé, ou que l'hôte ne répond plus, l'écran ne dit jamais « À toi ». Chaque geste porte l'étape où il a été fait : arrivé trop tard, l'hôte l'ignore.

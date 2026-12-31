@@ -70,3 +70,7 @@ Le jeu est publié sur https://evolify-artefacts.github.io/evolify-arcade/bluff/
 ## Sur un téléphone partagé
 
 Les dés se recouvrent avant chaque changement de main, et aussi quand le jeu passe en arrière-plan : il redemande alors à qui est le tour. Glisser le doigt sur la table la fait tourner sans jamais montrer ce qu'il y a sous un gobelet.
+
+## Liaisons coupées
+
+Un téléphone qui revient de veille garde souvent une liaison qui semble ouverte mais ne transmet plus rien. Chaque relais renvoie nos propres messages : s'il se tait 3 secondes après un envoi, `bus.ts` ouvre une autre liaison. `hub.ts` refait aussi les liaisons au retour de veille ou du réseau, et quand l'hôte se tait. Le bouton « Se reconnecter » refait tout et prend l'état de l'hôte tel quel. Tant que la liaison est coupée ou qu'un geste n'est pas confirmé, l'écran ne propose jamais de jouer.

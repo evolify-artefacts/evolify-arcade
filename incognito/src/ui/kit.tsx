@@ -4,11 +4,13 @@ import { draw } from '../content/avatars.ts'; import { haptic, sound } from '../
 export const useTick = () => useReducer((x: number) => x + 1, 0)[1];
 export const useStore = () => { const t = useTick(); useEffect(() => store.sub(t), []); return store.d; };
 export const tap = (f?: () => void) => () => { sound.unlock(); sound.tap(); haptic.tap(6); f?.(); };
-const I: Record<string, string> = {
+const I: Record<string, string> = { reco: 'M20 11a8 8 0 0 0-14.500-3.800L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 3.800L21 14M21 20v-6h-6',
   back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', close: 'M6 6l12 12M18 6L6 18', menu: 'M4 8h16M4 16h16', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', check: 'M5 12.500l4.500 4.500L19 7.500', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', cam: 'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z', wifi: 'M4 9.500a12 12 0 0 1 16 0M7 13a7.500 7.500 0 0 1 10 0M12 17.500v.010',
   doigt: 'M9 21l-4.500-6a1.700 1.700 0 0 1 2.700-2L9 15V6.500a1.700 1.700 0 0 1 3.400 0V12l5 1a2.500 2.500 0 0 1 2 2.900L18.500 21zM6.500 8a4.400 4.400 0 1 1 8.400 0',
   eye: 'M2.500 12Q12 2 21.500 12Q12 22 2.500 12zM12 7.500Q9.500 12 12 16.500Q14.500 12 12 7.500z', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2', dice: 'M5 5h14v14H5zM9 9h.010M15 15h.010M12 12h.010', hat: 'M3 17q9 3 18 0M6.500 17L8 7q4 2 8 0l1.500 10',
 };
+/** « Se reconnecter », toujours sous la main quand on joue à plusieurs téléphones */
+export const Reco = ({ st, on, k = 'reco' }: { st: 0 | 1 | 2; on: () => void; k?: string }) => <button className={k + ' ' + ['', 'va', 'ok'][st]} disabled={st === 1} onClick={tap(on)}><Icon n={st === 2 ? 'check' : 'reco'} s={18} /><span>{['Se reconnecter', 'Connexion…', 'À jour'][st]}</span></button>;
 export const Icon = ({ n, s = 24 }: { n: string; s?: number }) => <svg className="i" viewBox="0 0 24 24" width={s} height={s} aria-hidden="true"><path d={I[n]} /></svg>;
 /** état : '' masqué ; c, i, f : visage découvert */
 export const Perso = memo(({ av, e = '', gx = 0, gy = 0, s, k = '' }: { av: string; e?: string; gx?: number; gy?: number; s?: number; k?: string }) => { const d = useRef(-Math.random() * 6); return <svg className={`perso ${e} ${k}`} viewBox="0 -6 120 146" width={s} style={{ '--gx': gx, '--gy': gy, '--dl': d.current + 's' } as CSSProperties} aria-hidden="true" dangerouslySetInnerHTML={{ __html: draw(av) }} />; });

@@ -98,3 +98,7 @@ De vrais téléphones, les relais publics et la liaison directe. Les essais à p
 ## Licence
 
 MIT. Voir [LICENCES.md](LICENCES.md) pour les bibliothèques et les polices.
+
+## Liaisons coupées
+
+Un téléphone qui revient de veille garde souvent une liaison qui semble ouverte mais ne transmet plus rien. Chaque relais renvoie nos propres messages : s'il se tait 3 secondes après un envoi, `bus.ts` ouvre une autre liaison. `hub.ts` refait aussi les liaisons au retour de veille, au retour du réseau et quand l'hôte se tait. Le bouton « Se reconnecter » refait tout et prend l'état de l'hôte tel quel. Les mots écrits pendant la coupure sont gardés, puis envoyés ; si l'arrêt est passé entre-temps, ils comptent pour les colonnes pas encore triées.
