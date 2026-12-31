@@ -4,7 +4,7 @@ Un jeu de défausse où toute la table change de couleur. De deux à huit joueur
 
 ## Les règles
 
-Au départ, Chroma est **le jeu d'origine, sans rien changer** : c'est le mode Classique, choisi par défaut.
+Au départ, Chroma est **le jeu d'origine**, avec deux souplesses : deux cartes exactement pareilles peuvent se poser ensemble, et celui qui doit annoncer sa dernière carte a une seconde d'avance. C'est le mode Classique, choisi par défaut. Le mode À la lettre suit la notice sans rien changer.
 
 - **Le paquet** : 108 cartes. Quatre familles (Braise, Zeste, Lagon, Minuit), un 0 et deux exemplaires de 1 à 9 dans chacune, deux Gel, deux Demi-tour et deux +2 par famille, quatre Caméléons et quatre +4.
 - **Un tour** : sept cartes au départ. On pose la même famille, le même chiffre ou le même pouvoir. Sinon, ou si on préfère, on pioche une carte, et seule celle-là peut être posée ensuite.
@@ -82,3 +82,7 @@ Le jeu fonctionne hors ligne une fois ouvert (seul, ou en direct sur le même Wi
 ## Licence
 
 MIT. Voir [LICENCES.md](LICENCES.md) pour les bibliothèques et les polices.
+
+## Liaisons coupées
+
+Un téléphone qui revient de veille garde souvent une liaison qui semble ouverte mais ne transmet plus rien. Chaque relais renvoie nos propres messages : s'il se tait 3 secondes après un envoi, `bus.ts` ouvre une autre liaison. `hub.ts` refait aussi les liaisons au retour de veille et quand l'hôte se tait. Le bouton « Se reconnecter » refait tout et prend l'état de l'hôte tel quel. Tant qu'un geste n'est pas confirmé, ou que l'hôte ne répond plus, l'écran ne dit jamais « À toi ».

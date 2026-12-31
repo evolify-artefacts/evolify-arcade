@@ -78,6 +78,8 @@ export class Stage {
     if (f > 3 || (f === this.wv.f && !force)) return; const T = this.fam.T[f & 3], c = rgb(T.g), first = this.wv.f < 0; this.wv.f = f; this.on = rgb(T.gon); this.onTint?.(f); if (first || force || !this.level) { this.A = this.B = c; this.wv.r = this.wv.max = 9999; this.touch(1); return; }
     this.A = this.B; this.B = c; const [x, y] = from || this.discAt; const m = Math.max(...[[0, 0], [this.w, 0], [0, this.h], [this.w, this.h]].map(([a, b]) => Math.hypot(a - x, b - y))) + 170; this.wv = { ...this.wv, x, y, r: 0, max: m, v: m / (this.level > 1 ? .8 : .55) }; this.touch(1);
   }
+  /** coupe court au récit en cours */
+  halt() { this.gen++; this.frost.t = 0; this.rollT = 1; this.roll = 0; }
   get tinting() { return this.wv.f; }
   private mkS(id: number, sl: number, x: number, y: number, s: number, f: number, w: number, ly: number): Spr { return { id, sl, x, y, vx: 0, vy: 0, s, vs: 0, r: 0, vr: 0, f, tx: x, ty: y, ts: 1, tr: 0, tf: 0, w, k: 260, dl: 0, z: 0, tz: 0, g: 0, tg: 0, gc: [1, 1, 1], fl: 0, br: 1, tb: 1, ice: 0, ti: 0, o: ++ORD, ly, sh: 0, bend: 0, hit: false, end: null }; }
   /** où va chaque carte de ma main : un éventail, deux quand il y en a trop, ou une grille */

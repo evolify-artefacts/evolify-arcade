@@ -24,21 +24,23 @@ export interface Cfg {
   /** les +2 et +4 */
   stack: 0 | 1 | 2; /** répondre : jamais, par le même, par n'importe quel + */ cap: number; /** plafond d'une chaîne, 0 : aucun */ four: 'bluff' | 'strict' | 'libre'; /** +4 : contestable, interdit si on a la famille, ou toujours permis */
   /** la fin de main */
-  call: boolean; fine: number; /** cartes piochées si on oublie d'annoncer */ pure: boolean; /** interdit de finir par un pouvoir */
+  call: boolean; fine: number; /** cartes piochées si on oublie d'annoncer */ lead: number; /** secondes d'avance pour annoncer avant que les autres puissent contrer */ pure: boolean; /** interdit de finir par un pouvoir */
   /** le paquet : exemplaires par famille, puis en tout */
   packs: 1 | 2; gel: number; tour: number; plus: number; wild: number; quatre: number;
-  /** nos ajouts, tous coupés dans le jeu d'origine */
+  /** nos ajouts, tous coupés dans la notice */
   pair: boolean; /** poser ensemble des cartes exactement pareilles */ echo: boolean; /** poser ensemble les chiffres identiques */ jump: boolean; /** poser une carte jumelle hors de son tour */ seven: boolean; /** le 7 échange deux mains, le 0 les fait tourner */ shield: boolean; extra: boolean; /** Averse, Troc et Manège */
 }
 /** le jeu d'origine, sans rien changer */
-export const CLASSIC: Cfg = { hand: 7, score: 'pts', goal: 500, teams: false, clock: 0, first: true, until: false, must: false, once: false, stack: 0, cap: 0, four: 'bluff', call: true, fine: 2, pure: false, packs: 1, gel: 2, tour: 2, plus: 2, wild: 4, quatre: 4, pair: false, echo: false, jump: false, seven: false, shield: false, extra: false };
+export const CLASSIC: Cfg = { hand: 7, score: 'pts', goal: 500, teams: false, clock: 0, first: true, until: false, must: false, once: false, stack: 0, cap: 0, four: 'bluff', call: true, fine: 2, lead: 0, pure: false, packs: 1, gel: 2, tour: 2, plus: 2, wild: 4, quatre: 4, pair: false, echo: false, jump: false, seven: false, shield: false, extra: false };
+/** notre mode Classique : la notice, plus deux cartes pareilles d'un coup et une seconde d'avance pour annoncer */
+export const JEU: Cfg = { ...CLASSIC, pair: true, lead: 1 };
 /** les cartes de cette partie */
 export const deckFor = (c: Cfg): Card[] => DECK.flatMap((x, i) => { const v = x.v, lim = v <= 9 ? 9 : v === GEL ? c.gel : v === TOUR ? c.tour : v === PLUS ? c.plus : v === CAMELEON ? c.wild : v === QUATRE ? c.quatre : v === BOUCLIER ? +c.shield : +c.extra; return i < PACK * c.packs && x.k < lim ? [i] : []; });
 /** on garde toujours de quoi piocher : à beaucoup, la main de départ peut être réduite */
 export const handFor = (c: Cfg, n: number) => Math.min(c.hand, Math.floor((deckFor(c).length - 14) / n));
 /** ne garde que des réglages valables, d'où qu'ils viennent */
 export function okCfg(c: any): Cfg { const D = CLASSIC, i = (k: keyof Cfg, a: number, b: number) => Number.isFinite(c?.[k]) ? Math.max(a, Math.min(b, Math.round(c[k]))) : D[k] as number, b = (k: keyof Cfg) => typeof c?.[k] === 'boolean' ? c[k] as boolean : D[k] as boolean, score = ['pts', 'bas', 'cartes'].includes(c?.score) ? c.score : D.score, four = ['bluff', 'strict', 'libre'].includes(c?.four) ? c.four : D.four;
-  return { hand: i('hand', 3, 12), score, goal: i('goal', 0, 2000), teams: b('teams'), clock: i('clock', 0, 120), first: b('first'), until: b('until'), must: b('must'), once: b('once'), stack: i('stack', 0, 2) as 0, cap: i('cap', 0, 40), four, call: b('call'), fine: i('fine', 1, 6), pure: b('pure'), packs: i('packs', 1, 2) as 1, gel: i('gel', 0, 2), tour: i('tour', 0, 2), plus: i('plus', 0, 2), wild: i('wild', 0, 4), quatre: i('quatre', 0, 4), pair: b('pair'), echo: b('echo'), jump: b('jump'), seven: b('seven'), shield: b('shield'), extra: b('extra') }; }
+  return { hand: i('hand', 3, 12), score, goal: i('goal', 0, 2000), teams: b('teams'), clock: i('clock', 0, 120), first: b('first'), until: b('until'), must: b('must'), once: b('once'), stack: i('stack', 0, 2) as 0, cap: i('cap', 0, 40), four, call: b('call'), fine: i('fine', 1, 6), lead: i('lead', 0, 3), pure: b('pure'), packs: i('packs', 1, 2) as 1, gel: i('gel', 0, 2), tour: i('tour', 0, 2), plus: i('plus', 0, 2), wild: i('wild', 0, 4), quatre: i('quatre', 0, 4), pair: b('pair'), echo: b('echo'), jump: b('jump'), seven: b('seven'), shield: b('shield'), extra: b('extra') }; }
 export interface Player { id: string; name: string; av: string; bot?: boolean }
 export type Phase = 'jeu' | 'score' | 'fin';
 /** p : qui agit, q : qui subit, c : cartes visibles de tous, k : combien, f : famille en cours après le coup, j : coup hors tour */
