@@ -30,7 +30,7 @@ export class Arbiter {
   claim(c: Claim, now: number): boolean {
     const t = this.shown.get(c.take); if (t === undefined || this.busy(c.p)) return false;
     const r = this.net.rtt(c.p), seen = now - t - r, rt = Math.max(0, r ? Math.max(c.rt, seen - TRUST) : c.rt), wait = this.slow(c.p);
-    this.q.push({ ...c, rt, at: Math.max(c.at, now - r / 2 - TRUST), end: wait ? Math.max(now, t + rt + wait + 12) : now }); return true;
+    this.q.push({ ...c, rt, at: Math.max(c.at, now - r / 2 - TRUST), end: wait ? Math.min(now + wait + 12, Math.max(now, t + rt + wait + 12)) : now }); return true;
   }
   shout(s: Shout, now: number) { if (this.shouts.some(x => x.p === s.p)) return; const r = this.net.rtt(s.p), at = Math.min(now, Math.max(s.at, now - r / 2 - TRUST)), w = this.slow(s.p) / 2; this.shouts.push({ ...s, at, end: w ? Math.max(now, at + w + 12) : now }); }
   /** prochain instant où il y aura quelque chose à trancher */

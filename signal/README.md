@@ -69,6 +69,7 @@ Simulation de quatre joueurs de force égale (un partage parfait donne 25 % à c
 - Un temps de réaction annoncé est vérifié avec la latence mesurée, à 120 ms près. Un joueur qui modifie son code peut donc gagner environ 120 ms.
 - Les annonces sont comparées à l'horloge de l'hôte, dont le décalage est mesuré. L'erreur dépend de la symétrie du trajet, de quelques millisecondes en Wi-Fi à quelques dizaines en 4G.
 - Avant de décider, l'hôte attend les autres : sur une mauvaise liaison, la confirmation d'un échange peut prendre un tiers de seconde.
+- Au retour de veille, une liaison peut sembler ouverte et ne plus rien transmettre. Chaque téléphone écoute l'écho de ses propres messages : après trois secondes de silence, il refait la liaison. Un geste jamais arrivé est annulé, pas rejoué plus tard. Le bouton « Se reconnecter » refait tout et reprend l'état de l'hôte.
 
 ## Jouer ensemble
 

@@ -45,6 +45,8 @@ Tout tirage (jeton perdu, premier joueur, robots) passe par `src/engine/rules.ts
 - **Sur le web** : relais MQTT publics pour se trouver (messages chiffrés avec le code), puis WebRTC direct. Ces relais sont gratuits et sans garantie ; ils se changent dans `public/config.js`.
 - **Sans serveur** : deux QR codes échangés, puis WebRTC direct. Certains réseaux d'entreprise ou mobiles le bloquent, faute de relais TURN.
 
+Un téléphone qui revient de veille garde souvent une liaison qui semble ouverte mais ne transmet plus. Chaque relais renvoie nos propres messages : s'il se tait 3 secondes après un envoi, `bus.ts` en ouvre une autre. `hub.ts` refait aussi les liaisons (ou rentre dans la salle de Claude) au retour de veille, au retour du réseau, et quand l'autre bout se tait. Pendant ce temps, l'écran ne dit jamais « À toi » : il annonce qu'il vérifie, ou que le geste est en cours d'envoi. Le bouton « Se reconnecter », visible pendant toute partie à plusieurs téléphones, refait tout et reprend l'état de l'hôte tel quel.
+
 Un téléphone qui se recharge retrouve la partie. Si quelqu'un disparaît, l'hôte peut confier sa place à un robot. Si l'hôte ferme le jeu, la partie attend son retour.
 
 ## Développer
