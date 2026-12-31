@@ -1,0 +1,41 @@
+/* MOTS D'ESPIONS — briques d'interface partagées */
+import { memo, useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react'; import * as React from 'react';
+import { drawAv, tete } from '../content/animaux.ts'; import { haptic, sound } from '../audio/sound.ts'; import { store } from '../store.ts'; import { TEINTES } from '../scene/themes.ts';
+export const useTick = () => useReducer((x: number) => x + 1, 0)[1];
+export const useStore = () => { const t = useTick(); useEffect(() => store.sub(t), []); return store.d; };
+export const tap = (f?: () => void) => () => { sound.unlock(); sound.tap(); haptic.tap(6); f?.(); };
+const I: Record<string, string> = {
+  back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', close: 'M6 6l12 12M18 6L6 18', menu: 'M4 7h16M4 12h16M4 17h10', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', check: 'M5 12.500l4.500 4.500L19 7.500', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', cam: 'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z', wifi: 'M4 9.500a12 12 0 0 1 16 0M7 13a7.500 7.500 0 0 1 10 0M12 17.500v.010',
+  eye: 'M2.500 12Q12 2 21.500 12Q12 22 2.500 12zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', noeye: 'M3 10Q12 18 21 10M6 13.500l-2 3M12 15v3.500M18 13.500l2 3', turn: 'M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5', table: 'M3 9h18M5 9v10M19 9v10M7 9V6h10v3', dice: 'M5 5h14v14H5zM9 9h.010M15 15h.010M12 12h.010', key: 'M14.500 9.500a4 4 0 1 0-3.500 4L13 15.500h2v2h2v2h3v-3l-5.700-5.700', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6',
+};
+export const Icon = ({ n, s = 24 }: { n: string; s?: number }) => <svg className="i" viewBox="0 0 24 24" width={s} height={s} aria-hidden="true"><path d={I[n]} /></svg>;
+/** un avatar : une tête et son accessoire, dans une pastille */
+export const Av = memo(({ av, s = 44 }: { av: string; s?: number }) => <svg className="av" viewBox="-14 -20 128 128" width={s} height={s} aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawAv(av) }} />);
+/** la tête d'un réseau, seule */
+export const Tete = memo(({ a, s, k = '' }: { a: number; s?: number; k?: string }) => <svg className={'tete ' + k} viewBox="-4 -4 108 108" width={s} height={s} aria-hidden="true" dangerouslySetInnerHTML={{ __html: tete(a) }} />);
+export const Dessin = memo(({ d, k = '', s }: { d: string; k?: string; s?: number }) => <svg className={k} viewBox="-4 -4 108 108" width={s} height={s} aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />);
+/** couleurs d'un réseau, en variables de style */
+export const teint = (tm: [number, number][], t: number): CSSProperties => { const c = TEINTES[tm[t]?.[1] ?? 0] || TEINTES[0]; return { '--t': c.c, '--ti': c.i } as CSSProperties; };
+/** une étiquette de bagage : bouton percé d'un œillet */
+export const Btn = ({ children, on, k = '', i, off, label, id }: { children?: ReactNode; on?: () => void; k?: string; i?: string; off?: boolean; label?: string; id?: string }) => <button id={id} className={'bt ' + k} disabled={off} aria-label={label} onClick={tap(on)}>{i && <Icon n={i} />}{children && <span>{children}</span>}</button>;
+export const Seg = <V extends string | number>({ o, v, on, l }: { o: [V, ReactNode][]; v: V; on: (v: V) => void; l: string }) => <div className="seg" role="group" aria-label={l}>{o.map(([k, n]) => <button key={String(k)} aria-pressed={k === v} onClick={tap(() => on(k))}>{n}</button>)}</div>;
+export const Switch = ({ l, d, v, on }: { l: ReactNode; d?: string; v: boolean; on: (v: boolean) => void }) => <button className="sw" role="switch" aria-checked={v} onClick={tap(() => on(!v))}><span>{l}{d && <small>{d}</small>}</span><i /></button>;
+export const Slider = ({ id, l, v, min, max, step = 1, u = '', on }: { id: string; l: string; v: number; min: number; max: number; step?: number; u?: string; on: (v: number) => void }) => <label className="sl"><span>{l}</span><output>{v}{u}</output><input id={id} type="range" min={min} max={max} step={step} value={v} style={{ '--v': (v - min) / (max - min) * 100 + '%' } as React.CSSProperties} onChange={e => on(+e.target.value)} /></label>;
+export const Step = ({ l, d, v, min, max, on, txt, by = 1 }: { l: string; d?: string; v: number; min: number; max: number; on: (v: number) => void; txt?: string; by?: number }) => <div className="step"><span>{l}{d && <small>{d}</small>}</span><button aria-label={`Moins, ${l}`} disabled={v <= min} onClick={tap(() => on(Math.max(min, v - by)))}><Icon n="minus" /></button><output>{txt ?? v}</output><button aria-label={`Plus, ${l}`} disabled={v >= max} onClick={tap(() => on(Math.min(max, v + by)))}><Icon n="plus" /></button></div>;
+export const Ligne = ({ t, d, on }: { t: ReactNode; d?: ReactNode; on: () => void }) => <button className="ligne" onClick={tap(on)}><span><b>{t}</b>{d && <small>{d}</small>}</span><Icon n="next" /></button>;
+export function Sheet({ title, close, children, foot }: { title: string; close: () => void; children: ReactNode; foot?: ReactNode }) {
+  const r = useRef<HTMLDivElement>(null); useEffect(() => { const p = document.activeElement as HTMLElement | null; r.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); p?.focus?.(); }; }, []);
+  return <div className="ombre" onClick={e => { if (e.target === e.currentTarget) close(); }}><div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={r}><header><h2>{title}</h2><button className="ib" aria-label="Fermer" onClick={tap(close)}><Icon n="close" /></button></header><div className="scroll">{children}</div>{foot && <footer>{foot}</footer>}</div></div>;
+}
+export const Page = ({ title, back, children, foot, k = '' }: { title: string; back: () => void; children: ReactNode; foot?: ReactNode; k?: string }) => <main className={'page ' + k}><header><button className="ib" aria-label="Retour" onClick={tap(back)}><Icon n="back" /></button><h1>{title}</h1></header><div className="scroll">{children}</div>{foot && <footer>{foot}</footer>}</main>;
+export function useCopy(): [string, (id: string, t: string) => void] { const [c, s] = useState(''); return [c, (id, t) => { const ok = () => { s(id); setTimeout(() => s(''), 1800); }; const old = () => { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); try { if (document.execCommand('copy')) ok(); } catch { /* refusé */ } a.remove(); }; if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(ok, old); else old(); }]; }
+/* le tableau des départs : chaque lettre tombe en place */
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+export const Volets = memo(({ t, min = 0, k = '', mute }: { t: string; min?: number; k?: string; mute?: boolean }) => {
+  const T = t.toUpperCase().padEnd(min, ' '), [v, setV] = useState(T), old = useRef(T), r = useRef<HTMLSpanElement>(null), [w, setW] = useState(300);
+  useEffect(() => { const e = r.current; if (!e) return; const o = new ResizeObserver(() => setW(e.clientWidth)); o.observe(e); return () => o.disconnect(); }, []);
+  useEffect(() => { if (old.current === T) { setV(T); return; } const a = old.current; old.current = T; if (!store.d.level) { setV(T); return; } if (!mute) sound.flaps(T.trim().length); let i = 0; const h = setInterval(() => { i++; setV([...T].map((c, j) => i > 3 + j * .8 ? c : c === ' ' && (a[j] || ' ') === ' ' ? ' ' : ABC[(j * 7 + i * 5) % 36]).join('')); if (i > 4 + T.length * .8) { clearInterval(h); setV(T); } }, 45); return () => clearInterval(h); }, [T]);
+  const n = [...v].length, f = k === 'num' ? 1 : Math.min(1, w / (n * 25)); return <span className={'volets ' + k} ref={r} role="img" aria-label={t}>{[...v].map((c, i) => <i key={i} style={{ '--f': f } as CSSProperties}>{c}</i>)}</span>;
+});
+export const plural = (n: number, s: string, p = s + 's') => `${n.toLocaleString('fr')} ${n > 1 ? p : s}`;
+export const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };

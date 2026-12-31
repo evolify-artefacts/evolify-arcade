@@ -10,6 +10,7 @@
   { "id": "bluff", "nom": "Bluff", "origine": "Perudo", "quoi": "Des dés cachés et des menteurs", "joueurs": "2 à 8" },
   { "id": "fleet", "nom": "Fleet", "origine": "bataille navale", "quoi": "Des navires à couler, en 3D", "joueurs": "1 ou 2" },
   { "id": "midnight", "nom": "Midnight", "origine": "Loup-Garou", "quoi": "Chaque nuit, le village perd quelqu’un", "joueurs": "4 à 16" },
+  { "id": "mots-d-espions", "nom": "Mots d’espions", "origine": "Codenames", "quoi": "Fais deviner les mots de ton équipe avec un seul indice", "joueurs": "4 à 20" },
   { "id": "aplomb", "nom": "Aplomb", "origine": "Puissance 4", "quoi": "Quatre jetons alignés, seize modes", "joueurs": "1 ou 2" },
   { "id": "after", "nom": "After", "quoi": "Onze jeux de soirée, pour adultes" },
   { "id": "la-cave", "nom": "La Cave", "quoi": "Le suivi de vos parties de poker" },
