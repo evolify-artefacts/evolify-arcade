@@ -3,6 +3,7 @@ export interface Look { ch: string; co: string; ma: string; de: string }
 export const CHARS = [
   { id: 'nino', n: 'Nino' }, { id: 'baron', n: 'Le Baron' }, { id: 'odette', n: 'Odette' }, { id: 'borgne', n: 'La Borgne' }, { id: 'bandit', n: 'Bandit' }, { id: 'diva', n: 'La Diva' },
   { id: 'dodo', n: 'Dodo' }, { id: 'cornu', n: 'Cornu' }, { id: 'matou', n: 'Matou' }, { id: 'zinzin', n: 'Zinzin' }, { id: 'cyclope', n: 'Unœil' }, { id: 'antenne', n: 'Antenne' },
+  { id: 'roi', n: 'Le Roi' }, { id: 'chef', n: 'Le Chef' }, { id: 'lapin', n: 'Lapin' }, { id: 'sherif', n: 'Shérif' }, { id: 'punk', n: 'Punk' }, { id: 'panda', n: 'Panda' },
 ];
 export const COLORS = [
   { id: 'bordeaux', n: 'Bordeaux', c: '#7a1631' }, { id: 'corail', n: 'Corail', c: '#ff5436' }, { id: 'creme', n: 'Crème', c: '#f6e6c8' }, { id: 'moutarde', n: 'Moutarde', c: '#f0ae1c' }, { id: 'pin', n: 'Pin', c: '#1f6b4a' },

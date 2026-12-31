@@ -18,7 +18,7 @@ export type Pile = [Rect, Rect, Rect];
 export interface Geo { mk: Rect[]; hand: Rect[]; cw: number; hw: number }
 
 export class Stage {
-  gl: GL; w = 1; h = 1; level = 2; ambient = true; look: Look = { family: '', back: '', table: '' }; fam: Family = family(''); tab: TableLook = table(''); geo: Geo = { mk: [], hand: [], cw: 90, hw: 90 }; onGeo = () => { };
+  gl: GL; w = 1; h = 1; level = 2; ambient = true; look: Look = { family: '', back: '', table: '' }; fam: Family = family(''); tab: TableLook = table(''); geo: Geo = { mk: [], hand: [], cw: 90, hw: 90 }; onGeo = () => { }; /** toutes les cartes du jeu choisi en petit, pour l'interface */ onSheet: (fam: string, c: HTMLCanvasElement) => void = () => { };
   areas: { mk: Rect; hand: Rect } = { mk: { x: 0, y: 0, w: 1, h: 1 }, hand: { x: 0, y: 0, w: 1, h: 1 } }; pile: Pile | null = null; private falls: Fall[] = []; private echos: Echo[] = []; private kick = 0; seats: [number, number][] = []; private S = new Map<number, Spr>(); private gone: Spr[] = []; private view: View | null = null; private bits: Bit[] = []; private pav: Pav[] = []; private rope: { y: number; x0: number; x1: number; sag: number; t: number } | null = null; private buf = new Float32Array(60 * 420);
   private raf = 0; private prev = 0; private hot = 0; private time = 0; private dim = 0; dimT = 0; private spotY = .5; private shake = 0; private tilt = [0, 0]; private tiltT = [0, 0]; private drawn = 0; private tex = 0; private gen = 0; private grab: { id: number; dx: number; dy: number } | null = null; private slow = 0;
   constructor(cv: HTMLCanvasElement) {
@@ -39,7 +39,7 @@ export class Stage {
   async setLook(l: Look) {
     const o = this.look, f = family(l.family), b = back(l.back), t = table(l.table), faces = o.family !== l.family || o.back !== l.back, n = faces ? ++this.tex : this.tex; this.look = { ...l }; if (o.table !== l.table) { this.tab = t; const k = mk(1024, 1024); t.draw(ctx(k)); this.gl.load(this.gl.ground, k); }
     if (faces) { await font(f.font); if (n !== this.tex) return; const A = mk(CW * COLS, CH * 7), M = mk(CW * COLS / 2, CH * 7 / 2), a = ctx(A), m = ctx(M); a.scale(KC, KC); m.scale(KC / 2, KC / 2);
-      for (let i = 0; i < 53; i++) { const x = i % COLS * W, y = (i / COLS | 0) * H; for (const c of [a, m]) { c.save(); c.beginPath(); c.rect(x, y, W, H); c.clip(); c.translate(x, y); } if (i < 52) f.face(a, m, i & 3, i >> 2); else b.draw(a, m); a.restore(); m.restore(); if (i % 9 === 8 && o.family) { await new Promise(r => setTimeout(r)); if (n !== this.tex) return; } } this.gl.load(this.gl.atlas, A); this.gl.load(this.gl.mat, M); this.fam = f; A.width = M.width = 0; } this.touch(2);
+      for (let i = 0; i < 53; i++) { const x = i % COLS * W, y = (i / COLS | 0) * H; for (const c of [a, m]) { c.save(); c.beginPath(); c.rect(x, y, W, H); c.clip(); c.translate(x, y); } if (i < 52) f.face(a, m, i & 3, i >> 2); else b.draw(a, m); a.restore(); m.restore(); if (i % 9 === 8 && o.family) { await new Promise(r => setTimeout(r)); if (n !== this.tex) return; } } this.gl.load(this.gl.atlas, A); this.gl.load(this.gl.mat, M); this.fam = f; if (o.family !== l.family) { const K = mk(960, 1176), k = ctx(K); k.imageSmoothingQuality = 'high'; k.drawImage(A, 0, 0, 960, 1176); this.onSheet(f.id, K); } A.width = M.width = 0; } this.touch(2);
   }
   /* ——— temps ——— */
   touch(s = .3) { this.hot = Math.max(this.hot, s); if (!this.raf && !document.hidden) { this.prev = 0; this.raf = requestAnimationFrame(this.frame); } }

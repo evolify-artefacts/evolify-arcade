@@ -5,21 +5,21 @@ import type { Stage } from './scene/stage.ts'; import { haptic, sound } from './
 export interface Wire { P: Packed | null; ps: unknown[]; cfg: unknown; on: string[]; host: string; at: number; stop: number; rdy: string[] }
 export const REST = 14000;
 /** ce que l'écran raconte pendant une révélation */
-export interface Show { k: 'dudo' | 'calza' | 'oral'; by: number; bid: Bid | null; n: number; step: 'cri' | 'compte' | 'verdict' }
+export interface Show { k: 'dudo' | 'calza' | 'oral'; by: number; bid: Bid | null; n: number; step: 'elan' | 'cri' | 'compte' | 'verdict' }
 /** passe : un seul téléphone, il change de main */
 export type Mode = 'solo' | 'passe' | 'host' | 'guest';
 export class Table {
   P: Pub; hub: Hub<Wire, Mine> | null = null; on: string[] = []; rdy: string[] = []; dead = false; hidden = false; /** fin du tour ou du repos, en temps de l'hôte */ at = 0; stop = false;
-  /** où en est mon écran */ step: 'secoue' | 'jeu' | 'montre' | 'bilan' | 'fin' = 'jeu'; show: Show | null = null; /** sur un seul téléphone : attend que la bonne personne le prenne */ hand = false; auto = new Set<string>(); peeking = false;
+  /** où en est mon écran */ step: 'secoue' | 'jeu' | 'montre' | 'bilan' | 'fin' = 'jeu'; show: Show | null = null; /** sur un seul téléphone : attend que la bonne personne le prenne */ hand = false; auto = new Set<string>(); peeking = false; /** la personne qui vient d'être éliminée */ ko = -1;
   onKeep: (() => void) | null = null; nextPs: (() => Player[]) | null = null; onForce: ((S: State) => void) | null = null;
   private subs = new Set<() => void>(); private loop = 0; private bot = 0; private busy = false; private drawn = ''; private said = -1; private rec = ''; private pend: { n: number; t: number } | null = null; private kick = -1; private pv = -1; private slammed = '';
   constructor(public stg: Stage, public mode: Mode, public S: State | null, P: Pub, public meId: string, public mine: Mine | null, resume = false) {
     this.P = P; if (S) this.mine = this.part(this.me); this.pv = Math.max(0, this.me); this.loop = window.setInterval(() => this.tick(), 250); document.addEventListener('visibilitychange', this.vis); this.seat(); stg.tidy();
     if (resume || (P.ph === 'jeu' && P.bids.length)) this.catchUp(); void this.pump();
   }
-  private vis = () => { if (document.hidden) sound.groove(false); else { this.hub?.wake(); this.stg.touch(2); this.beat(); } };
-  destroy() { this.dead = true; clearInterval(this.loop); clearTimeout(this.bot); this.hub?.close(); this.subs.clear(); sound.groove(false); document.removeEventListener('visibilitychange', this.vis); this.stg.fast = 1; this.stg.sweep(); }
-  sub(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; } emit() { this.subs.forEach(f => f()); }
+  private vis = () => { if (document.hidden) { sound.groove(false); if (this.mode === 'passe' && this.step === 'jeu' && this.P.ph === 'jeu' && !this.hand && !this.busy && !this.hidden) { /* le téléphone a pu changer de main : on recouvre et on redemande */ this.peeking = false; this.at = 0; clearTimeout(this.bot); this.stg.give(this.dice); this.hand = !this.isAuto(this.pv); this.emit(); if (!this.hand) this.plan(); } } else { this.hub?.wake(); this.stg.touch(2); this.beat(); } };
+  destroy() { this.dead = true; clearInterval(this.loop); clearTimeout(this.bot); this.hub?.close(); this.subs.clear(); sound.groove(false); document.removeEventListener('visibilitychange', this.vis); this.stg.fast = 1; this.stg.turn(-1); this.stg.orbit(0); this.stg.sweep(); }
+  sub(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; } emit() { const P = this.P; if (!this.hidden) this.stg.turn(!this.dead && this.step === 'jeu' && P.ph === 'jeu' && !P.cfg.oral ? P.turn : -1); this.subs.forEach(f => f()); }
   get far() { return this.mode === 'host' || this.mode === 'guest'; }
   /** ma place ; sur un seul téléphone, celle de la personne qui joue */
   get me() { if (this.mode !== 'passe') return this.P.ps.findIndex(p => p.id === this.meId); return this.P.ph === 'jeu' ? this.P.turn : this.pv < 0 ? 0 : this.pv; }
@@ -46,7 +46,7 @@ export class Table {
   private get key() { return handKey(this.P) + '.' + this.pv; }
   private async settle() { this.step = 'jeu'; if (!this.hidden) this.stg.setShot('jeu'); this.emit(); if (store.d.show && this.mode !== 'passe') { this.peeking = true; await this.stg.wait(.12); await this.stg.open(true); } else this.peeking = false; if (this.dead) return; this.busy = false; void this.pump(); }
   /** sur un seul téléphone : la personne attendue l'a en main */
-  took() { if (!this.hand) return; this.hand = false; this.stg.mood(this.pv, 'calme'); this.emit(); this.plan(); }
+  took() { if (!this.hand) return; this.hand = false; this.stg.mood(this.pv, 'calme'); this.emit(); this.after(); }
   /* ——— recevoir et raconter ——— */
   private seat() { const P = this.P; this.stg.setSeats('jeu', P.ps, P.left.map((n, i) => P.ph === 'jeu' || !P.hands ? n : P.hands[i].length), this.view); this.stg.setShot('jeu'); }
   private catchUp() { this.drawn = handKey(this.P); this.said = this.P.bids.length; this.slammed = this.key; if (this.P.ph === 'jeu') { if (this.dice.length) this.stg.give(this.dice); this.step = 'jeu'; if (this.mode === 'passe') this.hand = !this.isAuto(this.pv); else if (store.d.show && this.dice.length) { this.peeking = true; void this.stg.open(true); } } else { this.step = this.P.ph === 'fin' ? 'fin' : 'bilan'; const R = this.P.res; if (R) this.show = { k: R.k, by: R.by, bid: R.bid, n: R.n, step: 'verdict' }; this.stg.setShot('verite'); if (this.P.ph === 'fin') this.rec = this.P.sid; } }
@@ -57,7 +57,7 @@ export class Table {
   private async pump() {
     if (this.busy || this.dead || this.hidden) { this.emit(); return; } this.busy = true; clearTimeout(this.bot); const P = this.P, st = this.stg, gone = () => this.dead || this.hidden;
     if (this.drawn !== handKey(P)) {
-      /* nouvelle manche */ this.drawn = handKey(P); this.said = 0; this.show = null; this.peeking = false; this.rdy = []; this.stop = false; st.sweep(); if (this.mode === 'passe') this.pv = P.turn; st.setSeats('jeu', P.ps, P.left, this.view, st.seats.length !== P.ps.length || st.view !== this.view || !st.level); sound.groove(false); const mine = this.alive && this.dice.length > 0;
+      /* nouvelle manche */ this.drawn = handKey(P); this.said = 0; this.ko = -1; this.show = null; this.peeking = false; this.rdy = []; this.stop = false; st.sweep(); if (this.mode === 'passe') this.pv = P.turn; st.setSeats('jeu', P.ps, P.left, this.view, st.seats.length !== P.ps.length || st.view !== this.view || !st.level); sound.groove(false); const mine = this.alive && this.dice.length > 0;
       if (P.ph === 'jeu') { if (this.mode === 'passe') { this.step = 'jeu'; st.setShot('jeu'); this.hand = !this.isAuto(this.pv); this.emit(); await st.deal(P.left, false); st.give(this.dice); } else if (this.me >= 0 && alive(P, this.me)) { this.step = 'secoue'; this.emit(); void st.deal(P.left, true); if (mine) this.hold(); return; } else { this.step = 'jeu'; st.setShot('jeu'); this.emit(); await st.deal(P.left, false); } }
       if (gone()) { this.busy = false; return; }
     }
@@ -77,12 +77,12 @@ export class Table {
   private async reveal() {
     const P = this.P, R = P.res!, st = this.stg, H = P.hands!, n = P.ps.length, gone = () => this.dead || this.hidden; sound.groove(false);
     if (P.ph === 'juge' || !this.show || this.show.k !== 'oral') {
-      this.step = 'montre'; this.hand = false; this.show = { k: R.k, by: R.by, bid: R.bid, n: 0, step: 'cri' }; st.stare(R.bid ? R.bid.p : R.by); st.hop(R.by, 1.3); if (R.k === 'dudo') { sound.accuse(); st.jolt(.8); haptic.tap([30, 40, 60]); st.mood(R.by, 'doute'); if (R.bid) st.mood(R.bid.p, 'peur'); } else { sound.exact(); st.mood(R.by, 'parle'); } this.emit(); await st.wait(1.05); if (gone()) return;
+      this.step = 'montre'; this.hand = false; this.show = { k: R.k, by: R.by, bid: R.bid, n: 0, step: 'elan' }; st.calm(); st.stare(R.bid ? R.bid.p : R.by); this.emit(); if (R.k === 'dudo' && R.bid) { st.mood(R.bid.p, 'peur'); await st.clash(R.by, R.bid.p); if (gone()) return; } else st.hop(R.by, 1.3); this.show = { ...this.show, step: 'cri' }; if (R.k === 'dudo') { sound.accuse(); st.jolt(.8); haptic.tap([30, 40, 60]); st.mood(R.by, 'doute'); if (R.bid) st.mood(R.bid.p, 'peur'); } else { sound.exact(); st.mood(R.by, 'parle'); } this.emit(); await st.wait(1.05); if (gone()) return;
       this.show = { ...this.show, step: 'compte' }; this.emit(); const from = R.bid ? R.bid.p : R.by, order = Array.from({ length: n }, (_, i) => (from + 1 + i) % n).filter(p => H[p]?.length), b = R.bid; await st.reveal(H, order, b ? d => d === b.v || (d === 1 && wild(P)) : null, b ? b.q : 0, k => { if (this.show) this.show = { ...this.show, n: k }; this.emit(); }, gone); if (gone()) return;
     }
     if (P.ph === 'juge') { this.step = 'bilan'; this.show = { ...this.show!, step: 'verdict' }; this.emit(); return; }
-    this.show = { k: R.k, by: R.by, bid: R.bid, n: R.n, step: 'verdict' }; this.step = 'montre'; const me = this.mode === 'passe' ? -1 : this.me, bad = R.lose, joy = bad >= 0 ? (R.k === 'dudo' ? (bad === R.by ? R.bid!.p : R.by) : R.bid && bad === R.by ? R.bid.p : -1) : R.gain; st.calm(); if (joy >= 0) { st.mood(joy, 'rit'); st.hop(joy); } if (me >= 0 && (bad === me || joy === me)) sound.verdict(joy === me); this.emit(); haptic.tap(bad === me && me >= 0 ? [50, 50, 80] : 10);
-    if (bad >= 0) { if (P.cfg.rounds) { st.mood(bad, 'triste'); await st.wait(.8); } else await st.lose(bad, R.d, R.out.includes(bad)); } else await st.gain(R.gain, P.cfg.rounds ? 0 : R.d); if (gone()) return; await st.wait(.35); st.fast = 1; this.step = P.ph === 'fin' ? 'fin' : 'bilan'; this.emit();
+    this.show = { k: R.k, by: R.by, bid: R.bid, n: R.n, step: 'verdict' }; this.step = 'montre'; const me = this.mode === 'passe' ? -1 : this.me, bad = R.lose, joy = bad >= 0 ? (R.k === 'dudo' ? (bad === R.by ? R.bid!.p : R.by) : R.bid && bad === R.by ? R.bid.p : -1) : R.gain; st.calm(); st.dance(); this.ko = -1; if (joy >= 0) { st.mood(joy, 'rit'); st.hop(joy); } if (me >= 0 && (bad === me || joy === me)) sound.verdict(joy === me); this.emit(); haptic.tap(bad === me && me >= 0 ? [50, 50, 80] : 10);
+    if (bad >= 0) { if (P.cfg.rounds) { st.mood(bad, 'triste'); await st.wait(.8); } else { await st.wait(.55); await st.lose(bad, R.d, R.out.includes(bad), joy, () => { this.ko = bad; haptic.tap([60, 40, 120]); this.emit(); }); } } else await st.gain(R.gain, P.cfg.rounds ? 0 : R.d); if (gone()) return; await st.wait(.35); st.fast = 1; this.step = P.ph === 'fin' ? 'fin' : 'bilan'; this.emit();
   }
   private after() {
     const P = this.P; if (P.ph !== 'jeu') { if (this.S && !this.at && P.ph !== 'juge') { this.at = now() + REST; this.stop = false; this.rdy = []; this.sync(); } this.finish(); }

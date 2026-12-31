@@ -66,3 +66,7 @@ Le jeu est publié sur https://evolify-artefacts.github.io/evolify-arcade/bluff/
 - La fluidité n'est pas mesurée sur de vrais téléphones. Le jeu baisse seul sa définition s'il ralentit, et « Animations » règle le reste.
 - La vue Claude bloque l'appareil photo, le mouvement du téléphone et le mode hors ligne : on secoue au doigt et on entre le code à la main.
 - La disponibilité juridique du nom « Bluff » n'est pas vérifiée.
+
+## Sur un téléphone partagé
+
+Les dés se recouvrent avant chaque changement de main, et aussi quand le jeu passe en arrière-plan : il redemande alors à qui est le tour. Glisser le doigt sur la table la fait tourner sans jamais montrer ce qu'il y a sous un gobelet.
