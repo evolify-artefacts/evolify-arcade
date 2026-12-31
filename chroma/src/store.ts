@@ -28,6 +28,7 @@ export const BASE: Mode = { id: 'classique', n: 'Classique', d: 'Le jeu d’orig
 const ECHO: Cfg = { ...CLASSIC, score: 'cartes', goal: 5, first: false, once: true, stack: 1, cap: 6, quatre: 0, echo: true, shield: true };
 export const MODES: Mode[] = [
   { id: 'echo', n: 'Écho', d: 'Pose ensemble tes chiffres identiques, et pare les +2 au Bouclier.', cfg: ECHO },
+  { id: 'reflexe', n: 'Réflexe', d: 'Deux cartes pareilles se posent ensemble. Et si tu as la même carte que la pile, pose-la même hors de ton tour.', cfg: { ...CLASSIC, pair: true, jump: true } },
   { id: 'sept', n: 'Sept et zéro', d: 'Un 7 échange deux mains. Un 0 les fait toutes tourner.', cfg: { ...CLASSIC, seven: true } },
   { id: 'express', n: 'Express', d: 'Cinq cartes, dix secondes par tour, une seule manche.', cfg: { ...CLASSIC, hand: 5, goal: 0, clock: 10 } },
   { id: 'equipes', n: 'Équipes', d: 'Deux par deux, partenaires face à face. À 4, 6 ou 8.', cfg: { ...CLASSIC, teams: true } },
@@ -38,7 +39,7 @@ export function changes(c: Cfg): string[] {
   const D = CLASSIC, n = (k: 'gel' | 'tour' | 'plus' | 'wild' | 'quatre') => c[k] !== D[k]; return [
     c.hand !== D.hand && `${c.hand} cartes au départ`, !c.goal && 'une seule manche', c.goal && c.score !== 'cartes' && c.goal !== D.goal && `${c.goal} points`, c.score === 'bas' && 'le plus bas score gagne', c.score === 'cartes' && 'un point par carte', c.teams && 'en équipes', c.clock && `${c.clock} secondes par tour`,
     !c.first && 'première carte sans effet', c.until && 'piocher jusqu’à pouvoir jouer', c.must && 'obligé de jouer si on peut', c.once && 'pioche refaite une seule fois', c.stack === 1 && 'on répond à un + par le même', c.stack === 2 && 'on répond à un + par n’importe quel +', c.stack && c.cap && `${c.cap} cartes au plus d’un coup`, c.quatre && c.four === 'strict' && '+4 seulement sans la famille', c.quatre && c.four === 'libre' && '+4 sans contestation',
-    !c.call && 'sans annonce', c.call && c.fine !== D.fine && `oubli à ${c.fine} carte${c.fine > 1 ? 's' : ''}`, c.pure && 'pas de pouvoir en dernière carte', c.packs > 1 && 'deux paquets', (n('gel') || n('tour') || n('plus') || n('wild') || n('quatre')) && 'paquet modifié', c.echo && 'Écho', c.jump && 'jumelles', c.seven && 'sept et zéro', c.shield && 'Bouclier', c.extra && 'Averse, Troc et Manège',
+    !c.call && 'sans annonce', c.call && c.fine !== D.fine && `contre à ${c.fine} carte${c.fine > 1 ? 's' : ''}`, c.pure && 'pas de pouvoir en dernière carte', c.packs > 1 && 'deux paquets', (n('gel') || n('tour') || n('plus') || n('wild') || n('quatre')) && 'paquet modifié', c.echo && 'Écho', c.pair && 'Doublé', c.jump && 'Rapidité', c.seven && 'sept et zéro', c.shield && 'Bouclier', c.extra && 'Averse, Troc et Manège',
   ].filter(Boolean) as string[];
 }
 /** le mode en une ligne, pour ceux qui rejoignent */

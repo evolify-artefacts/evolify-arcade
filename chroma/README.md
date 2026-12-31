@@ -10,7 +10,7 @@ Au départ, Chroma est **le jeu d'origine, sans rien changer** : c'est le mode C
 - **Un tour** : sept cartes au départ. On pose la même famille, le même chiffre ou le même pouvoir. Sinon, ou si on préfère, on pioche une carte, et seule celle-là peut être posée ensuite.
 - **La première carte** : un pouvoir retourné agit sur le premier joueur. Un Caméléon lui laisse choisir la famille. Un +4 repart dans la pioche.
 - **Le +4** : réservé à qui n'a aucune carte de la famille en cours. On peut bluffer ; celui qui doit piocher peut contester. Bluff découvert : le bluffeur pioche 4. Contestation à tort : 6 cartes.
-- **« Chroma ! »** : on annonce sa dernière carte. Si quelqu'un touche « Oublié ! » avant, deux cartes de plus.
+- **« Chroma ! » et « Contre-Chroma ! »** : on annonce sa dernière carte. Sinon, les autres peuvent prendre le joueur de vitesse, jusqu'à ce que le suivant joue : deux cartes de plus. Entre téléphones, l'hôte compare les temps de réaction et non l'ordre d'arrivée.
 - **Les points** : le gagnant marque les cartes des autres (valeur du chiffre, 20 pour un pouvoir, 50 pour un Caméléon ou un +4). Premier à 500.
 
 Source des règles : [notice de l'éditeur](https://service.mattel.com/instruction_sheets/53641.pdf). Le nom, les dessins et les textes de Chroma sont originaux.
@@ -21,7 +21,7 @@ Chaque règle se règle à part : cartes au départ, façon de compter, durée, 
 
 ### Nos modes
 
-**Écho** (chiffres identiques posés ensemble, riposte et Bouclier, un point par carte), **Sept et zéro** (le 7 échange deux mains, le 0 les fait tourner), **Express**, **Équipes**, **Tempête** (Écho avec Averse, Troc, Manège et cartes jumelles). Aucun de ces ajouts n'est actif en Classique.
+**Écho** (chiffres identiques posés ensemble, riposte et Bouclier, un point par carte), **Réflexe** (Doublé : deux cartes identiques d'un coup ; Rapidité : la même carte que la pile, posée hors de son tour), **Sept et zéro** (le 7 échange deux mains, le 0 les fait tourner), **Express**, **Équipes**, **Tempête** (Écho avec Averse, Troc, Manège et Rapidité). Aucun de ces ajouts n'est actif en Classique.
 
 ### Équilibre
 

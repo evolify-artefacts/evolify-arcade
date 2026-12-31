@@ -18,4 +18,6 @@ export function think(P: Pub, p: number, hand: Card[], lv = 1, r: () => number =
   if (!top) return { k: P.drew ? 'pass' : 'draw', p }; return top.a;
 }
 /** pense-t-il à dire Chroma ? */
-export const recalls = (lv: number, r: () => number = Math.random) => r() < [.72, .88, .97][lv]; export const willSay = (P: Pub, hand: Card[], dc: Card = -1) => P.cfg.call && nearOne(psit(P, dc), hand);
+export const recalls = (lv: number, r: () => number = Math.random) => r() < [.72, .88, .97][lv]; /** temps de réaction d'un robot dans une course, en millisecondes : pour annoncer, contrer, ou poser une jumelle */
+export const REACT = { say: [2700, 1900, 1200], catch: [2500, 1900, 1300], jump: [2600, 1800, 1100] };
+export const willSay = (P: Pub, hand: Card[], dc: Card = -1) => P.cfg.call && nearOne(psit(P, dc), hand);

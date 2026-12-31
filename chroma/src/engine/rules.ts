@@ -28,17 +28,17 @@ export interface Cfg {
   /** le paquet : exemplaires par famille, puis en tout */
   packs: 1 | 2; gel: number; tour: number; plus: number; wild: number; quatre: number;
   /** nos ajouts, tous coupés dans le jeu d'origine */
-  echo: boolean; /** poser ensemble les chiffres identiques */ jump: boolean; /** poser une carte jumelle hors de son tour */ seven: boolean; /** le 7 échange deux mains, le 0 les fait tourner */ shield: boolean; extra: boolean; /** Averse, Troc et Manège */
+  pair: boolean; /** poser ensemble des cartes exactement pareilles */ echo: boolean; /** poser ensemble les chiffres identiques */ jump: boolean; /** poser une carte jumelle hors de son tour */ seven: boolean; /** le 7 échange deux mains, le 0 les fait tourner */ shield: boolean; extra: boolean; /** Averse, Troc et Manège */
 }
 /** le jeu d'origine, sans rien changer */
-export const CLASSIC: Cfg = { hand: 7, score: 'pts', goal: 500, teams: false, clock: 0, first: true, until: false, must: false, once: false, stack: 0, cap: 0, four: 'bluff', call: true, fine: 2, pure: false, packs: 1, gel: 2, tour: 2, plus: 2, wild: 4, quatre: 4, echo: false, jump: false, seven: false, shield: false, extra: false };
+export const CLASSIC: Cfg = { hand: 7, score: 'pts', goal: 500, teams: false, clock: 0, first: true, until: false, must: false, once: false, stack: 0, cap: 0, four: 'bluff', call: true, fine: 2, pure: false, packs: 1, gel: 2, tour: 2, plus: 2, wild: 4, quatre: 4, pair: false, echo: false, jump: false, seven: false, shield: false, extra: false };
 /** les cartes de cette partie */
 export const deckFor = (c: Cfg): Card[] => DECK.flatMap((x, i) => { const v = x.v, lim = v <= 9 ? 9 : v === GEL ? c.gel : v === TOUR ? c.tour : v === PLUS ? c.plus : v === CAMELEON ? c.wild : v === QUATRE ? c.quatre : v === BOUCLIER ? +c.shield : +c.extra; return i < PACK * c.packs && x.k < lim ? [i] : []; });
 /** on garde toujours de quoi piocher : à beaucoup, la main de départ peut être réduite */
 export const handFor = (c: Cfg, n: number) => Math.min(c.hand, Math.floor((deckFor(c).length - 14) / n));
 /** ne garde que des réglages valables, d'où qu'ils viennent */
 export function okCfg(c: any): Cfg { const D = CLASSIC, i = (k: keyof Cfg, a: number, b: number) => Number.isFinite(c?.[k]) ? Math.max(a, Math.min(b, Math.round(c[k]))) : D[k] as number, b = (k: keyof Cfg) => typeof c?.[k] === 'boolean' ? c[k] as boolean : D[k] as boolean, score = ['pts', 'bas', 'cartes'].includes(c?.score) ? c.score : D.score, four = ['bluff', 'strict', 'libre'].includes(c?.four) ? c.four : D.four;
-  return { hand: i('hand', 3, 12), score, goal: i('goal', 0, 2000), teams: b('teams'), clock: i('clock', 0, 120), first: b('first'), until: b('until'), must: b('must'), once: b('once'), stack: i('stack', 0, 2) as 0, cap: i('cap', 0, 40), four, call: b('call'), fine: i('fine', 1, 6), pure: b('pure'), packs: i('packs', 1, 2) as 1, gel: i('gel', 0, 2), tour: i('tour', 0, 2), plus: i('plus', 0, 2), wild: i('wild', 0, 4), quatre: i('quatre', 0, 4), echo: b('echo'), jump: b('jump'), seven: b('seven'), shield: b('shield'), extra: b('extra') }; }
+  return { hand: i('hand', 3, 12), score, goal: i('goal', 0, 2000), teams: b('teams'), clock: i('clock', 0, 120), first: b('first'), until: b('until'), must: b('must'), once: b('once'), stack: i('stack', 0, 2) as 0, cap: i('cap', 0, 40), four, call: b('call'), fine: i('fine', 1, 6), pure: b('pure'), packs: i('packs', 1, 2) as 1, gel: i('gel', 0, 2), tour: i('tour', 0, 2), plus: i('plus', 0, 2), wild: i('wild', 0, 4), quatre: i('quatre', 0, 4), pair: b('pair'), echo: b('echo'), jump: b('jump'), seven: b('seven'), shield: b('shield'), extra: b('extra') }; }
 export interface Player { id: string; name: string; av: string; bot?: boolean }
 export type Phase = 'jeu' | 'score' | 'fin';
 /** p : qui agit, q : qui subit, c : cartes visibles de tous, k : combien, f : famille en cours après le coup, j : coup hors tour */
@@ -66,12 +66,14 @@ export function playable(s: Sit, hand: Card[], c: Card): boolean {
   return v === CAMELEON || (v === QUATRE ? s.cfg.four !== 'strict' || honest(s, hand) : fam(c) === s.fam || v === val(s.top));
 }
 export const isTwin = (s: Sit, hand: Card[], c: Card) => s.cfg.jump && !s.pen && s.fam < 4 && fam(c) < 4 && val(c) === val(s.top) && fam(c) === fam(s.top) && !(s.cfg.pure && hand.length === 1 && !isNum(c));
-/** les cartes de la main qu'on peut poser avec c : mêmes chiffres, une au moins doit aller sur la pile */
-export const echoes = (s: Sit, hand: Card[], c: Card) => s.cfg.echo && !s.pen && s.only < 0 && isNum(c) ? hand.filter(x => val(x) === val(c)) : [c];
+/** x et c se posent-elles d'un même geste ? Écho : même chiffre. Doublé : même carte, chiffre, Gel, Demi-tour ou +2 */
+const goes = (s: Sit, c: Card, x: Card) => x === c || (!s.pen && s.only < 0 && val(x) === val(c) && ((s.cfg.echo && isNum(c)) || (s.cfg.pair && val(c) <= PLUS && fam(x) === fam(c))));
+/** les cartes de la main qu'on peut poser avec c */
+export const echoes = (s: Sit, hand: Card[], c: Card) => hand.filter(x => goes(s, c, x));
 /** l'ordre compte : la première doit aller sur la pile, la dernière donne la famille */
 export function legal(s: Sit, hand: Card[], c: Card[]): boolean {
   if (!c.length || new Set(c).size !== c.length || c.some(x => !hand.includes(x))) return false; if (!playable(s, hand, c[0])) return false;
-  return c.length === 1 || (s.cfg.echo && !s.pen && s.only < 0 && c.every(x => isNum(x) && val(x) === val(c[0])));
+  return c.every(x => goes(s, c[0], x)) && !(s.cfg.pure && c.length === hand.length && !isNum(c[0]));
 }
 /** peut-on finir le coup avec une seule carte ? c'est là qu'il faut dire Chroma */
 export const nearOne = (s: Sit, hand: Card[]) => hand.some(c => playable(s, hand, c) && (hand.length === 2 || (hand.length > 2 && echoes(s, hand, c).length >= hand.length - 1)));
@@ -122,10 +124,11 @@ function move(S: State, a: Act, r: Rng) {
     S.idle = k ? 0 : S.idle + 1; step(S); if (S.idle >= N) finish(S, -1); return;
   }
   const h = S.hands[p], c = a.c, last = c[c.length - 1], v = val(last), j = S.turn !== p, said = S.said >> p & 1, lie = !S.pen && S.fam < 4 && !honest(sit(S), h); S.idle = 0; S.turn = p; S.hands[p] = h.filter(x => !c.includes(x)); S.disc.push(...c); S.fam = isWild(v) ? a.f! : fam(last); emit(S, { t: 'play', p, c: [...c], f: S.fam, ...(j ? { j: 1 as const } : {}) });
-  const nx = mod(p + S.dir, N), more = () => { const k = S.pen + (v === PLUS ? 2 : 4); return S.cfg.cap ? Math.min(Math.max(S.cfg.cap, S.pen), k) : k; }; let hop = 1;
+  const nx = mod(p + S.dir, N), more = () => { const k = S.pen + (v === PLUS ? 2 : 4) * c.length; return S.cfg.cap ? Math.min(Math.max(S.cfg.cap, S.pen), k) : k; }; let hop = 1;
   /* finir par un +2 ou un +4 : le suivant pioche avant qu'on compte */
   if (!S.hands[p].length) { if (isPlus(v)) { const k = more(); emit(S, { t: 'plus', p, q: nx, k }); suffer(S, nx, k, r); } finish(S, p); return; }
-  if (v === GEL) { emit(S, { t: 'gel', p, q: nx }); hop = 2; } else if (v === TOUR) { S.dir = -S.dir as 1 | -1; emit(S, { t: 'tour', p, k: S.dir }); if (N === 2) hop = 2; }
+  /* en Doublé, chaque carte agit : deux Gel arrêtent deux joueurs, deux Demi-tour s'annulent */
+  if (v === GEL) { for (let i = 0; i < c.length; i++) emit(S, { t: 'gel', p, q: mod(p + S.dir * (1 + i), N) }); hop = N === 2 ? 2 : 1 + c.length; } else if (v === TOUR) { for (let i = 0; i < c.length; i++) { S.dir = -S.dir as 1 | -1; emit(S, { t: 'tour', p, k: S.dir }); } if (N === 2) hop = 2; }
   else if (isPlus(v)) { S.pen = more(); emit(S, { t: 'plus', p, q: nx, k: S.pen }); if (v === QUATRE && S.cfg.four === 'bluff') S.four = { p, lie }; else if (!S.cfg.stack && !S.cfg.shield) { suffer(S, nx, S.pen, r); hop = 2; } }
   else if (v === BOUCLIER && S.pen) { emit(S, { t: 'bouclier', p, k: S.pen }); S.pen = 0; }
   else if (v === AVERSE) { let k = 0; for (let q = 0; q < N; q++) if (!mates(S, p, q)) k = Math.max(k, take(S, q, 1, r)); emit(S, { t: 'averse', p, k }); }
