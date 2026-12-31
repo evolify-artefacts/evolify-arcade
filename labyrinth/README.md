@@ -61,6 +61,8 @@ Un téléphone est l'hôte. Il tient la partie et relit chaque coup reçu avec l
 2. **Relais publics gratuits** (`public/config.js`), pour se trouver avec un code ou un QR code. Les messages sont chiffrés avec le code de la partie.
 3. **Sans serveur** : deux QR codes échangés, par exemple sur le même Wi-Fi.
 
+Une liaison qui se tait est refaite en quelques secondes (silence d'un relais, retour de veille, changement de réseau). Le bouton « Se reconnecter » refait tout et reprend l'état de l'hôte. Chez un invité, rien ne dit « À toi » tant que l'hôte ne répond pas ou qu'un coup n'est pas confirmé.
+
 Dans Claude, la partie passe par la salle de l'artefact. Les relais, l'appareil photo et le mode hors ligne n'y sont pas disponibles.
 
 Limites : si l'hôte ferme le jeu, la partie attend son retour. Les relais publics sont offerts par des tiers, sans garantie. Certains réseaux d'entreprise bloquent la liaison directe. Toute la partie est visible par tous, le jeu ne cache rien.

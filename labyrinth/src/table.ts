@@ -11,17 +11,19 @@ export class Table {
   private subs = new Set<() => void>(); private q: Promise<void> = Promise.resolve(); private ep = 0; private iv: number; private tt = 0; private st2 = 0; private wk: Worker | null = null; private job = 0; private rec = ''; private paused = false; private ori = H; private low = -1; private bt = 0;
   constructor(public st: Stage, public mode: Mode, public ps: Player[], public cfg: Cfg, public meId: string, o: { s?: Saved; sid?: string; sc?: number[] } = {}) {
     this.g = o.s ? Game.load(o.s) : new Game(rulesFor(cfg, ps.length, ps.map(p => p.id), meId), clockFor(cfg)); this.sid = o.sid || store.uid(); this.score = o.sc || ps.map(() => 0); this.level = store.d.skill; this.shown = this.g.over; if (this.g.over) this.rec = this.sid;
-    this.iv = window.setInterval(() => this.tick(), 200); document.addEventListener('visibilitychange', this.vis); st.onCue = c => this.cue(c); st.tidy(); st.setShot('jeu'); this.fresh(true); if (o.s && !this.far) this.g.resume(); this.plan();
+    this.iv = window.setInterval(() => { this.relink(); this.tick(); }, 200); document.addEventListener('visibilitychange', this.vis); st.onCue = c => this.cue(c); st.tidy(); st.setShot('jeu'); this.fresh(true); if (o.s && !this.far) this.g.resume(); this.plan();
   }
   sid: string;
   on_(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; } emit() { if (!this.dead) this.subs.forEach(f => f()); }
   destroy() { this.dead = true; this.job++; this.wk?.terminate(); clearInterval(this.iv); clearTimeout(this.tt); clearTimeout(this.st2); clearTimeout(this.bt); document.removeEventListener('visibilitychange', this.vis); this.keep(); this.hub?.close(); this.subs.clear(); this.st.onCue = () => { }; this.st.setGhost(null); this.st.setMarks({}); this.st.tidy(); }
-  private vis = () => { if (this.far) { if (!document.hidden) this.hub?.wake(); return; } if (document.hidden) { if (this.g.since) { this.g.pause(); this.paused = true; } this.keep(); } else if (this.paused) { this.paused = false; this.g.resume(); } };
+  private vis = () => { if (this.far) return; if (document.hidden) { if (this.g.since) { this.g.pause(); this.paused = true; } this.keep(); } else if (this.paused) { this.paused = false; this.g.resume(); } };
   /* ——— qui, quoi ——— */
   get far() { return this.mode === 'host' || this.mode === 'guest'; } get N() { return this.ps.length; } get s() { return this.g.s[this.at]; } get at() { return this.seek ?? this.g.mv.length; } get live() { return this.seek === null; }
   get me() { return this.mode === 'passe' ? this.g.turn : this.ps.findIndex(p => p.id === this.meId); }
   isBot(p: number) { const q = this.ps[p]; return !!q && (!!q.bot || this.stand.has(q.id)); } here(p: number) { return !this.far || this.isBot(p) || this.ps[p]?.id === this.meId || this.on.includes(this.ps[p]?.id); }
-  get can() { return !this.busy && !this.g.over && this.live && this.mode !== 'revoir' && !this.learnt && (this.mode === 'lecon' ? this.g.turn === 0 : this.g.turn === this.me) && !this.isBot(this.g.turn); }
+  /** chez l'invité, l'écran ne fait foi que si l'hôte répond */ get linked() { return this.mode !== 'guest' || (!!this.hub?.alive && this.recal !== 1); }
+  /** ms depuis un coup que l'hôte n'a pas confirmé */ get sending() { return this.pend ? Date.now() - this.pend.t : 0; }
+  get can() { return this.linked && !this.pend && !this.busy && !this.g.over && this.live && this.mode !== 'revoir' && !this.learnt && (this.mode === 'lecon' ? this.g.turn === 0 : this.g.turn === this.me) && !this.isBot(this.g.turn); }
   /** celui qu'on attend alors qu'il n'est plus relié */ get lost() { return this.far && !this.g.over && !this.here(this.g.turn) ? this.g.turn : -1; }
   /** joueur affiché en bas */ get bottom() { return this.mode === 'passe' ? (store.d.follow ? this.facing : 0) : Math.max(0, this.ps.findIndex(p => p.id === this.meId)); }
   /** pendant qu'un robot joue, le plateau reste face à la dernière personne */ private get facing() { const n = this.N; for (let k = 0; k < n; k++) { const p = (this.s.turn + n - k) % n; if (!this.isBot(p) && !this.s.out[p]) return p; } return 0; }
@@ -69,7 +71,7 @@ export class Table {
   /* ——— coups ——— */
   private commit(a: string) {
     if (this.lesson) { const b = this.g.now, t = why(b, a).no ? null : apply(b, a), w = t ? this.lesson.want(a, b, t) : SAY.place; if (w) { sound.nope(); this.say(w, 2600); this.cancel(); return; } this.learnt = true; }
-    const i = this.g.mv.length, ms = this.g.since ? Date.now() - this.g.since : 0; if (!this.apply(a)) return; if (this.mode === 'guest') { this.sent = Date.now(); this.hub?.act({ k: 'mv', i, a, ms }); } this.sync();
+    const i = this.g.mv.length, ms = this.g.since ? Date.now() - this.g.since : 0; if (!this.apply(a)) return; if (this.mode === 'guest') { this.sent = Date.now(); this.pend = { n: i + 1, t: this.sent }; this.hub?.act({ k: 'mv', i, a, ms }); } this.sync();
   }
   private apply(a: string, ms?: number) { const b = this.g.now; if (!this.g.play(a, Date.now(), ms)) return false; if (this.seek !== null) { this.seek = null; this.st.sync(b, this.trails(this.g.mv.length - 1)); } this.tool = 'm'; this.ghost = null; this.st.setGhost(null); this.cur = this.hov = this.sel = -1; this.show = -1; this.anim(b, a, this.g.now); this.keep(); this.emit(); return true; }
   private anim(b: State, a: string, n: State) {
@@ -112,11 +114,17 @@ export class Table {
   guestAct(id: string, a: any) { const p = this.ps.findIndex(x => x.id === id); if (p < 0 || !a) return; if (a.k === 'mv' && typeof a.a === 'string' && /^[mhvkrlb]\d{1,3}$/.test(a.a)) { if (a.i !== this.g.mv.length || p !== this.g.turn || this.isBot(p) || why(this.g.now, a.a).no) { this.sync(); return; } const real = this.g.since ? Date.now() - this.g.since : 0; this.apply(a.a, Number.isFinite(a.ms) ? Math.max(real - 1500, Math.min(real, +a.ms)) : undefined); this.sync(); } else if (a.k === 'x' && !this.g.over && !this.g.now.out[p]) { this.job++; this.apply('x' + p); this.sync(); } else if (a.k === 'r' && this.g.over) { if (!this.rdy.includes(id)) this.rdy = [...this.rdy, id]; if (this.asked && this.ps.every((q, i) => this.isBot(i) || !this.here(i) || this.rdy.includes(q.id))) this.restart(); else { this.sync(); this.emit(); } } }
   /** l'invité se cale sur l'hôte : la suite s'anime, tout écart se corrige */
   follow(w: Wire) {
-    if (this.dead || !w.s) return; this.score = w.sc; this.rdy = w.rdy; const T = String(w.s.m || '').split(' ').filter(Boolean), M = this.g.mv; if (w.sid !== this.sid) { this.sid = w.sid; this.ps = w.ps; this.cfg = w.cfg; this.g = Game.load(w.s); this.shown = false; this.seek = null; this.fresh(); this.st.arrive(); this.emit(); return; }
-    this.ps.forEach((p, i) => { if (w.ps[i]) p.name = w.ps[i].name; }); const same = M.every((a, i) => T[i] === a); if (same && T.length >= M.length) { for (const a of T.slice(M.length)) if (!this.apply(a)) { this.reload(w.s); break; } } else if (!(T.length === M.length - 1 && T.every((a, i) => M[i] === a) && Date.now() - this.sent < 4000)) this.reload(w.s); if (T.length === this.g.mv.length && this.g.clock) { this.g.left = w.s.l.slice(); this.g.since = this.g.over || T.length < this.N ? 0 : Date.now(); } this.emit();
+    if (this.dead || !w.s) return; this.score = w.sc; this.rdy = w.rdy; const T = String(w.s.m || '').split(' ').filter(Boolean), M = this.g.mv; if (w.sid !== this.sid) { this.sid = w.sid; this.ps = w.ps; this.cfg = w.cfg; this.g = Game.load(w.s); this.shown = false; this.seek = null; this.pend = null; if (this.recal === 1) this.done(); this.fresh(); this.st.arrive(); this.emit(); return; }
+    /* après un silence, un coup en attente a encore le temps d'arriver chez l'hôte */ const t0 = Date.now(), again = this.recal === 1; if (again || t0 - this.got > 3000) this.sent = t0; this.got = t0; if (again) this.done(); const was = !!this.pend; if (this.pend && T.length >= this.pend.n) this.pend = null; if (again && !this.pend) { this.reload(w.s); } else if (was && !this.pend) this.marks();
+    this.ps.forEach((p, i) => { if (w.ps[i]) p.name = w.ps[i].name; }); const same = M.every((a, i) => T[i] === a); if (same && T.length >= M.length) { for (const a of T.slice(M.length)) if (!this.apply(a)) { this.reload(w.s); break; } } else if (!(T.length === M.length - 1 && T.every((a, i) => M[i] === a) && Date.now() - this.sent < 4000)) { this.pend = null; this.hub?.forget(); this.reload(w.s); } if (T.length === this.g.mv.length && this.g.clock) { this.g.left = w.s.l.slice(); this.g.since = this.g.over || T.length < this.N ? 0 : Date.now(); } this.emit();
   }
-  private sent = 0;
-  private reload(s: Saved) { this.g = Game.load(s); this.seek = null; this.fresh(); }
+  private sent = 0; private got = 0; private pend: { n: number; t: number } | null = null; /** reconnexion demandée : 1 en cours, 2 c'est fait */ recal: 0 | 1 | 2 = 0; private recT = 0;
+  private done() { this.recal = 2; this.recT = Date.now(); }
+  /** la liaison vient de changer d'état */ relate() { if (!this.dead) { this.marks(); this.emit(); } }
+  /** « Se reconnecter » : l'invité attend l'état de l'hôte, l'hôte renvoie le sien à tous */
+  resync() { if (!this.hub) return; this.recal = 1; this.recT = Date.now(); this.heard = this.hub.heard; this.hub.reconnect(); this.sync(); this.relate(); } private heard = 0; private slow = false;
+  private relink() { if (this.mode === 'guest') { const s = this.sending > 900; if (s !== this.slow) { this.slow = s; this.emit(); } } if (!this.recal) return; const dt = Date.now() - this.recT; if (this.recal === 1 && this.mode === 'host' && dt > 300 && this.hub && this.hub.heard > this.heard) { this.done(); this.emit(); } else if (dt > (this.recal === 1 ? 12000 : 1800)) { this.recal = 0; this.relate(); } }
+  private reload(s: Saved) { this.g = Game.load(s); this.seek = null; this.shown = this.g.over && this.rec === this.sid; this.fresh(); if (this.g.over && !this.shown) void this.finish(); }
   /** un robot prend la place d'un absent */ replace(p: number) { const id = this.ps[p]?.id; if (id && this.mode === 'host') { this.stand.add(id); this.sync(); this.emit(); this.plan(); } }
 }
 

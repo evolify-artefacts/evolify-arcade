@@ -22,15 +22,21 @@ export class Table {
   on(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; }
   emit() { this.v++; this.subs.forEach(f => f()); }
   /* sur un seul appareil, l'horloge s'arrête si l'application passe en arrière-plan */
-  private vis = () => { if (this.mode !== 'local') { if (!document.hidden) this.link?.wake(); return; } if (document.hidden) { if (this.g.since) { this.g.pause(); this.paused = true; } this.keep(); } else if (this.paused) { this.paused = false; this.g.resume(); } };
+  private vis = () => { if (this.mode !== 'local') return; if (document.hidden) { if (this.g.since) { this.g.pause(); this.paused = true; } this.keep(); } else if (this.paused) { this.paused = false; this.g.resume(); } };
 
   /* ——— qui peut jouer ——— */
   get far() { return this.mode === 'host' || this.mode === 'guest'; }
   /** camp de la personne devant cet écran ; 0 = les deux */
   get side(): Side | 0 { return this.mode === 'host' ? this.hs : this.mode === 'guest' ? -this.hs as Side : 0; }
+  /** à distance, l'autre ne répond plus : on ne joue pas et on n'annonce pas de tour tant que ce n'est pas rétabli */
+  get cut() { return this.far && !!this.link && this.link.lastIn > 0 && !this.link.alive; }
+  /** coup envoyé, pas encore confirmé par l'hôte */
+  get unsure() { return this.mode === 'guest' && !!this.pend; }
+  /** « Se reconnecter » : 1 en cours, 2 à jour */ recal: 0 | 1 | 2 = 0; private recT = 0; private force = false;
+  resync() { if (!this.link || this.recal === 1) return; this.recal = 1; this.recT = Date.now(); this.force = this.mode === 'guest'; this.link.reconnect(); this.emit(); }
   get live() { return this.seek === null; }
   /* un coup peut être préparé pendant que l'autre finit de se poser : les animations font la queue */
-  get can() { return !this.st.turning && !(this.busy && (store.d.orient === 'tour' || this.mode === 'exercice')) && !this.g.res && this.live && this.mode !== 'legende' && !this.promo && this.pzState !== 'gagne' && (this.side === 0 || this.g.turn === this.side) && !(this.mode === 'exercice' && this.g.turn !== this.pzSide); }
+  get can() { return !this.cut && !this.st.turning && !(this.busy && (store.d.orient === 'tour' || this.mode === 'exercice')) && !this.g.res && this.live && this.mode !== 'legende' && !this.promo && this.pzState !== 'gagne' && (this.side === 0 || this.g.turn === this.side) && !(this.mode === 'exercice' && this.g.turn !== this.pzSide); }
   get pzSide(): Side { return this.g.pos[0].turn; }
   prof(c: Side) { return c === 1 ? this.w : this.b; }
   get bottom(): Side { return this.st.flip ? -1 : 1; }
@@ -46,7 +52,7 @@ export class Table {
   mine(s: number) { return s >= 0 && this.g.now.b[s] * this.g.turn > 0; }
   /** touche : pièce visée et case visée, telles que vues à l'écran */
   tap(piece: number, square: number, near = true) {
-    this.tell(''); if (!this.can) { if (!this.live) this.go(null); return; } const cf = this.cf; this.cf = -1; const d = this.sel >= 0 ? this.dests(this.sel) : null, hit = !d ? -1 : d.has(piece) && (near || !d.has(square)) ? piece : d.has(square) ? square : -1;
+    this.tell(''); if (!this.can) { if (!this.live) this.go(null); else if (this.cut && !this.g.res) { this.tell('Liaison coupée : je me reconnecte.'); this.emit(); } return; } const cf = this.cf; this.cf = -1; const d = this.sel >= 0 ? this.dests(this.sel) : null, hit = !d ? -1 : d.has(piece) && (near || !d.has(square)) ? piece : d.has(square) ? square : -1;
     if (hit >= 0) { if (store.d.confirm && this.mode !== 'exercice' && cf !== hit) { this.cf = hit; haptic.tap(6); this.marks(); this.emit(); return; } this.choose(this.sel, hit, false); return; } if (this.sel >= 0 && !this.mine(piece)) this.tell(this.no(this.sel, square)); if (this.held || this.msg) { this.marks(); this.emit(); return; } const s = this.mine(piece) ? piece : this.mine(square) ? square : -1; if (s >= 0 && s !== this.sel) { this.sel = s; sound.tap(); haptic.tap(6); this.tell(this.no(s)); } else { this.sel = -1; } this.marks(); this.emit();
   }
   /** une phrase courte quand un coup est refusé, plutôt qu'un silence */
@@ -77,7 +83,7 @@ export class Table {
   }
   private lastMarks(m?: Move): Parameters<Stage['setMarks']>[0] { const hill = this.g.opt.mode === 'colline' ? { hill: HILL } : {}; if (!m || !store.d.lastMove) return hill; return { ...hill, last: m.flag === 'oo' || m.flag === 'ooo' ? [m.from, castleSquares(Math.sign(m.piece) as Side, m.flag).king] : [m.from, m.to] }; }
   marks() {
-    this.st.turn = this.live && !this.g.res && this.mode !== 'legende' ? this.g.turn : 0; const i = this.seek ?? this.g.moves.length, p = this.g.pos[i], o: Parameters<Stage['setMarks']>[0] = this.lastMarks(this.g.moves[i - 1]); if (inCheck(p)) o.check = kingOf(p, p.turn);
+    this.st.turn = this.live && !this.cut && !this.g.res && this.mode !== 'legende' ? this.g.turn : 0; const i = this.seek ?? this.g.moves.length, p = this.g.pos[i], o: Parameters<Stage['setMarks']>[0] = this.lastMarks(this.g.moves[i - 1]); if (inCheck(p)) o.check = kingOf(p, p.turn);
     if (this.g.opt.mode === 'colline') o.hill = HILL;
     if (this.live && this.sel >= 0) { o.sel = this.sel; if (store.d.hints) { const d = this.dests(this.sel); o.dots = []; o.caps = []; for (const [t, m] of d) (m[0].capt || p.b[t] ? o.caps : o.dots).push(t); } if (this.hov >= 0) o.hover = this.hov; else if (this.cf >= 0) o.hover = this.cf; } if (this.cur >= 0 && o.hover === undefined) o.hover = this.cur; if (this.pz && this.hintLv && this.live) { const m = this.next(); if (m) o.hint = this.hintLv > 1 ? [m.from, m.to] : [m.from]; } this.st.setMarks(o);
   }
@@ -105,7 +111,7 @@ export class Table {
     this.sid = store.uid(); this.g = new Game(startOf(opt), this.g.clock, opt); this.over = false; this.ask = null; this.manual = null; this.seek = null; this.reset(); this.view(); void this.st.arrive(); sound.start(); this.keep(); this.sync(); this.emit();
   }
   /** l'hôte (ou la partie locale) relance avec de nouveaux réglages */
-  private tick() { if (this.dead) return; const c = this.g.turn, r = this.g.since ? this.g.remaining(c) : 1e9; if (r < 10000 && (!this.side || this.side === c)) { const s = Math.ceil(r / 1000); if (s !== this.low && s > 0) { this.low = s; sound.low(); } } if (this.mode === 'guest') return; if (this.g.tick()) { this.finish(); this.sync(); this.emit(); } }
+  private tick() { if (this.dead) return; if (this.recal) { const t = Date.now(), ok = this.link!.alive && this.link!.lastIn > this.recT + 250; if (this.recal === 1 && ok) { this.recal = 2; this.recT = t; this.emit(); } else if (t - this.recT > (this.recal === 2 ? 1800 : 12000)) { this.recal = 0; this.emit(); } } const c = this.g.turn, r = this.g.since ? this.g.remaining(c) : 1e9; if (r < 10000 && (!this.side || this.side === c)) { const s = Math.ceil(r / 1000); if (s !== this.low && s > 0) { this.low = s; sound.low(); } } if (this.mode === 'guest') return; if (this.g.tick()) { this.finish(); this.sync(); this.emit(); } }
 
   /* ——— fin ——— */
   private finish() {
@@ -131,7 +137,7 @@ export class Table {
   follow(raw: Wire | ReturnType<Table['brief']>) {
     if (!raw?.s || typeof raw.s.moves !== 'string') return; const S: Wire = { ...raw, s: { ...raw.s, moves: longMoves(raw.s.moves) } }; const fresh = S.sid !== this.sid, w = okProf(S.w), b = okProf(S.b); this.w = w; this.b = b; this.hs = S.hs === -1 ? -1 : 1; this.score = [+S.sc?.[0] || 0, +S.sc?.[1] || 0, +S.sc?.[2] || 0]; const hadAsk = this.ask?.k; this.ask = S.ask && ['nulle', 'undo', 'revanche'].includes(S.ask.k) ? { k: S.ask.k, by: S.ask.by === -1 ? -1 : 1 } : this.link?.pending && this.ask?.by === this.side ? this.ask : null; if (this.ask && this.ask.by !== this.side && hadAsk !== this.ask.k) { sound.join(); haptic.tap(12); }
     const was = this.g.moves.length, mine = this.g.moves.map(pack), want = S.s.moves; if (this.pend && (want.length > this.g.moves.length - 1 || !this.link?.pending)) this.pend = null; const ahead = this.pend && want.length === mine.length - 1 && want.every((x, i) => x === mine[i]);
-    if (fresh || (!ahead && !(want.length >= mine.length && mine.every((x, i) => x === want[i])))) { let g: Game; try { g = Game.load(S.s); } catch { return; } const first = fresh && !want.length; this.sid = S.sid; this.g = g; this.over = !!g.res; this.shown = this.over; this.seek = null; this.pend = null; if (fresh) this.manual = null; this.reset(); this.view(); if (first) { void this.st.arrive(); sound.start(); } }
+    if (fresh || (this.force && !ahead) || (!ahead && !(want.length >= mine.length && mine.every((x, i) => x === want[i])))) { let g: Game; try { g = Game.load(S.s); } catch { return; } const first = fresh && !want.length; this.force = false; this.sid = S.sid; this.g = g; this.over = !!g.res; this.shown = this.over; this.seek = null; this.pend = null; if (fresh) this.manual = null; this.reset(); this.view(); if (first) { void this.st.arrive(); sound.start(); } }
     else if (!ahead) for (const x of want.slice(mine.length)) { const m = unpack(this.g.now, x); if (!m) break; if (this.seek !== null) { this.seek = null; this.reset(); } this.apply(m); }
     if (!ahead) { const now = Date.now(), on = S.run && !this.g.res, k = this.g.turn === 1 ? 0 : 1; this.g.left = [...S.s.left]; /* même coup en cours : on garde le début du tour, pour mesurer juste le temps de réflexion */ if (on && this.g.since && was === this.g.moves.length && !fresh) this.g.left[k] += now - this.g.since; else this.g.since = on ? now : 0; if (S.s.res && !this.g.res) { this.g.res = S.s.res; this.g.since = 0; } if (this.g.res) this.finish(); } this.emit();
   }

@@ -43,7 +43,7 @@ function App({ stage }: { stage: Stage }) {
   /* ——— deux téléphones ——— */
   const link = (role: 'host' | 'guest', n: Table) => { const me = store.prof(store.d.me), up = (o: Partial<Net>) => setNet(x => x && tr.current === n ? { ...x, ...o } : x); let met = false; const l = new Link(role, {
       state: s => { n.follow(s); if (!met) { met = true; up({ met: true }); setLobby(false); } }, act: a => n.guestAct(a), guest: p => n.setGuest(p), net: (c, direct) => up({ up: c, direct }), full: () => { up({ full: true }); keepNet(null); },
-      peer: alive => { up({ alive, busy: '' }); if (alive) { n.g.resume(); if (role === 'host') { up({ met: true }); setLobby(false); if (!met) { met = true; if (!n.g.moves.length) { void stage.arrive(); } sound.start(); } } } else { n.g.pause(); n.link?.net(); } n.sync(); n.emit(); },
+      peer: alive => { up({ alive, busy: '' }); if (alive) { n.g.resume(); if (role === 'host') { up({ met: true }); setLobby(false); if (!met) { met = true; if (!n.g.moves.length) { void stage.arrive(); } sound.start(); } } } else { n.g.pause(); n.link?.net(); } n.sync(); n.heal(); },
     }, { id: me.id, prof: me }); n.link = l; return l; };
   const watchKeep = (n: Table, k: Kept) => { const f = () => { if (n.g.res) { keepNet(null); return; } keepNet({ ...k, w: k.role === 'host' ? n.wire() : undefined }); }; f(); if (k.kind === 'code') { n.on(f); const q = () => { if (n.dead) removeEventListener('pagehide', q); else f(); }; addEventListener('pagehide', q); } else keepNet(null); };
   const host = (direct: boolean, old?: Kept) => {
@@ -59,7 +59,7 @@ function App({ stage }: { stage: Stage }) {
     else { watchKeep(n, { role: 'guest', kind: 'code', code }); l.open(code).catch(e => setNet(x => x && { ...x, err: why(e) })); }
   };
   const far = () => { const k = kept(); if (!k) return; if (k.role === 'host') host(false, k); else join(k.code); };
-  const relink = () => { if (!net || !tr.current) return; if (net.kind === 'code') { tr.current.link?.wake(); setLobby(net.role === 'host'); } else if (net.role === 'host') { setLobby(true); void invite(tr.current); } else { home(); setScr('online'); setErr('Demande à ton ami de toucher « Reconnecter », puis scanne son nouveau code.'); } };
+  const relink = () => { if (!net || !tr.current) return; if (net.kind === 'code' || net.alive) tr.current.resync(); else if (net.role === 'host') { setLobby(true); void invite(tr.current); } else { home(); setScr('online'); setErr('Demande à ton ami de toucher « Se reconnecter », puis scanne son nouveau code.'); } };
   const again = () => { if (!net) return; if (net.role === 'host') host(net.kind === 'direct'); else join(net.kind === 'direct' ? 'direct-' + net.code : net.code); };
   /* lien d'invitation */
   useEffect(() => { const f = () => { const h = decodeURIComponent(location.hash.slice(1)); if (!/^(partie|direct)-/.test(h)) return; try { history.replaceState(null, '', location.pathname + location.search); } catch { /* vue isolée */ } join(h); }; f(); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
@@ -69,7 +69,7 @@ function App({ stage }: { stage: Stage }) {
     case 'setup': return <Setup back={home} start={local} style={style} />; case 'bot': return <Setup bot back={home} start={solo} style={style} />; case 'online': return <Online style={style} back={home} err={err} create={x => host(x)} join={join} />;
     case 'style': return <StylePage stage={stage} demo={demo} back={() => { if (from === 'game' && t) { stage.setMode('jeu'); setScr('game'); t.fresh(); t.emit(); } else { home(); if (from !== 'home') setScr(from); } }} />;
     case 'history': return <History back={home} open={past} />; case 'settings': return <Settings back={home} />; case 'learn': return t && <Learn t={t} stage={stage} home={home} done={() => { store.up({ learnt: true }); home(); setScr('setup'); }} />;
-    case 'game': return t && (lobby && net ? <Lobby net={net} leave={leave} accept={s => void accept(s)} retry={again} /> : <GameScreen t={t} stage={stage} net={net} relink={relink} style={style} home={() => { const h = t.mode === 'revoir'; home(); if (h) setScr('history'); }} />);
+    case 'game': return t && (lobby && net ? <Lobby net={net} leave={leave} accept={s => void accept(s)} retry={again} /> : <GameScreen t={t} stage={stage} net={net} relink={relink} invite={() => setLobby(true)} style={style} home={() => { const h = t.mode === 'revoir'; home(); if (h) setScr('history'); }} />);
   }
 }
 

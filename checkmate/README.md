@@ -64,6 +64,7 @@ Les relais sont facultatifs. Vider `relays` dans `public/config.js` les retire :
 
 - Les relais publics n'offrent aucune garantie de service. Pour un usage important, installer son propre relais MQTT et mettre son adresse dans `config.js`.
 - La liaison directe échoue sur certains réseaux mobiles ou d'entreprise. Il faudrait un serveur TURN, payant ou à héberger. Le jeu ne le cache pas : il propose de passer sur le même Wi-Fi.
+- Un téléphone qui revient de veille garde souvent une liaison qui semble ouverte mais ne transmet plus rien. Un relais renvoie nos propres messages : s'il se tait trois secondes après un envoi, `bus.ts` ouvre une autre liaison. `link.ts` refait aussi les liaisons au retour de veille ou du réseau, et quand l'autre se tait. Le bouton « Se reconnecter » refait tout et reprend l'état de l'hôte. Tant que la liaison est coupée, personne ne joue, l'horloge s'arrête et l'écran ne dit pas « À toi ». Une liaison sans serveur ne se renoue qu'avec de nouveaux QR codes.
 - L'hôte fait autorité. Un hôte qui modifierait le code de son jeu pourrait tricher. Aux échecs tout est visible, donc rien n'est secret, mais ce mode est fait pour des amis, pas pour un classement.
 - Quiconque a le code peut lire la partie. Le premier arrivé prend la place, les suivants sont refusés.
 - Avec un code, une partie interrompue se reprend depuis l'accueil, page rechargée comprise. Avec deux QR codes, il faut refaire l'échange, mais la position est gardée tant que l'hôte n'a pas fermé le jeu.
