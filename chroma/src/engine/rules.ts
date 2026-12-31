@@ -118,7 +118,7 @@ function move(S: State, a: Act, r: Rng) {
   if (a.k === 'pick') { S.fam = a.f; S.n++; return; }
   S.risk = -1; const four = S.four; S.four = null;
   if (a.k === 'contest') { const q = four!.p, k = S.pen; if (four!.lie) { emit(S, { t: 'contest', p, q, k: take(S, q, k, r), f: 1 }); S.pen = 0; } else { emit(S, { t: 'contest', p, q, k: take(S, p, k + 2, r), f: 0 }); S.pen = 0; step(S); } return; }
-  if (a.k === 'pass') { S.said &= ~(1 << p); step(S); return; }
+  if (a.k === 'pass') { S.said &= ~(1 << p); S.n++; /* sans ce numéro, les autres téléphones croiraient n'avoir rien manqué */ step(S); return; }
   if (a.k === 'draw') {
     if (S.pen) { suffer(S, p, S.pen, r); step(S); return; } let k = 0; const h = S.hands[p], good = () => playable({ ...sit(S), only: h[h.length - 1] }, h, h[h.length - 1]);
     do { const g = take(S, p, 1, r); if (!g) break; k += g; } while (S.cfg.until && !good()); emit(S, { t: 'draw', p, k }); if (k && good()) { S.idle = 0; S.drew = true; S.dc = h[h.length - 1]; return; }

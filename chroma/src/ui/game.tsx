@@ -34,7 +34,7 @@ export function Game({ t, stage, net, home, style, rules, settings, invite }: { 
   const w = t.note && !over ? word(t.note.e) : null, sel = t.sel, ready = my && sel.length > 0 && playable(s, hand, sel[0]), more = ready && sel.length < echoes(s, hand, sel[0]).length;
   const risky = t.ask?.k === 'f' && P.cfg.four === 'bluff' && !P.pen && val(t.ask.c[0]) === 18 && !honest(s, hand);
   /* liaison coupée : on ne dit surtout pas « À toi » sur la foi d'un état peut-être dépassé */
-  const cut = !!net && !net.ok;
+  const cut = !!net && (!net.ok || !(t.hub?.sure ?? true));
   const status = t.lost >= 0 ? `${nm(t.lost)} n’est plus là` : P.ph !== 'jeu' ? '' : t.ask?.k === 'f' ? risky ? `Tu as encore ${FAMN[P.fam]} : on peut te contester` : 'Quelle famille ?' : t.mustPick ? 'Choisis la famille de départ' : t.ask?.k === 'q' ? 'Avec qui ?' : turn === me && !t.running ? cut ? '' : t.sent ? (t.sent > 900 ? 'Envoi…' : '') : (P.pen ? (P.four >= 0 ? `${P.ps[P.four].name} bluffe ? Tu peux contester` : t.ok.size ? `Riposte, ou pioche ${P.pen}` : `Pioche ${P.pen} cartes`) : more ? (P.cfg.echo && !P.cfg.pair ? 'Tu peux en poser plusieurs d’un coup' : 'Tu en as deux pareilles : une ou les deux ?') : !d.taught ? 'Touche une carte deux fois, ou glisse-la' : 'À toi') : t.quick ? 'Même carte que la pile : pose-la vite !' : t.running ? '' : `${P.ps[turn].name} joue`, chase = over || t.veil >= 0 ? null : t.chase;
   const said = (p: number) => P.said >> p & 1;
   return <main ref={box} className={'game' + (t.loupe ? ' loupe' : '') + (over ? ' bilan-on' : '') + (N > 5 ? ' serre' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={e => up(e, true)} style={{ '--av': geo.av + 'px' } as React.CSSProperties}>
