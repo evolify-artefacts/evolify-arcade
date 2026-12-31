@@ -1,11 +1,18 @@
 /* MIDNIGHT — l'état public en peu d'octets, et sa relecture méfiante chez l'invité. À seize joueurs, un message doit rester sous 4 Ko. */
-import { LOUP, type Loup } from './loup.ts'; import { type Cfg, type End, type Line, MAX, type Moon, MOONS, type Out, type Phase, type Player, type Pub, type Role, TOUS, type Secret, type Seen, type Winner } from './rules.ts';
+import { COLS, LAMPES } from '../content/shadows.ts'; import { LOUP, type Loup } from './loup.ts'; import { type Cfg, type End, type Line, MAX, type Moon, MOONS, type Out, type Phase, type Player, type Pub, type Role, TOUS, type Secret, type Seen, type Winner } from './rules.ts';
 const num = (x: unknown, d = 0) => Number.isFinite(x) ? x as number : d, int = (x: unknown, a: number, b: number, d: number) => Math.max(a, Math.min(b, Math.round(num(x, d)))), str = (x: unknown, n: number) => typeof x === 'string' ? x.slice(0, n) : '';
 const bits = (l: boolean[]) => l.reduce((a, b, i) => a + (b ? 2 ** i : 0), 0), un = (x: unknown, n: number) => { const v = num(x); return Array.from({ length: n }, (_, i) => Math.floor(v / 2 ** i) % 2 === 1); };
 const role = (c: unknown): Role | null => TOUS.includes(c as Role) ? c as Role : null, moon = (m: unknown): Moon | null => MOONS.includes(m as Moon) ? m as Moon : null;
 /** silhouette : cinq chiffres en base 36, voir content/shadows.ts */
 export const okAv = (a: unknown) => typeof a === 'string' && /^[0-9a-z]{5}$/.test(a) ? a : '00000';
 export const okPlayer = (p: any, id?: string): Player => ({ id: String(id ?? p?.id ?? '').slice(0, 10), name: String(p?.name || 'Quelqu’un').slice(0, 12), av: okAv(p?.av) });
+/** personne ne porte le nom ni la silhouette d'un autre à la même table : « Tom 2 », et une autre couleur de lampe */
+export function unique(p: Player, autres: Player[]): Player {
+  const N = new Set(autres.filter(x => x.id !== p.id).map(x => x.name.trim().toLowerCase())), V = new Set(autres.filter(x => x.id !== p.id).map(x => x.av)); let { name, av } = p;
+  for (let i = 2; N.has(name.trim().toLowerCase()); i++) name = p.name.trim().slice(0, 11 - String(i).length).trim() + ' ' + i;
+  for (let i = 1; V.has(av) && i < LAMPES.length * COLS.length; i++) av = p.av.slice(0, 2) + ((parseInt(p.av[2], 36) + Math.floor(i / LAMPES.length)) % COLS.length).toString(36) + p.av[3] + ((parseInt(p.av[4], 36) + i) % LAMPES.length).toString(36);
+  return { ...p, name, av };
+}
 export const packPs = (ps: Player[]) => ps.map(p => [p.id, p.name, p.av]), openPs = (l: unknown): Player[] => (Array.isArray(l) ? l : []).slice(0, MAX).map((p: any) => okPlayer({ id: p?.[0], name: p?.[1], av: p?.[2] }));
 export const packCfg = (c: Cfg) => [c.mode, c.inf, c.l, c.g, c.c, c.f, c.p, +c.calm, +c.show, +c.open, c.clock, +c.one, +c.moons, c.b && [c.b.w, c.b.a, c.b.e, c.b.o, c.b.n, c.b.i, c.b.cap, +c.b.voit, +c.b.soi, +c.b.deux, +c.b.entente, +c.b.compte, +c.b.blanc, +c.b.bis, c.b.risque]];
 const okLoup = (l: any): Loup | null => { if (!Array.isArray(l)) return null; const o = (i: number) => int(l[i], -1, 1, 0); return { w: o(0), a: o(1), e: o(2), o: o(3), n: o(4), i: o(5), cap: int(l[6], 0, 2, 1), voit: !!l[7], soi: !!l[8], deux: !!l[9], entente: !!l[10], compte: !!l[11], blanc: !!l[12], bis: !!l[13], risque: int(l[14], 0, 100, 20) }; };

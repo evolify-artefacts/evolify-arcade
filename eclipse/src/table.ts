@@ -1,10 +1,12 @@
 /* ECLIPSE — la table : relie une partie, la scène, les sons, le robot et la liaison à distance. L'interface ne fait que lire et demander. */
 import { Game, type Clock, type Saved, type Why } from './engine/game.ts'; import { type Position, type Rules, type Side, cleanRules, corners, flips, legal, name, pack, rocksOf, unpack } from './engine/reversi.ts'; import { choose, type Level } from './engine/bot.ts';
-import type { Stage } from './scene/stage.ts'; import { pair } from './scene/faces.ts'; import { board } from './scene/places.ts'; import { haptic, sound } from './audio/sound.ts'; import { store, type Prof } from './store.ts'; import type { Act, Link } from './net/link.ts';
+import type { Stage } from './scene/stage.ts'; import { pair } from './scene/faces.ts'; import { board } from './scene/places.ts'; import { AVATARS } from './content/avatars.ts'; import { haptic, sound } from './audio/sound.ts'; import { store, type Prof } from './store.ts'; import type { Act, Link } from './net/link.ts';
 export type Mode = 'local' | 'bot' | 'host' | 'guest' | 'revoir' | 'lecon';
 export interface Ask { k: 'nulle' | 'undo' | 'revanche'; by: Side }
 interface Wire { sid: string; s: Saved; run: boolean; a: Prof; b: Prof; hs: Side; ask: Ask | null; sc: [number, number, number] }
 const okProf = (p: any): Prof => ({ id: String(p?.id || '').slice(0, 24), name: String(p?.name || 'Joueur').slice(0, 16), av: /^[a-z0-9-]{2,20}$/.test(p?.av) ? p.av : 'lune' });
+/** deux téléphones neufs portent le même nom et le même astre : l'hôte distingue son invité, et l'invité reçoit le résultat */
+export const apart = (g: Prof, h: Prof): Prof => { const k = (s: string) => s.trim().toLocaleLowerCase('fr'), same = k(g.name) === k(h.name), i = AVATARS.findIndex(x => x.id === g.av); return { ...g, name: !same ? g.name : /^joueur 1$/i.test(g.name.trim()) ? 'Joueur 2' : `${g.name.trim().slice(0, 14)} 2`, av: g.av === h.av ? AVATARS[(i + 1) % AVATARS.length].id : g.av }; };
 export const sideName = (s: Side) => { const p = pair(store.d.look.pair); return s === 1 ? p.nuit : p.jour; };
 
 export class Table {
@@ -124,7 +126,7 @@ export class Table {
     const me = -this.hs as Side; if (a.k === 'mv') { const at = unpack(this.g.rules.n, String(a.m)); if (this.g.res || this.g.turn !== me || a.i !== this.g.moves.length || !this.g.legal.includes(at)) { this.sync(); return; } const el = this.g.since ? Date.now() - this.g.since : 0; if (this.seek !== null) { this.seek = null; this.fresh(); } this.apply(at, Math.max(el - 600, Math.min(el, +(a.ms as number) || 0))); this.sync(); }
     else if (a.k === 'ask' && (a.a === 'nulle' || a.a === 'undo' || a.a === 'revanche')) { if ((a.a === 'revanche') === !this.g.res) return; this.setAsk({ k: a.a, by: me }); } else if (a.k === 'rep' && this.ask && this.ask.by !== me && this.ask.k === a.a) this.settle(!!a.ok); else if (a.k === 'abandon') this.end(this.hs, 'abandon');
   }
-  setGuest(p: unknown) { if (this.mode !== 'host') return; const q = okProf(p), c = -this.hs as Side, o = this.prof(c); if (o.id === q.id && o.name === q.name && o.av === q.av) return; if (c === 1) this.a = q; else this.b = q; this.sync(); this.emit(); }
+  setGuest(p: unknown) { if (this.mode !== 'host') return; const c = -this.hs as Side, q = apart(okProf(p), this.prof(this.hs)), o = this.prof(c); if (o.id === q.id && o.name === q.name && o.av === q.av) return; if (c === 1) this.a = q; else this.b = q; this.sync(); this.emit(); }
   /** l'invité se cale sur l'état de l'hôte */
   follow(S: Wire) {
     if (!S?.s || typeof S.s.moves !== 'string') return; const fresh = S.sid !== this.sid; this.a = okProf(S.a); this.b = okProf(S.b); this.hs = S.hs === -1 ? -1 : 1; this.score = [+S.sc?.[0] || 0, +S.sc?.[1] || 0, +S.sc?.[2] || 0]; const had = this.ask?.k, mineAsk = this.ask?.by === this.side && !this.link?.pending ? this.ask.k : '', n0 = this.g.moves.length, r0 = !!this.g.res; this.ask = S.ask && ['nulle', 'undo', 'revanche'].includes(S.ask.k) ? { k: S.ask.k, by: S.ask.by === -1 ? -1 : 1 } : this.link?.pending && this.ask?.by === this.side ? this.ask : null; if (this.ask && this.ask.by !== this.side && had !== this.ask.k) { sound.join(); haptic.tap(12); }

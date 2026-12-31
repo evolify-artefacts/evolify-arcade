@@ -1,7 +1,10 @@
 /* BLUFF — l'état public en peu d'octets, et sa relecture méfiante chez l'invité. À huit, un message doit rester sous 4 Ko. */
-import { type Cfg, CLASSIC, MAX, norm, type Phase, type Player, type Pub, type Res } from './rules.ts'; import { okLook } from '../content/persos.ts';
+import { type Cfg, CLASSIC, MAX, norm, type Phase, type Player, type Pub, type Res } from './rules.ts'; import { COLORS, okLook } from '../content/persos.ts';
 const num = (x: unknown, d = 0) => Number.isFinite(x) ? x as number : d, int = (x: unknown, a: number, b: number, d: number) => Math.max(a, Math.min(b, Math.round(num(x, d)))), str = (x: unknown, n: number) => typeof x === 'string' ? x.slice(0, n) : '';
 export const okPlayer = (p: any, id?: string): Player => ({ id: String(id ?? p?.id ?? '').slice(0, 24), name: String(p?.name || 'Quelqu’un').slice(0, 12), ...okLook(p), ...(p?.bot ? { bot: true } : {}) });
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+/** deux téléphones peuvent arriver avec le même prénom ou le même gobelet : le dernier venu reçoit un numéro, et une autre couleur s'il le faut */
+export const distinct = (p: Player, others: Player[]): Player => { const no = new Set(others.map(o => plain(o.name))), q = { ...p }; for (let i = 2; no.has(plain(q.name)); i++) q.name = p.name.trim().slice(0, 11 - String(i).length).trimEnd() + ' ' + i; const co = new Set(others.filter(o => o.ch === p.ch).map(o => o.co)); if (co.has(p.co)) q.co = COLORS.find(c => !co.has(c.id))?.id || p.co; return q; };
 export const packPs = (ps: Player[]) => ps.map(p => [p.id, p.name, p.ch, p.co, p.ma, p.de, +!!p.bot]), openPs = (l: unknown): Player[] => (Array.isArray(l) ? l : []).slice(0, MAX).map((p: any) => okPlayer({ id: p?.[0], name: p?.[1], ch: p?.[2], co: p?.[3], ma: p?.[4], de: p?.[5], bot: p?.[6] }));
 const KC = Object.keys(CLASSIC) as (keyof Cfg)[];
 export const packCfg = (c: Cfg) => KC.map(k => +c[k]);

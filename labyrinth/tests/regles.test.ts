@@ -1,6 +1,6 @@
 /* les règles, leurs cas limites, et des parties entières au hasard */
 import test from 'node:test'; import assert from 'node:assert/strict'; import { apply, dist, legal, moves, platesOf, start, why, type Rules } from '../src/engine/maze.ts'; import { Game } from '../src/engine/game.ts'; import { choose } from '../src/engine/bot.ts';
-import { MODES, rulesFor } from '../src/store.ts';
+import { apart, MODES, okPlayer, rulesFor } from '../src/store.ts';
 const rng = (s: number) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const jeu = (m: string, r: Partial<Rules> = {}) => { const g = new Game(r); for (const a of m.split(' ').filter(Boolean)) assert.ok(g.play(a), 'refusé : ' + a + ' ' + why(g.now, a).no); return g; }, to = (g: Game) => moves(g.now).map(m => m.to).sort((a, b) => a - b);
 test('départ : chacun au milieu de son côté, à huit pas', () => { const s = start({}); assert.deepEqual(s.pos, [76, 4]); assert.equal(dist(s, 0), 8); assert.equal(dist(s, 1), 8); assert.deepEqual(s.left[0], { w: 10, k: 0, b: 0 }); });
@@ -34,3 +34,11 @@ test('on ne saute jamais deux coureurs à la fois', () => { const s = start({ p:
 test('sauts réglables : droit seulement, ou aucun', () => { const L = (j: 0 | 1 | 2, h: boolean) => { const s = start({ j }); s.pos = [40, 31]; if (h) s.wall[19] = 1; return moves(s, 0).map(m => m.to).sort((a, b) => a - b); }; assert.deepEqual(L(0, true), [30, 32, 39, 41, 49]); assert.deepEqual(L(1, true), [39, 41, 49]); assert.deepEqual(L(1, false), [22, 39, 41, 49]); assert.deepEqual(L(2, false), [39, 41, 49]); });
 test('avantage : les barrières en plus suivent le joueur, pas la place', () => { const c = { ...MODES[0].cfg, av: -3 }; assert.deepEqual(start(rulesFor(c, 2, ['a', 'b'], 'b')).left.map(l => l.w), [10, 13]); assert.deepEqual(start(rulesFor({ ...c, av: 1 }, 3, ['a', 'b', 'c'], 'b')).left.map(l => l.w), [8, 7, 8]); });
 for (const n of [5, 11, 13] as const) test('plateau de ' + n + ' : le robot finit', () => { const g = new Game({ n, w: n >> 1 }), R = rng(n); while (!g.over && g.mv.length < 260) assert.ok(g.play(choose(g.now, 1, 15, R))); assert.ok(g.over); });
+
+test('même coureur sur plusieurs téléphones : noms et couleurs différents, et stables', () => {
+  const j = (id: string, name = '') => okPlayer({ id, name, ch: 'dragon', co: 'rouge' }), a = j('a'), b = apart(j('b'), [a]), c = apart(j('c'), [a, b]);
+  assert.equal(b.name, a.name + ' 2'); assert.equal(c.name, a.name + ' 3'); assert.equal(new Set([a.co, b.co, c.co]).size, 3);
+  assert.deepEqual(apart(j('b'), [a, c]), b);
+  assert.deepEqual(apart(j('d', 'Léa'), []).name, 'Léa');
+  const long = apart(j('e', 'Maximilienne12'), [j('f', 'Maximilienne12')]); assert.ok(long.name.length <= 14 && long.name.endsWith(' 2'));
+});

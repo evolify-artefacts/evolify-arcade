@@ -1,5 +1,5 @@
 /* SIGNAL — régler une partie, et l'entraînement contre des robots */
-import { useState } from 'react'; import { type Cfg, okCfg } from '../engine/rules.ts'; import { MODES, pure, store } from '../store.ts'; import { Ava, Btn, Icon, Page, Seg, Switch, tap, useStore } from './kit.tsx'; import { PlayerSheet } from './players.tsx';
+import { useState } from 'react'; import { type Cfg, okCfg } from '../engine/rules.ts'; import { MODES, pure, named, store } from '../store.ts'; import { Ava, Btn, Icon, Page, Seg, Switch, tap, useStore } from './kit.tsx'; import { PlayerSheet } from './players.tsx';
 export { cfgText } from './texte.ts';
 export const setCfg = (o: Partial<Cfg>) => store.up({ cfg: { ...store.d.cfg, ...o } });
 const Val = ({ l, i, o }: { l: string; i: number; o: number[] }) => { const c = store.d.cfg; return <><h4>{l}</h4><Seg l={l} o={o.map(x => [x, String(x)] as [number, string])} v={c.pts[i]} on={v => setCfg({ pts: c.pts.map((p, k) => k === i ? v : p) as Cfg['pts'] })} /></>; };
@@ -28,7 +28,7 @@ export function Setup({ back, start }: { back: () => void; start: () => void }) 
   const d = useStore(), [who, setWho] = useState(false), me = store.prof(d.me);
   return <Page title="S’entraîner" back={back} foot={<Btn k="p big" on={start}>Distribuer</Btn>}>
     <p>Toi et un robot, contre les autres. Leurs visages bougent tout le temps : un seul geste compte.</p>
-    <button className="who" onClick={tap(() => setWho(true))}><Ava id={me.av} s={52} /><span><b>{me.name || 'Joueur'}</b><small>C’est toi. Touche pour changer.</small></span><Icon n="next" /></button>
+    <button className="who" onClick={tap(() => setWho(true))}><Ava id={me.av} s={52} /><span><b>{named(me).name}</b><small>C’est toi. Touche pour changer.</small></span><Icon n="next" /></button>
     <h2>Les robots</h2><Seg l="Force des robots" o={[[0, 'Tranquilles'], [1, 'Vifs'], [2, 'Redoutables']]} v={d.skill} on={v => store.up({ skill: v })} /><Seg l="Nombre de joueurs" o={[[4, '4 joueurs'], [6, '6 joueurs'], [8, '8 joueurs']]} v={d.solo} on={v => store.up({ solo: v })} />
     <h2>Le jeu</h2><Modes />
     {who && <PlayerSheet cur={d.me} title="Qui es-tu ?" taken={[]} pick={id => store.up({ me: id })} close={() => setWho(false)} />}</Page>;
