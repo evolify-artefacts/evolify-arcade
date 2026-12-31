@@ -120,7 +120,7 @@ export class Table {
   wire(): Wire { return { sid: this.sid, s: this.g.save(), run: !!this.g.since, w: this.w, b: this.b, hs: this.hs, ask: this.ask, sc: this.score }; }
   /** version courte pour l'envoi : la salle de Claude n'accepte que 4 Ko par personne. Les coups tiennent en 4 lettres, la promotion est en majuscule */
   brief() { const w = this.wire(); return { ...w, s: { ...w.s, spent: [], moves: shortMoves(w.s.moves) } }; }
-  sync() { if (this.mode === 'host') this.link?.set(this.brief()); }
+  sync() { if (this.mode === 'host') this.link?.set(() => this.brief()); }
   /** ordre reçu de l'invité : tout est revérifié ici */
   guestAct(a: Act) {
     const me = -this.hs as Side; if (a.k === 'mv') { if (this.g.res || this.g.turn !== me || a.i !== this.g.moves.length) { this.sync(); return; } const m = unpack(this.g.now, String(a.m)); if (!m) { this.sync(); return; } const el = this.g.since ? Date.now() - this.g.since : 0; if (this.seek !== null) { this.seek = null; this.reset(); } this.apply(m, false, Math.max(el - 600, Math.min(el, +(a.ms as number) || 0))); this.sync(); }
@@ -130,10 +130,10 @@ export class Table {
   /** l'invité se cale sur l'état de l'hôte */
   follow(raw: Wire | ReturnType<Table['brief']>) {
     if (!raw?.s || typeof raw.s.moves !== 'string') return; const S: Wire = { ...raw, s: { ...raw.s, moves: longMoves(raw.s.moves) } }; const fresh = S.sid !== this.sid, w = okProf(S.w), b = okProf(S.b); this.w = w; this.b = b; this.hs = S.hs === -1 ? -1 : 1; this.score = [+S.sc?.[0] || 0, +S.sc?.[1] || 0, +S.sc?.[2] || 0]; const hadAsk = this.ask?.k; this.ask = S.ask && ['nulle', 'undo', 'revanche'].includes(S.ask.k) ? { k: S.ask.k, by: S.ask.by === -1 ? -1 : 1 } : this.link?.pending && this.ask?.by === this.side ? this.ask : null; if (this.ask && this.ask.by !== this.side && hadAsk !== this.ask.k) { sound.join(); haptic.tap(12); }
-    const mine = this.g.moves.map(pack), want = S.s.moves; if (this.pend && (want.length > this.g.moves.length - 1 || !this.link?.pending)) this.pend = null; const ahead = this.pend && want.length === mine.length - 1 && want.every((x, i) => x === mine[i]);
+    const was = this.g.moves.length, mine = this.g.moves.map(pack), want = S.s.moves; if (this.pend && (want.length > this.g.moves.length - 1 || !this.link?.pending)) this.pend = null; const ahead = this.pend && want.length === mine.length - 1 && want.every((x, i) => x === mine[i]);
     if (fresh || (!ahead && !(want.length >= mine.length && mine.every((x, i) => x === want[i])))) { let g: Game; try { g = Game.load(S.s); } catch { return; } const first = fresh && !want.length; this.sid = S.sid; this.g = g; this.over = !!g.res; this.shown = this.over; this.seek = null; this.pend = null; if (fresh) this.manual = null; this.reset(); this.view(); if (first) { void this.st.arrive(); sound.start(); } }
     else if (!ahead) for (const x of want.slice(mine.length)) { const m = unpack(this.g.now, x); if (!m) break; if (this.seek !== null) { this.seek = null; this.reset(); } this.apply(m); }
-    if (!ahead) { this.g.left = [...S.s.left]; this.g.since = S.run && !this.g.res ? Date.now() : 0; if (S.s.res && !this.g.res) { this.g.res = S.s.res; this.g.since = 0; } if (this.g.res) this.finish(); } this.emit();
+    if (!ahead) { const now = Date.now(), on = S.run && !this.g.res, k = this.g.turn === 1 ? 0 : 1; this.g.left = [...S.s.left]; /* même coup en cours : on garde le début du tour, pour mesurer juste le temps de réflexion */ if (on && this.g.since && was === this.g.moves.length && !fresh) this.g.left[k] += now - this.g.since; else this.g.since = on ? now : 0; if (S.s.res && !this.g.res) { this.g.res = S.s.res; this.g.since = 0; } if (this.g.res) this.finish(); } this.emit();
   }
 
   /* ——— exercices ——— */

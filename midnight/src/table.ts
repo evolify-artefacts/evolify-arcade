@@ -31,7 +31,7 @@ export class Table {
   /** ordre reçu d'un invité : tout est relu ici, jamais cru sur parole */
   guestAct(id: string, a: any) {
     const S = this.S, p = this.P.ps.findIndex(x => x.id === id); if (!S || p < 0 || !a) return; if (a.k === 'step') { if (a.n === S.n && (['dawn', 'dusk'].includes(S.ph) || (S.ph === 'bell' && S.bell?.q !== -1))) this.step(); return; } if (a.k === 'again') { if (S.ph === 'end') this.again(); return; }
-    const q = Number.isInteger(a.q) ? a.q as number : -9, o: Act | null = a.k === 'seen' || a.k === 'ready' ? { k: a.k, p } : ['pick', 'gaze', 'vote', 'bell', 'bet'].includes(a.k) && q > -9 && q < (a.k === 'pick' && S.cfg.b ? 256 : S.ps.length) ? { k: a.k, p, q } : null; if (o && act(S, o)) this.commit(); else this.sync();
+    const q = Number.isInteger(a.q) ? a.q as number : -9, o: Act | null = a.k === 'seen' || a.k === 'ready' || a.k === 'use' ? { k: a.k, p } : ['pick', 'gaze', 'vote', 'bell', 'bet'].includes(a.k) && q > -9 && q < (a.k === 'pick' && S.cfg.b ? 256 : S.ps.length) ? { k: a.k, p, q } : null; if (o && act(S, o)) this.commit(); else this.sync();
   }
   /** l'invité se cale sur l'état de l'hôte */
   follow(P: Pub, mine: Secret | null, left: number) { if (this.dead) return; if (P.sid === this.P.sid && P.n < this.P.n) return; if (P.ph !== this.P.ph || P.night !== this.P.night || P.game !== this.P.game || P.round !== this.P.round || P.st !== this.P.st || P.el !== this.P.el || P.bell?.p !== this.P.bell?.p || P.bell?.k !== this.P.bell?.k || (P.cand?.length || 0) !== (this.P.cand?.length || 0)) this.sent = false; if (mine) { if (mine.q !== this.mine?.q) this.sent = false; this.mine = mine; } this.P = P; this.until = left > 0 ? now() + left : 0; this.finish(); this.emit(); }
@@ -53,7 +53,8 @@ export class Table {
   }
   /** un souffleur attend encore l'accord des siens */
   get split() { const S = this.S; return !!S && nightReady(S) === 'split' && this.me >= 0 && blows(S, this.me); }
-  wire(): Wire { return { P: packPub(this.P), ps: packPs(this.P.ps), on: this.on, host: this.meId, uni: this.uni, left: this.until ? Math.max(1, Math.round(this.until - now())) : 0 }; }
+  wire(): Wire { return { P: packPub(this.P), ps: packPs(this.P.ps), on: this.on, host: this.meId, uni: this.uni, left: this.left() }; }
+  /** millisecondes restantes, 0 sans compte à rebours */ left() { return this.until ? Math.max(1, Math.round(this.until - now())) : 0; }
   sync() { if (this.mode !== 'host' || !this.hub || !this.S) return; this.hub.set(this.wire(), new Map(this.S.ph !== 'end' ? this.P.ps.flatMap((p, i) => p.id === this.meId ? [] : [[p.id, this.part(i)!] as [string, Secret]]) : [])); }
   keep() { if (!this.S) return; if (this.mode === 'passe') store.up({ resume: this.S.ph === 'end' ? null : { S: structuredClone(this.S) } }); this.onKeep?.(); }
   private finish() {

@@ -14,13 +14,14 @@ export class Link {
   attach(p: Peer) { const o = this.p2p; this.p2p = p; if (o && o !== p) o.close(); this.net(); this.push(); }
   incoming(m: any) { this.got(m, true); }
   net() { this.direct = !!this.p2p?.up(); this.h.net((this.bus?.up() || 0) + (this.direct ? 1 : 0), this.direct); if (this.direct || this.bus?.up()) this.soon(); }
+  /** état à diffuser ; une fonction est relue à chaque envoi, pour que rien ne vieillisse (une pendule, par exemple) */
   set(S: unknown) { this.S = S; this.soon(); }
   act(a: Omit<Act, 'id'> & { k: string }) { this.A = { ...a, id: rid() } as Act; this.push(); return this.A.id; }
   setProf(p: unknown) { this.me.prof = p; this.soon(); }
   private soon() { if (!this.timer) this.timer = window.setTimeout(() => { this.timer = 0; this.push(); }, 20); }
   private push(bye = false) {
     if (this.closed && !bye) return; const m: any = { r: this.role === 'host' ? 'h' : 'g', f: this.f, e: this.e, n: ++this.n, bye: bye ? 1 : undefined };
-    if (this.role === 'host') Object.assign(m, { S: this.S, gid: this.gid, ack: this.ack, ro: this.offer || undefined }); else Object.assign(m, { id: this.me.id, prof: this.me.prof, act: this.A || undefined, ra: this.ans || undefined, rf: this.ansFor || undefined });
+    if (this.role === 'host') Object.assign(m, { S: typeof this.S === 'function' ? this.S() : this.S, gid: this.gid, ack: this.ack, ro: this.offer || undefined }); else Object.assign(m, { id: this.me.id, prof: this.me.prof, act: this.A || undefined, ra: this.ans || undefined, rf: this.ansFor || undefined });
     if (this.p2p?.up()) this.p2p.send(m); this.bus?.send(m);
   }
   private beat() { if (this.closed) return; if (this.bus || this.p2p?.up()) this.push(); if (this.alive && Date.now() - this.lastIn > 9000) { this.alive = false; this.h.peer(false); } }

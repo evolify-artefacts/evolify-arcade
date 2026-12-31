@@ -1,5 +1,5 @@
 /* MIDNIGHT — les mots de chaque univers : rôles, gestes de la nuit, narration. {n} : un prénom, {l} : plusieurs. */
-import type { Job, Moon, Role } from '../engine/rules.ts'; import { DITS, DITS_LG } from './conteur.ts';
+import type { Job, Moon, Role } from '../engine/rules.ts'; import { DITS, DITS_LG } from './conteur.ts'; import { CAPITAINE, le, Le, LOUPS, nom, NOMS, un } from './noms.ts';
 export interface RoleText { n: string; /** avec son article */ a: string; d: string }
 export interface World {
   lieu: string; pitch: string; camp: { v: string; s: string }; r: Partial<Record<Role, RoleText>> & Record<'v' | 's', RoleText>; ask: Partial<Record<Job, string>>; calm: string;
@@ -100,34 +100,60 @@ const W: Record<string, World> = {
 };
 /* ——— le Loup-Garou, avec ses mots d'origine : les univers ne changent que le décor et la musique ——— */
 const L: Omit<World, 'lieu'> = {
-  pitch: 'Le Loup-Garou, sans maître du jeu.', camp: { v: 'Le village', s: 'Les Loups-garous' },
-  r: {
-    s: { n: 'Loup-garou', a: 'un Loup-garou', d: 'Chaque nuit, avec les autres loups, dévore quelqu’un du village. Le jour, fais-toi passer pour un villageois.' },
-    v: { n: 'Villageois', a: 'un simple Villageois', d: 'Pas de pouvoir. Ta force, c’est ta parole, ton flair et ton vote.' },
-    l: { n: 'Voyante', a: 'la Voyante', d: 'Chaque nuit, désigne quelqu’un et découvre sa carte. Aide le village sans te faire repérer.' },
-    w: { n: 'Sorcière', a: 'la Sorcière', d: 'Chaque nuit, tu apprends qui a été dévoré. Tu as deux potions pour toute la partie : une pour guérir, une pour tuer.' },
-    c: { n: 'Chasseur', a: 'le Chasseur', d: 'Si tu meurs, de nuit comme de jour, tu tires aussitôt sur quelqu’un, qui meurt aussi.' },
-    a: { n: 'Cupidon', a: 'Cupidon', d: 'La première nuit, désigne deux amoureux. Tu peux te choisir. Si l’un meurt, l’autre meurt de chagrin.' },
-    e: { n: 'Petite Fille', a: 'la Petite Fille', d: 'Pendant le tour des loups, tu peux entrouvrir les yeux. S’ils te surprennent, tu meurs à la place de leur victime.' },
-    o: { n: 'Voleur', a: 'le Voleur', d: 'La première nuit, regarde les deux cartes du milieu et prends l’une d’elles si tu veux. Entre deux Loups-garous, tu dois choisir.' },
-    g: { n: 'Salvateur', a: 'le Salvateur', d: 'Chaque nuit, protège quelqu’un des loups, toi compris. Jamais deux nuits de suite la même personne.' },
-    n: { n: 'Ancien', a: 'l’Ancien', d: 'Tu survis à la première attaque des loups. Si c’est le village qui te tue, tous les villageois perdent leurs pouvoirs.' },
-    i: { n: 'Idiot du village', a: 'l’Idiot du village', d: 'Si le vote te désigne, le village reconnaît son idiot et t’épargne. Tu restes, mais tu ne votes plus.' },
-  },
-  ask: { b: 'Qui dévorer ? Mettez-vous d’accord.', l: 'De qui veux-tu voir la carte ?', g: 'Qui protéger cette nuit ?', w: 'Tu dors. Touche n’importe quelle fenêtre : ainsi, personne ne devine ton rôle.', o: 'Voici les deux cartes du milieu.', a: 'Désigne deux amoureux.', e: 'Touche ta fenêtre pour entrouvrir les yeux et entrevoir deux personnes, dont un loup. Touche-en une autre pour dormir.', p: '', z: '' }, calm: 'Reconnaissez-vous. Personne n’est dévoré cette nuit.',
+  pitch: 'Le Loup-Garou, sans maître du jeu.', camp: { v: 'Le village', s: 'Les ' + LOUPS },
+  r: Object.fromEntries((Object.entries({
+    s: 'Chaque nuit, avec les autres loups, dévore quelqu’un du village. Le jour, fais-toi passer pour un innocent.',
+    v: 'Pas de pouvoir. Ta force, c’est ta parole, ton flair et ton vote.',
+    l: 'Chaque nuit, désigne quelqu’un et découvre sa carte. Aide le village sans te faire repérer.',
+    w: 'Chaque nuit, tu apprends qui a été dévoré. Tu as deux potions pour toute la partie : une pour guérir, une pour tuer.',
+    c: 'Si tu meurs, de nuit comme de jour, tu tires aussitôt sur quelqu’un, qui meurt aussi.',
+    a: 'La première nuit, désigne deux amoureux. Tu peux te choisir. Si l’un meurt, l’autre meurt de chagrin.',
+    e: 'Pendant le tour des loups, tu peux entrouvrir les yeux. S’ils te surprennent, tu meurs à la place de leur victime.',
+    o: 'La première nuit, regarde les deux cartes du milieu et prends l’une d’elles si tu veux. Entre deux loups, tu dois choisir.',
+    g: 'Chaque nuit, protège quelqu’un des loups, toi compris. Jamais deux nuits de suite la même personne.',
+    n: 'Tu survis à la première attaque des loups. Si c’est le village qui te tue, tous les villageois perdent leurs pouvoirs.',
+    i: 'Si le vote te désigne, le village reconnaît son idiot et t’épargne. Tu restes, mais tu ne votes plus.',
+    b: 'Si le vote finit à égalité, c’est toi qui es éliminé à la place des autres. Tu choisis alors qui ne votera pas le lendemain.',
+    j: 'Chaque nuit, charme deux personnes. Tu gagnes seul dès que tous les autres vivants sont sous ton charme.',
+    r: 'Chaque nuit, flaire quelqu’un et ses deux voisins de table. Tu apprends s’il y a un loup parmi eux. S’il n’y en a pas, tu perds ton flair.',
+    k: 'Chaque nuit, tu peux accuser quelqu’un. Le lendemain, cette personne part avec deux voix contre elle.',
+    h: 'La première nuit, choisis un modèle. S’il meurt, tu deviens loup. Tant qu’il vit, tu es avec le village.',
+    d: 'La première nuit, choisis ton camp en secret : le village, ou les loups.',
+    m: 'Chaque matin, ton ours grogne si un loup est assis juste à côté de toi. Tout le monde l’entend.',
+    t: 'Si les loups te dévorent, ta lame rouillée tue un loup la nuit suivante : le premier assis après toi.',
+    u: 'Une seule fois, tu peux exiger en secret un second vote le même jour.',
+    x: 'Le jour, décide en secret de remplacer la prochaine personne éliminée par le vote : tu prends sa carte et son rôle. Impossible si tu es en couple.',
+    y: 'Vous êtes deux et vous vous connaissez. Tu peux faire confiance à l’autre.',
+    z: 'Vous êtes trois et vous vous connaissez. Tu peux faire confiance aux deux autres.',
+    V: 'Ta carte montre un villageois des deux côtés : tout le monde sait que tu n’es pas un loup.',
+    q: 'Tu gagnes seul si tu meurs la première nuit ou au premier vote. Après, tu joues avec le village.',
+    X: 'La table est coupée en deux moitiés. Tu gagnes seul quand tout le monde est mort dans l’autre moitié que la tienne.',
+    G: 'Tu chasses avec les loups. Tant qu’aucun loup n’est mort, tu dévores ensuite une seconde personne, à toi tout seul.',
+    I: 'Tu chasses avec les loups. Une seule fois, tu peux épargner leur victime : elle devient un loup, en secret.',
+    B: 'Tu chasses avec les loups, mais tu gagnes seul, en dernier survivant. Une nuit sur deux, tu peux dévorer un des loups.',
+    N: 'Chaque nuit, tu marches en dormant jusque chez quelqu’un. Tu apprends si cette personne était debout, comme les loups et ceux qui agissent en même temps qu’eux.',
+    F: 'Si tu meurs, tu montres à tout le village la carte de quelqu’un, qui reste en vie.',
+    H: 'Tu chasses avec les loups. Ensuite, tu envoies la brume chez quelqu’un : son pouvoir ne marchera pas la nuit suivante.',
+  }) as [keyof typeof NOMS, string][]).map(([k, d]) => [k, { n: nom(k), a: un(k), d }])) as unknown as World['r'],
+  ask: { b: 'Qui dévorer ? Mettez-vous d’accord.', l: 'De qui veux-tu voir la carte ?', g: 'Qui protéger cette nuit ?', w: 'Tu dors. Touche n’importe quelle fenêtre : ainsi, personne ne devine ton rôle.', o: 'Voici les deux cartes du milieu.', a: 'Désigne deux amoureux.', h: 'Qui est ton modèle ?', d: 'Choisis ton camp. Personne ne le saura.', r: 'Qui flairer, avec ses deux voisins ?', k: 'Qui accuser ? Ta propre fenêtre : personne.', N: 'Chez qui marches-tu cette nuit ?', G: 'Tu as encore faim. Qui dévorer, à toi tout seul ?', I: 'Épargner la victime et en faire un loup ? Une seule fois dans la partie.', B: 'Quel loup dévorer ? Tu peux aussi laisser passer cette nuit.', H: 'Chez qui envoyer la brume ? Son pouvoir ne marchera pas la nuit prochaine.', j: 'Joue ta mélodie à deux personnes.', e: 'Touche ta fenêtre pour entrouvrir les yeux et entrevoir deux personnes, dont un loup. Touche-en une autre pour dormir.', p: '', z: '' }, calm: 'Reconnaissez-vous. Personne n’est dévoré cette nuit.',
   say: {
     deal: ['Le village s’endort bientôt. Chacun regarde sa carte en secret.', 'Approchez, et tendez l’oreille. Il y a des loups dans ce village. Regardez votre carte, et n’en dites rien.', 'Il était une fois un village où l’on ne dormait plus. Chacun découvre sa carte, en secret.'], night: ['La nuit tombe, le village s’endort.', 'Les volets se ferment. Quelque chose gratte à la porte.', 'La lune se lève. Un hurlement, au loin.', 'Le village dort. Pas tout le monde.', 'Le vent tombe d’un coup. Même les chiens se taisent.', 'On souffle les bougies, on pousse les verrous. Trop tard, peut-être.', 'Minuit sonne au clocher. Des pas s’approchent, sans se presser.', 'Encore une nuit. Et quelque part, une faim qui se réveille.'], dead: ['Le village se réveille sans {n}.', 'Ce matin, {n} ne se réveille pas.', 'On a retrouvé des griffures chez {n}.'], none: ['Le village se réveille, et personne n’est mort cette nuit.', 'Le coq chante. On se compte, et personne ne manque.', 'Des traces de pattes partout, mais tout le monde est là.'], held: [''], calmN: ['Personne n’est mort cette nuit, mais les loups se connaissent.'], talk: '',
-    day: ['Qui sont les Loups-garous ? À vous de parler.', 'Le village se réunit. Accusez, défendez-vous.', 'Tout le monde sur la place. Quelqu’un ment, et il ment bien.', 'Regardez-vous dans les yeux. Lequel d’entre vous a mal dormi ?', 'Le soleil est haut, les langues se délient. Qui commence ?'], vote: ['Le village vote. Qui éliminer ?', 'Assez parlé. Le village doit choisir.', 'L’heure du vote a sonné. Ne vous trompez pas.'], tie: ['Égalité entre {l}. On revote.'], retie: ['Encore une égalité. Personne n’est éliminé.'], nobody: ['Le village n’élimine personne.'], outS: ['Bien vu : {n} était un Loup-garou.', 'Le village tenait un loup. C’était {n}.'], outV: ['{n} était du village. Terrible erreur.', 'Ce n’était pas un loup. Adieu, {n}.'], outP: [''], outX: ['Le village élimine {n}. Sa carte reste cachée.'], bell: ['{n} était le Chasseur. Son fusil est encore chargé.'], bellHit: ['Le coup part. {n} s’effondre.'], bellNo: ['Le fusil se tait. Personne d’autre ne meurt.'],
-    winV: ['Le dernier loup est mort. Le village a gagné.', 'Plus un hurlement dans la nuit. Le village peut enfin dormir.'], winS: ['Il n’y a plus de villageois. Les Loups-garous ont gagné.', 'Le village est vide. Les Loups-garous ont mangé tout le monde.'], win0: ['Tout le monde est mort. Personne ne gagne.'], winP: [''],
+    day: [`Qui sont les ${LOUPS} ? À vous de parler.`, 'Le village se réunit. Accusez, défendez-vous.', 'Tout le monde sur la place. Quelqu’un ment, et il ment bien.', 'Regardez-vous dans les yeux. Lequel d’entre vous a mal dormi ?', 'Le soleil est haut, les langues se délient. Qui commence ?'], vote: ['Le village vote. Qui éliminer ?', 'Assez parlé. Le village doit choisir.', 'L’heure du vote a sonné. Ne vous trompez pas.'], tie: ['Égalité entre {l}. On revote.'], retie: ['Encore une égalité. Personne n’est éliminé.'], nobody: ['Le village n’élimine personne.'], outS: [`Bien vu : {n} était ${un('s')}.`, 'Le village tenait un loup. C’était {n}.'], outV: ['{n} était du village. Terrible erreur.', 'Ce n’était pas un loup. Adieu, {n}.'], outP: [''], outX: ['Le village élimine {n}. Sa carte reste cachée.'], bell: [`{n} était ${le('c')}. Son fusil est encore chargé.`], bellHit: ['Le coup part. {n} s’effondre.'], bellNo: ['Le fusil se tait. Personne d’autre ne meurt.'],
+    winV: ['Le dernier loup est mort. Le village a gagné.', 'Plus un hurlement dans la nuit. Le village peut enfin dormir.'], winS: [`Il n’y a plus de villageois. Les ${LOUPS} ont gagné.`, `Le village est vide. Les ${LOUPS} ont mangé tout le monde.`], win0: ['Tout le monde est mort. Personne ne gagne.'], winP: [''],
   },
 };
 /** ce qui n'existe qu'au Loup-Garou */
+const ouvre = (r: keyof typeof NOMS) => `${nom(r)}, ouvre les yeux.`, ferme = (r: keyof typeof NOMS) => `${nom(r)}, referme les yeux.`, APPELS = ['o', 'a', 'h', 'd', 'l', 'g', 'r', 'k', 'N', 'I', 'G', 'B', 'H', 'j', 'w'] as const;
 export const LG = {
-  loups: 'Le village dort. Les loups sortent.', sorciere: 'La Sorcière ouvre ses volets.', essai: 'La nuit tombe sur le village. Fermez les yeux, je m’occupe du reste.',
-  el: ['Le village choisit son Capitaine. Sa voix comptera double.'], elTie: ['Égalité entre {l}. On revote.'], cap: ['{n} devient Capitaine. Sa voix compte double.'], capSort: ['Le sort désigne {n}. Sa voix compte double.'], heir: ['{n} était Capitaine. À qui passe l’écharpe ?'], judge: ['Égalité entre {l}. Au Capitaine de trancher.'], verdict: ['{n}, c’est à toi de trancher.'], idiot: ['{n} est l’Idiot du village ! On lui pardonne, mais ce vote était le dernier.'], sad: ['{n} meurt de chagrin.'], winA: ['Il ne reste que deux amoureux, un loup et une proie. L’amour a gagné.'], nopow: 'Le village a tué l’Ancien : plus personne n’a de pouvoir, sauf les loups.',
-  winC: 'Les loups sont aussi nombreux que les autres. Les Loups-garous ont gagné.',
+  loups: 'Le village dort. Les loups sortent.', tard: 'La nuit n’est pas finie. Quelqu’un rôde encore.', sorciere: `${Le('w')} ouvre ses volets.`, essai: 'La nuit tombe sur le village. Fermez les yeux, je m’occupe du reste.',
+  el: [`Le village choisit son ${CAPITAINE}. Sa voix comptera double.`], elTie: ['Égalité entre {l}. On revote.'], cap: [`{n} devient ${CAPITAINE}. Sa voix compte double.`], capSort: ['Le sort désigne {n}. Sa voix compte double.'], heir: [`{n} était ${CAPITAINE}. À qui passe l’écharpe ?`], judge: [`Égalité entre {l}. Au ${CAPITAINE} de trancher.`], verdict: ['{n}, c’est à toi de trancher.'], idiot: [`{n} est ${le('i')} ! On lui pardonne, mais ce vote était le dernier.`], sad: ['{n} meurt de chagrin.'], winA: ['Il ne reste que deux amoureux, un loup et une proie. L’amour a gagné.'], nopow: `Le village a tué ${le('n')} : plus personne n’a de pouvoir, sauf les loups.`,
+  winC: `Les loups sont aussi nombreux que les autres. Les ${LOUPS} ont gagné.`,
+  /* extensions et cartes maison */
+  ours: ['L’ours grogne ! Un loup est assis juste à côté de son maître.'], oursNon: 'L’ours ne dit rien ce matin.', corb: ['{n} trouve une plume noire à sa porte. Deux voix sont déjà contre cette fenêtre.'], bouc: [`Égalité. {n} est ${le('b')} et paie pour tout le monde.`], boucBell: ['{n} choisit qui ne votera pas demain.'], prive: ['{n} ne votera pas demain.'],
+  juge: [`${Le('u')} exige un second vote, tout de suite.`], double: ['Double lune : le village vote une seconde fois.'], serv: [`${Le('x')} prend la carte de {n} et joue à sa place.`], foss: [`{n} était ${le('F')}. Quelle carte sort de terre ?`], fossHit: ['La carte de {n} est sortie de terre.'],
+  winJ: `Tout le village danse au son de la flûte. ${Le('j')} a gagné.`, winB: `Il ne reste personne d’autre. ${Le('B')} a gagné.`, winQ: `${Le('q')} voulait partir en premier, et c’est fait. ${Le('q')} a gagné.`, winX: `L’autre moitié de la table est vide. ${Le('X')} a gagné.`,
   /** la voix du maître du jeu, quand le téléphone est au centre et que tout le monde ferme les yeux */
-  dodo: 'La nuit tombe. Tout le monde ferme les yeux.', debout: { o: 'Voleur, ouvre les yeux.', a: 'Cupidon, ouvre les yeux.', l: 'Voyante, ouvre les yeux.', g: 'Salvateur, ouvre les yeux.', s: 'Loups-garous, ouvrez les yeux.', w: 'Sorcière, ouvre les yeux.' } as Record<string, string>, couche: { o: 'Voleur, referme les yeux.', a: 'Cupidon, referme les yeux.', l: 'Voyante, referme les yeux.', g: 'Salvateur, referme les yeux.', s: 'Loups-garous, refermez les yeux.', w: 'Sorcière, referme les yeux.' } as Record<string, string>, relis: 'Tout le monde ouvre les yeux. Faites passer le téléphone : chacun regarde si l’amour l’a touché.',
+  dodo: 'La nuit tombe. Tout le monde ferme les yeux.', debout: { ...Object.fromEntries(APPELS.map(r => [r, ouvre(r)])), s: `${LOUPS}, ouvrez les yeux.` } as Record<string, string>, couche: { ...Object.fromEntries(APPELS.map(r => [r, ferme(r)])), s: `${LOUPS}, refermez les yeux.` } as Record<string, string>, relis: 'Tout le monde ouvre les yeux. Faites passer le téléphone : chacun regarde si l’amour l’a touché.',
 };
 export const world = (id: string): World => W[id] || W.village;
 /** les mots de la partie : ceux du Loup-Garou pour le jeu de base, ceux de l'univers pour les variantes */
@@ -136,6 +162,9 @@ export const mots = (id: string, base: boolean): World => base ? { lieu: world(i
 export const LUNES: Record<Moon, { n: string; d: string }> = {
   rousse: { n: 'Lune rousse', d: 'Les infiltrés éteignent deux personnes.' }, noire: { n: 'Lune noire', d: 'Aucun pouvoir ne marche, sauf celui des infiltrés.' }, pleine: { n: 'Pleine lune', d: 'Il fait trop clair : personne ne s’éteint.' }, voilee: { n: 'Lune voilée', d: 'Le rôle de la personne éteinte reste caché jusqu’à la nuit suivante.' }, double: { n: 'Double lune', d: 'Deux votes le lendemain au lieu d’un.' }, orage: { n: 'Lune d’orage', d: 'Le lendemain, une minute pour débattre, pas plus.' },
 };
+/** les mêmes lunes au Loup-Garou, avec ses mots ; la lune rousse n'y vient pas */
+const LUNESL: typeof LUNES = { ...LUNES, noire: { n: 'Lune noire', d: 'Aucun pouvoir de la nuit ne marche, sauf celui des loups.' }, pleine: { n: 'Pleine lune', d: 'Il fait trop clair : les loups ne dévorent personne.' }, voilee: { n: 'Lune voilée', d: 'La carte des morts reste cachée jusqu’à la nuit suivante.' } };
+export const lune = (m: Moon, base: boolean) => (base ? LUNESL : LUNES)[m];
 const VOY = /^[aeiouyhàâäéèêëîïôöùûü]/i;
 /** met le prénom dans la phrase, avec l'élision : « la lampe d’Inès » */
 export const fill = (s: string, n = '', l = '') => { const t = rempli(s, n, l); if (t !== s) { if (MODELE.size > 60) MODELE.clear(); MODELE.set(t, s); } return t; };

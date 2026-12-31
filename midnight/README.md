@@ -12,6 +12,19 @@ C'est le mode par défaut, avec les règles d'origine (`src/engine/loup.ts`).
 - **Jour** : cartes des morts montrées, Capitaine élu le premier matin (voix double, tranche les égalités, nomme son successeur), débat, vote.
 - **Fin** : le village gagne au dernier loup mort, les loups au dernier villageois mort, un couple loup et village s'il reste seul.
 
+**Toutes les cartes se choisissent directement**, sans changer de mode : une carte touchée entre dans la partie, touchée encore elle en sort. Sans rien toucher, la composition reste celle d'origine.
+
+- Origine : Voyante, Sorcière, Chasseur, Cupidon, Petite Fille, Voleur.
+- Extensions : Salvateur, Ancien, Idiot du village, Bouc émissaire, Joueur de flûte, Renard, Corbeau, Enfant sauvage, Chien-loup, Montreur d'ours, Chevalier à l'épée rouillée, Juge bègue, Servante dévouée, Deux Sœurs, Trois Frères, Villageois-Villageois, Ange, Abominable sectaire, Grand méchant loup, Infect père des loups, Loup blanc.
+- Cartes maison, inventées pour Midnight et rangées à part : Somnambule, Fossoyeur, Loup des brumes.
+- En option : une lune différente chaque nuit.
+
+Absents : Comédien, Gitane, Pyromane et les bâtiments du village.
+
+**Changer un nom de carte** : tout est dans `src/content/noms.ts`, conteur compris. Refaire ensuite les phrases enregistrées (`outils/voix`) ; une phrase sans enregistrement est dite par la voix de l'appareil, jamais avec l'ancien nom.
+
+Équilibre de chaque carte, en simulation : `node outils/test.mjs cartes` (`CARTES=r,GI N=10,12`).
+
 Tout se règle : nombre de loups, présence de chaque carte, première nuit calme, accord des loups, carte exacte pour la Voyante, potions de la Sorcière, risque de la Petite Fille, Capitaine élu, tiré au sort ou absent, cartes des morts, votes à découvert, vote blanc, second vote, victoire des loups à égalité de nombre, temps de débat. « Revenir aux règles d'origine » remet tout en place.
 
 Ce que l'écran oblige à adapter, et rien d'autre : chacun sur son téléphone, tout le monde touche l'écran la nuit pour que rien ne se devine, et la Petite Fille entrevoit deux personnes, dont un loup. Avec un seul téléphone posé au centre, on ferme les yeux et la voix de l'appareil appelle les rôles.

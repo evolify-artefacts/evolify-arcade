@@ -1,13 +1,17 @@
 /* MIDNIGHT — les règles, sans écran ni réseau. L'état complet (State) ne quitte jamais le téléphone de l'hôte :
    les autres reçoivent la vue publique (pub) et, chacun, son secret (secret). Le jeu de base, le Loup-Garou classique, a ses règles dans loup.ts (cfg.b). */
-import { bellL, canL, canVote, closeL, countL, distribue, duskL, type Etat, gagne, jobL, leaveL, type Loup, lu, nextL, nightL, pickL, readyL, sac, secretL, vide, votants, winL } from './loup.ts';
+import { bellL, canL, canVote, closeL, countL, distribue, duskL, type Etat, gagne, jobL, leaveL, type Loup, LOUP, lu, nextL, nightL, pickL, readyL, sac, secretL, use, vide, votants, winL } from './loup.ts';
 
 /** v voisin, c sonneur (communauté) ; l veilleuse (enquête) ; g verrier (protection) ; s souffleur (infiltré) ; f fumiste (infiltré qui manipule) ; p papillon (neutre).
     Au Loup-Garou : v villageois, s loup-garou, l voyante, c chasseur, g salvateur, w sorcière, a cupidon, e petite fille, o voleur, n ancien, i idiot du village */
-export type Role = 'v' | 'c' | 'l' | 'g' | 's' | 'f' | 'p' | 'w' | 'a' | 'e' | 'o' | 'n' | 'i';
+export type Role = 'v' | 'c' | 'l' | 'g' | 's' | 'f' | 'p' | 'w' | 'a' | 'e' | 'o' | 'n' | 'i'
+  /* extensions : renard, corbeau, joueur de flûte, enfant sauvage, chien-loup, montreur d'ours, chevalier, bouc émissaire, ange, juge, servante, deux sœurs, trois frères, villageois reconnu, grand méchant loup, père des loups, loup blanc, sectaire */
+  | 'r' | 'k' | 'j' | 'h' | 'd' | 'm' | 't' | 'b' | 'q' | 'u' | 'x' | 'y' | 'z' | 'V' | 'G' | 'I' | 'B' | 'X'
+  /* inventées pour Midnight : somnambule, fossoyeur, loup des brumes */ | 'N' | 'F' | 'H';
 export type Camp = 'v' | 's' | 'n';
-export const ROLES: Role[] = ['v', 'l', 'g', 'c', 's', 'f', 'p'], TOUS: Role[] = ['s', 'v', 'l', 'w', 'c', 'a', 'e', 'o', 'g', 'n', 'i', 'f', 'p'];
-export const campOf = (r: Role): Camp => r === 's' || r === 'f' ? 's' : r === 'p' ? 'n' : 'v';
+export const ROLES: Role[] = ['v', 'l', 'g', 'c', 's', 'f', 'p'], TOUS: Role[] = ['s', 'v', 'l', 'w', 'c', 'a', 'e', 'o', 'g', 'n', 'i', 'G', 'I', 'H', 'B', 'r', 'k', 'h', 'd', 'm', 't', 'u', 'x', 'b', 'y', 'z', 'V', 'j', 'q', 'X', 'N', 'F', 'f', 'p'];
+/** les cartes des loups, Loup blanc compris : c'est ce que voient la Voyante, le Renard et l'ours */ export const estLoup = (r: Role) => 'sGIHB'.includes(r);
+export const campOf = (r: Role): Camp => 'sfGIH'.includes(r) ? 's' : 'pjBX'.includes(r) ? 'n' : 'v';
 export interface Player { id: string; name: string; av: string }
 /** lunes du mode Éphéméride */
 export type Moon = 'rousse' | 'noire' | 'pleine' | 'voilee' | 'double' | 'orage';
@@ -28,18 +32,19 @@ export const CLASSIC: Cfg = { mode: 'classique', inf: -1, l: -1, g: -1, c: -1, f
 export const MAX = 16, min = (c: { one: boolean }) => c.one ? 4 : 5;
 /** vote « Personne » */ export const NOBODY = -2;
 export type Phase = 'deal' | 'night' | 'dawn' | 'bell' | 'day' | 'vote' | 'dusk' | 'end';
-export type Winner = Camp | '0' | 'a';
+export type Winner = Camp | '0' | 'a' | /** flûte, loup blanc, ange, sectaire : seuls contre tous */ 'j' | 'B' | 'q' | 'X';
 /** indice de la Nuit blanche : combien d'infiltrés parmi ces personnes */
 export interface Clue { q: number[]; n: number }
 /** ce qu'a vu la Veilleuse : 1 infiltré, 0 non, -1 la fumée l'en a empêchée */
 export type Seen = [night: number, q: number, r: -1 | 0 | 1, /** la carte exacte */ c?: Role];
 export interface News { dead: number[]; /** on a soufflé, mais une lampe a tenu */ held: boolean; /** la fenêtre la plus regardée par ceux qui ne sortent pas */ talk: number }
-export interface Out { p: number; votes: number[] | null; tally: number[]; tie: number[]; none: number; /** premier tour à égalité */ again: boolean }
+export interface Out { p: number; votes: number[] | null; tally: number[]; tie: number[]; none: number; /** premier tour à égalité */ again: boolean; /** c'est le Bouc émissaire qui paie pour l'égalité */ bouc?: boolean; /** la Servante a pris la carte de la personne désignée */ serv?: boolean }
 /** la chronique : nuit, geste, qui, sur qui. b souffle, d s'éteint, h la lampe tient, l éclaire, g protège, f enfume, x empêché par la fumée, o désigné par le vote, c emporté par la cloche.
-    Loup-Garou : t le Voleur change de carte, a deux amoureux, n les loups ne s'accordent pas, w guérit, k empoisonne, r l'Ancien résiste, e la Petite Fille regarde, y meurt de chagrin, i l'Idiot est épargné, m capitaine */
-export type Line = [night: number, k: 'b' | 'd' | 'h' | 'l' | 'g' | 'f' | 'x' | 'o' | 'c' | 't' | 'a' | 'n' | 'w' | 'k' | 'r' | 'e' | 'y' | 'i' | 'm', p: number, q: number];
-export interface End { win: Winner; roles: Role[]; moth: boolean; pts: number[]; log: Line[]; bets: number[]; /** les amoureux */ love: number[] }
-export interface Bell { p: number; q: number; /** c dernière volonté, m le Capitaine nomme, t il tranche */ k?: 'c' | 'm' | 't' }
+    Loup-Garou : t le Voleur change de carte, a deux amoureux, n les loups ne s'accordent pas, w guérit, k empoisonne, r l'Ancien résiste, e la Petite Fille regarde, y meurt de chagrin, i l'Idiot est épargné, m capitaine.
+    Extensions : H modèle de l'Enfant sauvage, T devient loup, R le Renard flaire, K le Corbeau accuse, N la Somnambule visite, G seconde victime, I infecte, B le Loup blanc dévore un loup, F brume, J charme (deux personnes), O meurt de la rouille, Q le Bouc paie, S la Servante prend la carte, U le Juge exige un second vote, V le Fossoyeur montre une carte */
+export type Line = [night: number, k: 'b' | 'd' | 'h' | 'l' | 'g' | 'f' | 'x' | 'o' | 'c' | 't' | 'a' | 'n' | 'w' | 'k' | 'r' | 'e' | 'y' | 'i' | 'm' | 'H' | 'T' | 'R' | 'K' | 'N' | 'G' | 'I' | 'B' | 'F' | 'J' | 'O' | 'Q' | 'S' | 'U' | 'V', p: number, q: number];
+export interface End { win: Winner; roles: Role[]; moth: boolean; pts: number[]; log: Line[]; bets: number[]; /** les amoureux */ love: number[]; /** la carte d'avant, pour qui en a changé */ was: (Role | null)[] }
+export interface Bell { p: number; q: number; /** c dernière volonté, m le Capitaine nomme, t il tranche, f le Fossoyeur montre une carte, b le Bouc prive de vote */ k?: 'c' | 'm' | 't' | 'f' | 'b' }
 export interface State extends Etat {
   sid: string; n: number; ps: Player[]; cfg: Cfg; ph: Phase; game: number; sc: number[];
   night: number; alive: boolean[]; roles: Role[]; seen: boolean[]; picks: number[]; last: number[]; smoke: number; logs: Seen[][]; kept: boolean[]; clue: (Clue | null)[];
@@ -66,7 +71,7 @@ export function create(ps: Player[], cfg: Cfg, old?: State, hand = false, r: Rnd
   const n = ps.length, z = <T,>(v: T) => ps.map(() => v), roles = cfg.b ? [] : shuffle(bag(cfg, n), r);
   const S: State = {
     sid: old?.sid || Math.floor(r() * 1e9).toString(36), n: (old?.n || 0) + 1, ps, cfg, ph: 'deal', game: (old?.game || 0) + 1, sc: ps.map(p => { const i = old ? old.ps.findIndex(x => x.id === p.id) : -1; return i < 0 ? 0 : old!.sc[i]; }), night: 0, alive: z(true), roles, seen: z(false), picks: z(-1), last: z(-1), smoke: -1, logs: ps.map(() => []), kept: z(false), clue: z(null),
-    rdy: z(false), gaze: z(-1), votes: z(-1), cand: null, round: 0, news: null, out: null, bell: null, from: 'dawn', moon: null, next: null, bag: cfg.moons ? shuffle(MOONS.filter(m => m !== 'rousse' || n >= 8), r) : [], moth: false, flair: z(0), bets: z(-1), log: [], end: null, hand, ...vide(n),
+    rdy: z(false), gaze: z(-1), votes: z(-1), cand: null, round: 0, news: null, out: null, bell: null, from: 'dawn', moon: null, next: null, bag: cfg.moons ? shuffle(MOONS.filter(m => m !== 'rousse' || (!cfg.b && n >= 8)), r) : [], moth: false, flair: z(0), bets: z(-1), log: [], end: null, hand, ...vide(n),
   };
   if (cfg.b) distribue(S, r);
   if (cfg.one) S.clue = clues(S, r); return S;
@@ -83,7 +88,7 @@ const inf = (S: State) => living(S).filter(p => campOf(S.roles[p]) === 's');
 /** le fumiste resté seul souffle à son tour */
 export const blows = (S: State, p: number) => S.roles[p] === 's' || (S.roles[p] === 'f' && !inf(S).some(q => S.roles[q] === 's'));
 /** le geste de la nuit : b souffler, f enfumer, l éclairer, g protéger, w observer (sans pouvoir) */
-export type Job = 'b' | 'f' | 'l' | 'g' | 'w' | 'o' | 'a' | 'e' | 'p' | 'z';
+export type Job = 'b' | 'f' | 'l' | 'g' | 'w' | 'o' | 'a' | 'e' | 'p' | 'z' | 'h' | 'd' | 'r' | 'k' | 'N' | 'G' | 'I' | 'B' | 'H' | 'j';
 export const job = (S: State, p: number): Job => S.cfg.b ? jobL(S, p) : S.cfg.one ? 'w' : blows(S, p) ? 'b' : S.roles[p] === 'f' ? 'f' : S.roles[p] === 'l' ? 'l' : S.roles[p] === 'g' ? 'g' : 'w';
 const quiet = (S: State) => S.moon === 'noire';
 export const calm = (S: { night: number; cfg: Cfg; moon: Moon | null }) => (S.night === 1 && S.cfg.calm) || S.moon === 'pleine';
@@ -92,7 +97,7 @@ const targets = (S: State) => { const t = S.ps.map(() => 0); for (const p of inf
 /** tout le monde a-t-il fini ? « split » : les souffleurs visent des fenêtres différentes */
 export function nightReady(S: State): 'non' | 'oui' | 'split' { if (S.cfg.b) return readyL(S); if (S.ph !== 'night' || living(S).some(p => S.picks[p] < 0)) return 'non'; return !calm(S) && S.moon !== 'rousse' && targets(S).filter(x => x > 0).length > 1 ? 'split' : 'oui'; }
 
-export type Act = { k: 'seen' | 'ready'; p: number } | { k: 'pick' | 'gaze' | 'vote' | 'bell' | 'bet'; p: number; q: number };
+export type Act = { k: 'seen' | 'ready' | 'use'; p: number } | { k: 'pick' | 'gaze' | 'vote' | 'bell' | 'bet'; p: number; q: number };
 export function act(S: State, a: Act, r: Rnd = Math.random): boolean {
   const { p } = a, n = S.ps.length; if (!(p >= 0 && p < n)) return false; const ok = (() => {
     switch (a.k) {
@@ -103,6 +108,7 @@ export function act(S: State, a: Act, r: Rnd = Math.random): boolean {
         /* la Veilleuse voit tout de suite : la fumée d'une nuit n'agit que la nuit suivante */
         if (j === 'l') { const no = quiet(S) || S.smoke === p; S.logs[p].push([S.night, a.q, no ? -1 : campOf(S.roles[a.q]) === 's' ? 1 : 0]); S.log.push([S.night, no ? 'x' : 'l', p, a.q]); } return true;
       }
+      case 'use': return !!S.cfg.b && use(S, p);
       case 'gaze': if (S.ph !== 'day' || !S.alive[p] || a.q >= n || a.q === p || (a.q >= 0 && !S.alive[a.q])) return false; S.gaze[p] = S.gaze[p] === a.q ? -1 : a.q; return true;
       case 'ready': if (S.ph !== 'day' || !S.alive[p]) return false; S.rdy[p] = !S.rdy[p]; if (living(S).every(i => S.rdy[i])) vote(S); return true;
       case 'vote': { if (S.cfg.b) { if (S.ph !== 'vote' || S.votes[p] !== -1 || !canVote(S, p, a.q)) return false; S.votes[p] = a.q; if (votants(S).every(i => S.votes[i] !== -1)) countL(S); return true; } if (S.ph !== 'vote' || !S.alive[p] || S.votes[p] !== -1 || a.q === p) return false; if (a.q !== NOBODY && !(S.cand || living(S)).includes(a.q)) return false; if (a.q === NOBODY && S.cand) return false; S.votes[p] = a.q; if (living(S).every(i => S.votes[i] !== -1)) count(S); return true; }
@@ -111,7 +117,8 @@ export function act(S: State, a: Act, r: Rnd = Math.random): boolean {
     }
   })(); if (ok) S.n++; return ok;
 }
-export function dusk(S: State, r: Rnd) { S.ph = 'night'; S.night++; if (S.cfg.b) { S.news = S.out = S.bell = S.cand = null; S.votes = S.ps.map(() => -1); duskL(S); return; } S.last = S.picks.map((q, p) => S.roles[p] === 'g' ? q : -1); S.picks = S.ps.map(() => -1); S.kept = S.ps.map(() => false); S.news = S.out = S.bell = S.cand = null; S.votes = S.ps.map(() => -1); S.moon = S.next; if (S.cfg.moons) { if (!S.bag.length) S.bag = shuffle(MOONS.filter(m => m !== S.moon && (m !== 'rousse' || living(S).length >= 7)), r); S.next = S.bag.pop() || null; } }
+export function dusk(S: State, r: Rnd) { S.ph = 'night'; S.night++; if (S.cfg.b) { S.news = S.out = S.bell = S.cand = null; S.votes = S.ps.map(() => -1); lunes(S, r); duskL(S); return; } S.last = S.picks.map((q, p) => S.roles[p] === 'g' ? q : -1); S.picks = S.ps.map(() => -1); S.kept = S.ps.map(() => false); S.news = S.out = S.bell = S.cand = null; S.votes = S.ps.map(() => -1); lunes(S, r); }
+const lunes = (S: State, r: Rnd) => { S.moon = S.next; if (S.cfg.moons) { if (!S.bag.length) S.bag = shuffle(MOONS.filter(m => m !== S.moon && (m !== 'rousse' || (!S.cfg.b && living(S).length >= 7))), r); S.next = S.bag.pop() || null; } };
 /** la nuit se résout d'un coup : souffle, verre, fumée */
 export function resolve(S: State, r: Rnd = Math.random) {
   if (S.ph !== 'night') return false; if (S.cfg.b) return nightL(S, r); const N = S.night, t = targets(S), dead: number[] = []; let held = false; const g = S.roles.findIndex((x, p) => x === 'g' && S.alive[p] && S.picks[p] >= 0), shut = g >= 0 && (quiet(S) || S.smoke === g), safe = g >= 0 && !shut ? S.picks[g] : -1;
@@ -163,7 +170,7 @@ function after(S: State, r: Rnd) {
 }
 export function finish(S: State, win: Winner) {
   const pts = S.ps.map((_, p) => { if (S.cfg.b) return +gagne(p, S.roles, win, S.love); const c = campOf(S.roles[p]); return (c === 'n' ? (S.moth ? 4 : 0) : c === win ? 3 : 0) + (c === 'v' ? S.flair[p] : 0) + (S.bets[p] >= 0 && campOf(S.roles[S.bets[p]]) === 's' ? 1 : 0); });
-  S.sc = S.sc.map((x, i) => x + pts[i]); S.end = { win, roles: [...S.roles], moth: S.moth, pts, log: S.log, bets: [...S.bets], love: [...S.love] }; S.ph = 'end';
+  S.sc = S.sc.map((x, i) => x + pts[i]); S.end = { win, roles: [...S.roles], moth: S.moth, pts, log: S.log, bets: [...S.bets], love: [...S.love], was: [...S.z.was] }; S.ph = 'end';
 }
 /** quelqu'un quitte la table : sa lampe s'éteint, sans cloche ni vote */
 export function leave(S: State, p: number, r: Rnd = Math.random): boolean {
@@ -172,8 +179,9 @@ export function leave(S: State, p: number, r: Rnd = Math.random): boolean {
   if (S.cand) S.cand = S.cand.filter(x => x !== p); if (S.ph === 'deal' && S.seen.every(Boolean)) { if (S.cfg.b) lu(S, r); else if (S.cfg.one) day(S); else dusk(S, r); } else if (S.ph === 'day' && living(S).every(i => S.rdy[i])) vote(S); else if (S.ph === 'vote') { S.votes = S.votes.map(q => q === p ? -1 : q); if (S.cand && S.cand.length < 2) S.cand = null; if (S.cfg.b ? votants(S).every(i => S.votes[i] !== -1) : living(S).every(i => S.votes[i] !== -1)) if (S.cfg.b) countL(S); else count(S); } return true;
 }
 export interface Secret { /** partie.nuit */ k: string; r: Role; j: Job; /** les autres infiltrés */ al?: number[]; /** qui ils visent */ ap?: number[]; log?: Seen[]; /** ma fenêtre choisie cette nuit */ q: number; /** fenêtre protégée la nuit d'avant */ no?: number; /** la fumée est chez moi */ sm?: 1; /** le verre a tenu */ ok?: 1; c?: Clue; bet?: number;
-  /** Loup-Garou : lo mon amour, am le couple formé, ce les cartes du milieu, pr la victime vue par la Sorcière (-1 aucune), po ses potions (1 guérison, 2 poison), sp ce qu'a entrevu la Petite Fille, vi la vie de réserve de l'Ancien */
-  lo?: number; am?: number[]; ce?: Role[]; pr?: number; po?: number; sp?: [number, number, number][]; vi?: number }
+  /** Loup-Garou : lo mon amour, am le couple formé, ce les cartes du milieu, pr la victime vue par la Sorcière (-1 aucune), po ses potions (1 guérison, 2 poison), sp ce qu'a entrevu la Petite Fille, vi la vie de réserve de l'Ancien ;
+      md mon modèle, fr mes sœurs ou frères (Sectaire : l'autre moitié de la table), ch les gens sous le charme, fl ce que j'ai flairé, us mon pouvoir est encore là (ou demandé), wa ma carte d'avant */
+  lo?: number; am?: number[]; ce?: Role[]; pr?: number; po?: number; sp?: [number, number, number][]; vi?: number; md?: number; fr?: number[]; ch?: number[]; fl?: [number, number, number][]; us?: number; wa?: Role }
 /** à quel moment ce secret appartient */
 export const keyOf = (S: { game: number; night: number; st: number; cfg: Cfg }) => S.game + '.' + S.night + (S.cfg.b ? '.' + S.st : '');
 export function secret(S: State, p: number): Secret {
@@ -181,13 +189,13 @@ export function secret(S: State, p: number): Secret {
   if (r === 'g' && S.last[p] >= 0 && S.ph === 'night') s.no = S.last[p]; if (S.ph === 'night' && S.smoke === p && r !== 's') s.sm = 1; if (S.kept[p] && S.ph !== 'night') s.ok = 1; if (S.clue[p]) s.c = S.clue[p]!; if (S.bets[p] >= 0) s.bet = S.bets[p]; return s;
 }
 /** ce que tout le monde a le droit de savoir */
-export type Pub = Omit<State, 'roles' | 'picks' | 'last' | 'smoke' | 'logs' | 'kept' | 'clue' | 'votes' | 'bag' | 'flair' | 'bets' | 'log' | 'moth' | 'from' | 'sac' | 'extra' | 'prey' | 'guard' | 'heal' | 'kill' | 'love' | 'old' | 'wait' | 'spy' | 'caught' | 'chosen'> & { voted: boolean[]; /** ont fini leur geste de la nuit */ done: boolean[]; /** rôles déjà révélés */ known: (Role | null)[]; /** la composition, si elle est annoncée */ comp: Role[] };
+export type Pub = Omit<State, 'roles' | 'picks' | 'last' | 'smoke' | 'logs' | 'kept' | 'clue' | 'votes' | 'bag' | 'flair' | 'bets' | 'log' | 'moth' | 'from' | 'sac' | 'extra' | 'prey' | 'guard' | 'heal' | 'kill' | 'love' | 'old' | 'wait' | 'spy' | 'caught' | 'chosen' | 'z' | 'vue'> & { voted: boolean[]; /** ont fini leur geste de la nuit */ done: boolean[]; /** rôles déjà révélés */ known: (Role | null)[]; /** la composition, si elle est annoncée */ comp: Role[] };
 export function pub(S: State): Pub {
-  const { roles, picks, last, smoke, logs, kept, clue, votes, bag: _b, flair, bets, log, moth, from, sac: cartes, extra, prey, guard, heal, kill, love, old, wait, spy, caught, chosen, ...o } = S; void [extra, prey, guard, heal, kill, love, old, wait, spy, caught, chosen]; void last; void smoke; void logs; void kept; void clue; void _b; void flair; void bets; void log; void moth; void from;
-  const veil = S.moon === 'voilee' ? S.news?.dead || [] : [], known = roles.map((c, i) => S.end || S.mute[i] ? c : S.alive[i] ? null : (S.bell?.p === i && S.bell.k !== 'm' && S.bell.k !== 't' && (S.ph === 'bell' || S.bell.q !== -1)) ? c : S.cfg.show && !veil.includes(i) ? c : null);
-  return { ...o, voted: votes.map((v, i) => v !== -1 || S.mute[i]), done: picks.map(v => v !== -1), known, comp: S.cfg.b ? cartes : S.cfg.show ? [...roles].sort((a, b) => ROLES.indexOf(a) - ROLES.indexOf(b)) : [] };
+  const { roles, picks, last, smoke, logs, kept, clue, votes, bag: _b, flair, bets, log, moth, from, sac: cartes, extra, prey, guard, heal, kill, love, old, wait, spy, caught, chosen, z, vue, ...o } = S; void [z, extra, prey, guard, heal, kill, love, old, wait, spy, caught, chosen]; void last; void smoke; void logs; void kept; void clue; void _b; void flair; void bets; void log; void moth; void from;
+  const veil = S.moon === 'voilee' ? S.news?.dead || [] : [], known = roles.map((c, i) => S.end || S.mute[i] ? c : S.alive[i] ? vue[i] : (S.bell?.p === i && S.bell.k !== 'm' && S.bell.k !== 't' && S.bell.k !== 'b' && (S.ph === 'bell' || S.bell.q !== -1)) ? c : S.cfg.show && !veil.includes(i) ? c : null);
+  return { ...o, /* l'accusation du Corbeau s'apprend au matin */ corb: S.ph === 'night' ? -1 : S.corb, voted: votes.map((v, i) => v !== -1 || S.mute[i] || S.prive === i), done: picks.map(v => v !== -1), known, comp: S.cfg.b ? cartes : S.cfg.show ? [...roles].sort((a, b) => ROLES.indexOf(a) - ROLES.indexOf(b)) : [] };
 }
 /** classement de la soirée */
 export const ranking = (P: { sc: number[] }) => P.sc.map((s, p) => ({ p, s })).sort((a, b) => b.s - a.s).map(x => ({ ...x, r: 1 + P.sc.filter(y => y > x.s).length }));
 /** une partie gardée par une version plus ancienne */
-export const remet = (S: State): State => { const v = { ...vide(S.ps.length), ...S }; v.cfg = { ...CLASSIC, ...S.cfg }; return v; };
+export const remet = (S: State): State => { /* avant la 1.4, la Sorcière jouait au temps 2 */ if (S.cfg.b && !S.z && S.st === 2) S.st = 3; const V = vide(S.ps.length), v = { ...V, ...S }; v.z = { ...V.z, ...S.z }; v.cfg = { ...CLASSIC, ...S.cfg }; if (v.cfg.b) v.cfg.b = { ...LOUP.b!, ...v.cfg.b }; return v; };

@@ -28,7 +28,7 @@ if (typeof window !== 'undefined') { addEventListener('pagehide', flush); docume
 /** sans prénom, on porte le nom de sa coiffe */
 export const nameOf = (p: { name: string; av: string }) => p.name.trim() || avName(p.av).slice(0, 12);
 export const MODES: { id: string; n: string; d: string; cfg: Cfg }[] = [
-  { id: 'loup', n: 'Loup-Garou', d: 'Le jeu d’origine, avec ses cartes et ses règles. Tout se règle.', cfg: LOUP },
+  { id: 'loup', n: 'Loup-Garou', d: 'Le jeu d’origine et ses règles. Chaque carte se choisit, extensions comprises.', cfg: LOUP },
   { id: 'classique', n: 'Midnight', d: 'Nos sept rôles, dont le Fumiste et le Papillon. Chacun agit chaque nuit.', cfg: CLASSIC },
   { id: 'blanche', n: 'Nuit blanche', d: 'Dix minutes, dès quatre. Chacun fait un rêve, dont certains sont faux. Un débat, un seul vote.', cfg: { ...CLASSIC, mode: 'blanche', one: true, clock: 300 } },
   { id: 'brouillard', n: 'Brouillard', d: 'Quand une lampe s’éteint, personne ne sait qui elle éclairait. La composition reste secrète.', cfg: { ...CLASSIC, mode: 'brouillard', show: false } },

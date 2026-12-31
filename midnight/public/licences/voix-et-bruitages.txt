@@ -1,0 +1,20 @@
+## Les sons enregistrés
+
+Le conteur (voix/loup.mp3 et un fichier par univers) est une voix de synthèse, produite une fois pour toutes avec Supertonic 2 (Supertone Inc., voix M5, modèle sous licence OpenRAIL-M, code MIT) par outils/voix/conteur.py, puis relue par Whisper (OpenAI, MIT). Le modèle n'est pas livré : seuls les enregistrements le sont, et la licence du modèle laisse leur usage libre, en demandant de dire qu'ils sont faits par une machine, ce que fait cette page. Elle interdit d'en faire un usage nuisible, comme tromper quelqu'un ou imiter une personne réelle.
+
+Les bêtes (voix/bruits.mp3) sont des enregistrements publiés sur Freesound sous CC0 1.0 (domaine public), mélangés par outils/voix/bruits.sh. Aucune mention n'est obligatoire ; merci quand même à :
+
+| Son | Auteur | Source |
+|---|---|---|
+| Hurlement, loup 1 | Kingcornz | https://freesound.org/s/378334/ |
+| Hurlement, loup 2 | taure | https://freesound.org/s/380156/ |
+| Hurlement, loup 3 | NaturesTemper | https://freesound.org/s/398430/ |
+| Grondement | quadraslayer | https://freesound.org/s/398908/ |
+| Attaque | qubodup | https://freesound.org/s/442815/ |
+| Mastication | ProductionNow | https://freesound.org/s/234237/ |
+| Chair | ThefitzyG | https://freesound.org/s/414296/ |
+| Chouette | Breviceps | https://freesound.org/s/465697/ |
+| Coq | jsbarrett | https://freesound.org/s/200339/ |
+
+Trouvés dans les paquets libres game-sound-effects (npm) et halloween-soundboard (GitHub), qui notent la licence de chaque fichier.
+

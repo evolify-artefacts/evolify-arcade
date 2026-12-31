@@ -3,7 +3,7 @@
    l'hôte n'envoie les parts privées qu'à ceux qui ne les ont pas encore confirmées, par petits groupes.
    Module réutilisable : il ne connaît ni les rôles ni les règles. */
 import { type Bus, inClaude, openBus, testing } from './bus.ts'; import { canRtc, Peer } from './rtc.ts'; import { type Keys, myKeys, pair, seal, unseal } from './secret.ts';
-export interface Hooks<S, V> { state?(s: S, mine: V | null): void; act?(id: string, a: any): void; guest?(id: string, prof: unknown): void; peers?(alive: string[]): void; net(n: number, direct: number): void; host?(alive: boolean): void; bye?(): void }
+export interface Hooks<S, V> { state?(s: S, mine: V | null): void; act?(id: string, a: any): void; guest?(id: string, prof: unknown): void; peers?(alive: string[]): void; net(n: number, direct: number): void; host?(alive: boolean): void; /** remet à l'heure ce qui dépend du temps : le même état est renvoyé toutes les deux secondes */ fresh?(s: S): S; bye?(): void }
 export const now = () => performance.now();
 const rid = () => Math.random().toString(36).slice(2, 7), rtc = () => canRtc() && !inClaude() && !testing(), QUIET = 9000;
 export const GROUP = 6, SEATS = 15;
@@ -28,7 +28,7 @@ export class Hub<S, V> {
   private async push(bye = false) {
     if ((this.closed && !bye) || !this.keys) return; const m: any = { r: this.role === 'host' ? 'h' : 'g', f: this.f, e: this.e, K: this.keys.pub, bye: bye ? 1 : undefined };
     if (this.role === 'host') {
-      m.S = this.S; const ack: Record<string, number> = {}, pv: Record<string, string> = {}, ro: Record<string, string> = {}, L = [...this.G.values()].filter(g => g.alive), wait: G[] = [];
+      m.S = this.S && this.h.fresh ? this.h.fresh(this.S) : this.S; const ack: Record<string, number> = {}, pv: Record<string, string> = {}, ro: Record<string, string> = {}, L = [...this.G.values()].filter(g => g.alive), wait: G[] = [];
       for (const g of L) { if (g.ack) ack[g.f] = g.ack; const v = this.V.get(g.id); if (v !== undefined && g.key) { const j = JSON.stringify(v); if (j !== g.pj) { g.pc = await seal(g.key, v); g.pj = j; g.pok = false; } if (!g.pok) wait.push(g); } if (g.offer && !g.peer?.up()) ro[g.id] = g.offer; }
       for (let i = 0; i < Math.min(GROUP, wait.length); i++) { const g = wait[(this.turn + i) % wait.length]; pv[g.id] = g.pc; } if (wait.length > GROUP) this.turn += GROUP; else this.turn = 0;
       Object.assign(m, { ack, pv }); if (Object.keys(ro).length) m.ro = ro;
