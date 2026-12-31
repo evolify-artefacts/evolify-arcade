@@ -18,6 +18,7 @@ Des jeux gratuits, open source, sans compte, sans publicité et sans abonnement.
 | [Fleet](https://evolify-artefacts.github.io/evolify-arcade/fleet/) | Des navires à couler, en 3D | 1 ou 2 | [`fleet/`](fleet/) |
 | [Midnight](https://evolify-artefacts.github.io/evolify-arcade/midnight/) | Chaque nuit, le village perd quelqu’un | 4 à 16 | [`midnight/`](midnight/) |
 | [Mots d’espions](https://evolify-artefacts.github.io/evolify-arcade/mots-d-espions/) | Fais deviner les mots de ton équipe avec un seul indice | 4 à 20 | [`mots-d-espions/`](mots-d-espions/) |
+| [Bac](https://evolify-artefacts.github.io/evolify-arcade/bac/) | Le petit bac aux 500 colonnes | 1 à 16 | [`bac/`](bac/) |
 | [Aplomb](https://evolify-artefacts.github.io/evolify-arcade/aplomb/) | Quatre jetons alignés, seize modes | 1 ou 2 | [`aplomb/`](aplomb/) |
 | [After](https://evolify-artefacts.github.io/evolify-arcade/after/) | Onze jeux de soirée, pour adultes |  | [`after/`](after/) |
 | [La Cave](https://evolify-artefacts.github.io/evolify-arcade/la-cave/) | Le suivi de vos parties de poker |  | [`la-cave/`](la-cave/) |
