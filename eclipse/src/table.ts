@@ -120,7 +120,7 @@ export class Table {
 
   /* ——— à distance ——— */
   wire(): Wire { return { sid: this.sid, s: { ...this.g.save(), spent: [] }, run: !!this.g.since, a: this.a, b: this.b, hs: this.hs, ask: this.ask, sc: this.score }; }
-  sync() { if (this.mode === 'host') this.link?.set(this.wire()); }
+  sync() { if (this.mode === 'host') this.link?.set(() => this.wire()); }
   /** ordre reçu de l'invité : tout est revérifié ici */
   guestAct(a: Act) {
     const me = -this.hs as Side; if (a.k === 'mv') { const at = unpack(this.g.rules.n, String(a.m)); if (this.g.res || this.g.turn !== me || a.i !== this.g.moves.length || !this.g.legal.includes(at)) { this.sync(); return; } const el = this.g.since ? Date.now() - this.g.since : 0; if (this.seek !== null) { this.seek = null; this.fresh(); } this.apply(at, Math.max(el - 600, Math.min(el, +(a.ms as number) || 0))); this.sync(); }

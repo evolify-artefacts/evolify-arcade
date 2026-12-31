@@ -2,7 +2,7 @@
    Tout message est absolu et répété : une perte se répare au suivant. Les deux bouts mesurent sans cesse leur aller-retour et le décalage de leurs horloges.
    Module réutilisable (ne connaît pas les cartes). */
 import { type Bus, inClaude, openBus, testing } from './bus.ts'; import { canRtc, Peer } from './rtc.ts'; import { type Keys, myKeys, pair, seal, unseal } from './secret.ts';
-export interface Hooks<S, V> { state?(s: S, mine: V | null): void; act?(id: string, a: any, arr: number): void; guest?(id: string, prof: unknown): void; peers?(alive: string[]): void; net(n: number, direct: number): void; host?(alive: boolean): void; bye?(): void }
+export interface Hooks<S, V> { state?(s: S, mine: V | null): void; act?(id: string, a: any, arr: number): void; guest?(id: string, prof: unknown): void; peers?(alive: string[]): void; net(n: number, direct: number): void; host?(alive: boolean): void; /** remet à l'heure ce qui dépend du temps : le même état est renvoyé à chaque battement */ fresh?(s: S): S; bye?(): void }
 export const now = () => performance.now();
 const rid = () => Math.random().toString(36).slice(2, 10), rtc = () => canRtc() && !inClaude() && !testing(), QUIET = 7000;
 /** aller-retour lissé, irrégularité, et décalage d'horloge pris sur le meilleur échange récent */
@@ -31,7 +31,7 @@ export class Hub<S, V> {
   private async push(bye = false) {
     if ((this.closed && !bye) || !this.keys) return; const m: any = { r: this.role === 'host' ? 'h' : 'g', f: this.f, e: this.e, K: this.keys.pub, bye: bye ? 1 : undefined };
     if (this.role === 'host') {
-      m.S = this.S; const ack: Record<string, number> = {}, pg: Record<string, number[]> = {}, pv: Record<string, string> = {}, ro: Record<string, string> = {};
+      m.S = this.S && this.h.fresh ? this.h.fresh(this.S) : this.S; const ack: Record<string, number> = {}, pg: Record<string, number[]> = {}, pv: Record<string, string> = {}, ro: Record<string, string> = {};
       for (const g of this.G.values()) if (g.alive) { if (g.ack) ack[g.f] = g.ack; if (g.ping) pg[g.f] = [g.ping[0], Math.round(now() - g.ping[1])]; const v = this.V.get(g.id); if (v !== undefined && g.key) { const j = JSON.stringify(v); if (j !== g.pj) { const c = await seal(g.key, v); g.pj = j; g.pc = c; } pv[g.id] = g.pc; } if (g.offer && !g.peer?.up()) ro[g.id] = g.offer; }
       Object.assign(m, { ack, pg, pv }); if (Object.keys(ro).length) m.ro = ro;
     } else Object.assign(m, { id: this.me.id, prof: this.me.prof, q: this.q.length && this.hk ? await seal(this.hk.key, this.q) : undefined, pg: this.ping ? [this.ping[0], Math.round(now() - this.ping[1])] : undefined, ra: this.ans || undefined, rf: this.ansFor || undefined });
