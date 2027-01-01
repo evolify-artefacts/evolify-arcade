@@ -1,6 +1,6 @@
 /* OVERLIMIT — les règles. Module pur : aucune interface, aucun réseau, aucun hasard caché.
    Cinq voies. Une carte allume sa voie, une deuxième la met dans le rouge et fait monter le multiplicateur, une troisième fait tout sauter. */
-import { bact, bcan, bdeal, bdeck, BKIND, bkind, bkinds, btally, floating, isBase, NUM } from './base.ts';
+import { bact, bcan, bdeal, bdeck, BKIND, bkind, bkinds, btally, clash, floating, isBase } from './base.ts';
 export type Card = number;
 export const NF = 5, MAXP = 8, FUSE = 5, BOOST = 6;
 /** les valeurs de chaque voie : plus une voie rapporte, plus elle est fréquente, donc plus elle est dangereuse */
@@ -25,37 +25,38 @@ export interface Cfg {
   base: boolean; /** joue avec les règles d'origine */ need: number; /** numéros différents à réunir */ prime: number; /** points pour les avoir réunis */
   top: number; /** plus grand numéro */ mods: boolean; /** cartes +2 à +10 et ×2 */ stop: number; three: number; life: number; /** cartes à effet dans le paquet */
   decks: number; /** paquets mélangés ensemble */ fresh: boolean; /** remélanger à chaque manche */ nomem: boolean; /** cacher le relevé des cartes sorties */ pot: boolean; /** les points perdus vont au meilleur score */ rounds: number; /** partie en tant de manches, 0 : aux points */
+  x: string; /** coups bas : un chiffre par sorte de carte, voir xget dans base.ts ; vide : aucune */ brut: boolean; /** les scores peuvent descendre sous zéro */
 }
-export const CLASSIC: Cfg = { goal: 500, clock: 0, sync: false, fuse: true, blind: false, steep: false, cup: false, tools: false, base: false, need: 7, prime: 15, top: 12, mods: true, stop: 3, three: 3, life: 3, decks: 1, fresh: false, nomem: false, pot: false, rounds: 0 };
+export const CLASSIC: Cfg = { goal: 500, clock: 0, sync: false, fuse: true, blind: false, steep: false, cup: false, tools: false, base: false, need: 7, prime: 15, top: 12, mods: true, stop: 3, three: 3, life: 3, decks: 1, fresh: false, nomem: false, pot: false, rounds: 0, x: '', brut: false };
 /** le jeu de base, sans rien changer : 94 cartes, sept numéros, 200 points */
 export const ORIGINE: Cfg = { ...CLASSIC, base: true, goal: 200 };
 export const FULL = 25, OVER = 50, OVER_AT = 4, DEAL = 2;
 export interface Player { id: string; name: string; av: string; bot?: boolean }
 export type Phase = 'jeu' | 'score' | 'fin'; /** en jeu, à l'abri, sauté, éliminé du tournoi */ export type Seat = 'in' | 'safe' | 'out' | 'gone';
 /** p : qui agit, q : qui subit, c : carte vue de tous, k : points */
-export interface Ev { n: number; t: 'deal' | 'draw' | 'fuse' | 'bust' | 'safe' | 'over' | 'mix' | 'purge' | 'larsen' | 'peek' | 'end' | 'act' | 'stop' | 'three' | 'give'; p: number; q?: number; c?: Card; k?: number }
+export interface Ev { n: number; t: 'deal' | 'draw' | 'fuse' | 'bust' | 'safe' | 'over' | 'mix' | 'purge' | 'larsen' | 'peek' | 'end' | 'act' | 'stop' | 'three' | 'give' | 'use' | 'move' | 'trade' | 'lose' | 'wipe' | 'clash' | 'save' | 'block' | 'ring' | 'void'; p: number; q?: number; c?: Card; /** deuxième carte d'un échange */ d?: Card; k?: number }
 export interface Res { /** qui prend la cagnotte, -1 : personne */ w: number; pot: number; got: number[]; /** éliminé du tournoi */ x: number }
 export interface State { sid: string; cfg: Cfg; ps: Player[]; rd: number; ph: Phase; turn: number; first: number; deck: Card[]; disc: Card[]; racks: Card[][]; st: Seat[]; sc: number[]; pot: number; ch: number[]; tl: number[]; peek: { p: number; c: Card } | null; res: Res | null; n: number; ev: Ev[]; /** jeu de base : ce qui reste à dérouler, et à qui est vraiment le tour */ todo: Todo[]; cur: number; flash: boolean }
-export interface Todo { t: 'deal' | 'three' | 'aim'; p: number; c?: Card; left?: number; hold?: Card[] }
+export interface Todo { t: 'deal' | 'three' | 'aim'; p: number; c?: Card; left?: number; hold?: Card[]; /** s'arrête après ses cartes */ stay?: boolean }
 /** ce que tout le monde voit. ds : cartes défaussées, comptées par sorte ; ch : qui a déjà choisi */
 export interface Pub { sid: string; cfg: Cfg; ps: Player[]; rd: number; ph: Phase; turn: number; dk: number; ds: number[]; racks: Card[][]; st: Seat[]; sc: number[]; pot: number; ch: number[]; tl: number[]; res: Res | null; n: number; ev: Ev[]; /** jeu de base : cartes en l'air, et choix attendu */ fl: Card[]; aim: { p: number; c: Card } | null }
-export type Act = { p: number } & ({ k: 'go' } | { k: 'safe' } | { k: 'peek' } | { k: 'purge'; c: Card } | { k: 'larsen'; q: number } | { k: 'aim'; q: number });
+export type Act = { p: number } & ({ k: 'go' } | { k: 'safe' } | { k: 'peek' } | { k: 'purge'; c: Card } | { k: 'larsen'; q: number } | { k: 'aim'; q: number } | { k: 'card'; c: Card; d?: Card; q?: number });
 export const TOOL = { peek: 1, purge: 2, larsen: 4 } as const;
 type R = () => number;
 export const mod = (a: number, n: number) => ((a % n) + n) % n;
 export function shuffle<T>(a: T[], r: R) { for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 /* ——— lire un jeu ——— */
-export interface Tally { n: number[]; sum: number; hot: number; lit: number; boost: number; fuse: number; mul: number; full: boolean; over: boolean; pts: number; /** jeu de base : les numéros dans l'ordre, et les bonus à ajouter */ nums: number[]; add: number }
+export interface Tally { n: number[]; sum: number; hot: number; lit: number; boost: number; fuse: number; mul: number; full: boolean; over: boolean; pts: number; /** jeu de base : les numéros dans l'ordre, et les bonus à ajouter */ nums: number[]; add: number; /** cartes moins, diviseur, Zéro maudit, Blindages */ sub: number; half: number; zero: boolean; guard: number }
 export function tally(rack: Card[], cfg?: Cfg): Tally {
   if (cfg?.base) return btally(rack, cfg); const steep = !!cfg?.steep;
   const n = [0, 0, 0, 0, 0]; let sum = 0, boost = 0, fuse = 0; for (const c of rack) { const f = fam(c); if (f === FUSE) fuse++; else if (f === BOOST) boost++; else { n[f]++; sum += val(c); } }
-  const hot = n.filter(x => x > 1).length, lit = n.filter(x => x).length, mul = 1 + hot * (steep ? 2 : 1) + boost, full = lit === NF, over = hot >= OVER_AT; return { n, sum, hot, lit, boost, fuse, mul, full, over, pts: sum * mul + (full ? FULL : 0) + (over ? OVER : 0), nums: [], add: 0 };
+  const hot = n.filter(x => x > 1).length, lit = n.filter(x => x).length, mul = 1 + hot * (steep ? 2 : 1) + boost, full = lit === NF, over = hot >= OVER_AT; return { n, sum, hot, lit, boost, fuse, mul, full, over, pts: sum * mul + (full ? FULL : 0) + (over ? OVER : 0), nums: [], add: 0, sub: 0, half: 1, zero: false, guard: 0 };
 }
 /** les cartes qui restent dans la pioche, par sorte : tout ce qui n'est ni défaussé ni sur la table */
 export function left(P: Pick<Pub, 'ds' | 'racks' | 'ps' | 'cfg' | 'fl'>): number[] { const o = kinds(P.cfg, P.ps.length).map((x, i) => x.n - (P.ds[i] || 0)); for (const r of [...P.racks, P.fl || []]) for (const c of r) o[kind(c)]--; return o; }
 /** la chance exacte que la prochaine carte fasse sauter ce jeu ; quand la pioche est vide, c'est la défausse qui y retourne */
-export function danger(P: Pub, p: number, shield = true): number { const t = tally(P.racks[p] || [], P.cfg); if (shield && t.fuse) return 0; let L = left(P); if (L.every(x => x <= 0)) L = P.ds; let bad = 0, all = 0; L.forEach((x, i) => { const y = Math.max(0, x), K = P.cfg.base ? BKIND[i] : KINDS[i]; all += y; if (P.cfg.base ? K.f === NUM && t.nums.includes(K.v) : K.f < NF && t.n[K.f] > 1) bad += y; }); return all ? bad / all : 0; }
+export function danger(P: Pub, p: number, shield = true): number { const t = tally(P.racks[p] || [], P.cfg); if (shield && t.fuse) return 0; let L = left(P); if (L.every(x => x <= 0)) L = P.ds; let bad = 0, all = 0; L.forEach((x, i) => { const y = Math.max(0, x), K = P.cfg.base ? BKIND[i] : KINDS[i]; all += y; if (P.cfg.base ? clash(P.racks[p] || [], K.f, K.v) : K.f < NF && t.n[K.f] > 1) bad += y; }); return all ? bad / all : 0; }
 
 /* ——— la partie ——— */
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -83,14 +84,14 @@ function draw(S: State, p: number, r: R) {
 /** passe au suivant encore en jeu, ou ferme la manche */
 function step(S: State) { const N = S.ps.length, L = live(S); if (!L.length) { close(S); return; } if (S.cfg.sync) { S.ch = S.ps.map(() => 0); S.turn = L[0]; return; } let p = S.turn; do p = mod(p + 1, N); while (S.st[p] !== 'in'); S.turn = p; }
 function close(S: State) {
-  const got = S.racks.map((r, p) => S.st[p] === 'safe' ? tally(r, S.cfg).pts : 0), top = Math.max(...got), best = got.map((g, p) => g === top && g > 0 ? p : -1).filter(p => p >= 0), w = best.length === 1 ? best[0] : -1, pot = S.pot; got.forEach((g, p) => { S.sc[p] += g; }); if (w >= 0) { S.sc[w] += pot; S.pot = 0; }
+  const got = S.racks.map((r, p) => S.st[p] === 'safe' ? tally(r, S.cfg).pts : S.cfg.brut && S.st[p] === 'out' ? -tally(r, S.cfg).sub : 0), top = Math.max(...got), best = got.map((g, p) => g === top && g > 0 ? p : -1).filter(p => p >= 0), w = best.length === 1 ? best[0] : -1, pot = S.pot; got.forEach((g, p) => { S.sc[p] += g; }); if (w >= 0) { S.sc[w] += pot; S.pot = 0; }
   let x = -1, end = false; if (S.cfg.cup) { const on = S.ps.map((_, p) => p).filter(p => S.st[p] !== 'gone'), k = (p: number) => S.sc[p] * 1000 + got[p], lo = Math.min(...on.map(k)), low = on.filter(p => k(p) === lo); if (low.length === 1) { x = low[0]; S.st[x] = 'gone'; end = on.length === 2; } } else { const m = Math.max(...S.sc); end = (S.cfg.rounds ? S.rd >= S.cfg.rounds : m >= S.cfg.goal) && S.sc.filter(s => s === m).length === 1; }
   S.res = { w, pot, got, x }; S.ph = end ? 'fin' : 'score'; S.ch = S.ps.map(() => 0); say(S, { t: 'end', p: Math.max(0, w) });
 }
 export function next(S: State, r: R = Math.random): boolean { if (S.ph !== 'score') return false; S.first = mod(S.first + 1, S.ps.length); deal(S, r); return true; }
 /** vrai si ce geste est permis ; la même vérification sert à l'écran et chez l'hôte */
 export function can(P: Pub, a: Act): boolean {
-  if (P.cfg.base) return bcan(P, a); const p = a.p; if (a.k === 'aim' || P.ph !== 'jeu' || P.st[p] !== 'in') return false; if (P.cfg.sync) return (a.k === 'go' || a.k === 'safe') && !P.ch[p]; if (P.turn !== p) return false; if (a.k === 'go' || a.k === 'safe') return true;
+  if (P.cfg.base) return bcan(P, a); const p = a.p; if (a.k === 'aim' || a.k === 'card' || P.ph !== 'jeu' || P.st[p] !== 'in') return false; if (P.cfg.sync) return (a.k === 'go' || a.k === 'safe') && !P.ch[p]; if (P.turn !== p) return false; if (a.k === 'go' || a.k === 'safe') return true;
   if (!P.cfg.tools || !(P.tl[p] & TOOL[a.k])) return false; if (a.k === 'purge') return P.racks[p].includes(a.c) && fam(a.c) < NF; if (a.k === 'larsen') return a.q !== p && P.st[a.q] === 'in'; return P.dk > 0;
 }
 export function act(S: State, a: Act, r: R = Math.random): boolean {

@@ -1,5 +1,5 @@
 /* simulation : durée des manches et des parties, part des surcharges, poids de la cagnotte et des bonus */
-import { act, CLASSIC, ORIGINE, type Cfg, create, next, pub, ranking, tally } from '../src/engine/rules.ts'; import { think } from '../src/engine/bot.ts';
+import { act, CLASSIC, ORIGINE, type Cfg, create, next, pub, ranking, tally } from '../src/engine/rules.ts'; import { COUPS } from '../src/store.ts'; import { think } from '../src/engine/bot.ts';
 const seeded = (s: number) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function run(n: number, cfg: Cfg, games: number, lv: (p: number) => number = () => 1) {
   let rounds = 0, turns = 0, busts = 0, plays = 0, safe = 0, overs = 0, full = 0, pot = 0, pots = 0, lead = 0, dk = 0; const win = Array(n).fill(0), first = Array(n).fill(0), sc: number[] = [], len: number[] = [];
@@ -9,6 +9,6 @@ function run(n: number, cfg: Cfg, games: number, lv: (p: number) => number = () 
     rounds += S.rd; len.push(S.rd); const w = ranking(pub(S))[0].p; win[w]++; if (half === w) lead++; }
   sc.sort((a, b) => a - b); len.sort((a, b) => a - b); const q = (f: number) => sc[sc.length * f | 0]; return `${n} j. : ${(rounds / games).toFixed(1)} manches (${len[games * .1 | 0]} à ${len[games * .9 | 0]}), ${(turns / rounds).toFixed(1)} choix/manche, ~${(turns / games * (cfg.sync ? 3.2 / n + 1 : 4.6) / 60 + rounds / games * .2).toFixed(0)} min | sautés ${(busts / plays * 100).toFixed(0)} % | score mis à l’abri ${q(.1)}/${q(.5)}/${q(.9)}/${sc.at(-1)} | plein ${(full / plays * 100).toFixed(1)} % over ${(overs / plays * 100).toFixed(1)} % | cagnotte ${(pot / pots).toFixed(0)} | meneur après 3 manches gagne ${(lead / games * 100).toFixed(0)} % | victoires ${win.map(w => (w / games * 100).toFixed(0)).join('/')} | cagnotte par rang ${first.map(w => (w / pots * 100).toFixed(0)).join('/')}`;
 }
-const V: [string, Cfg][] = [['Jeu de base', ORIGINE], ['Classique', CLASSIC], ['Express', { ...CLASSIC, goal: 300, sync: true, clock: 6 }], ['Haute tension', { ...CLASSIC, fuse: false, blind: true, steep: true, goal: 800 }], ['Tournoi', { ...CLASSIC, cup: true }], ['Atouts', { ...CLASSIC, tools: true }]];
+const V: [string, Cfg][] = [['Jeu de base', ORIGINE], ...COUPS.map(m => [m.n, m.cfg] as [string, Cfg]), ['Classique', CLASSIC], ['Express', { ...CLASSIC, goal: 300, sync: true, clock: 6 }], ['Haute tension', { ...CLASSIC, fuse: false, blind: true, steep: true, goal: 800 }], ['Tournoi', { ...CLASSIC, cup: true }], ['Atouts', { ...CLASSIC, tools: true }]];
 for (const [nom, c] of V) { console.log('\n' + nom); for (const n of [2, 4, 6, 8]) if (!(c.cup && n < 3)) console.log(' ', run(n, c, 300)); }
 console.log('\nNiveaux (0, 1, 2, 1)');  console.log(' base', run(4, ORIGINE, 300, p => [0, 1, 2, 1][p])); console.log(' ', run(4, CLASSIC, 300, p => [0, 1, 2, 1][p]));

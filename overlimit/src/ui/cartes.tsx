@@ -1,0 +1,40 @@
+/* OVERLIMIT — les cartes en petit : devant chaque joueur, dans le choix d'un coup bas et dans le relevé */
+import { useState } from 'react'; import type * as React from 'react'; import { type Card, danger, fam, FUSE, left, NF, type Pub, tally, val } from '../engine/rules.ts';
+import { BKIND, bkind, BNAME, byCard, clashes, cardOk, DBL, DROP, GIFT, isBase, isN, LIFE, PLUS, SHIELD, STEAL, STOP, SWAP, THREE, ZERO } from '../engine/base.ts'; import { DIT } from '../content/coups.ts'; import { BOOST_D, COUP, FAMS, FUSE_D, LIFE_D, STOP_D, THREE_D } from '../scene/fams.ts'; import { bcounts, type Table } from '../table.ts'; import { Ava, Btn, Glyph, tap } from './kit.tsx';
+const pc = (x: number) => Math.round(x * 100) + ' %';
+export const signe = (f: number) => f === STOP ? STOP_D : f === THREE ? THREE_D : f === LIFE ? LIFE_D : f === FUSE ? FUSE_D : f >= ZERO ? COUP[f].s : BOOST_D;
+/** couleur et contenu d'une petite carte */
+function look(f: number, v: number): { bg: string; on: string; t: React.ReactNode; s?: string } {
+  if (f < NF) return { bg: FAMS[f].a, on: FAMS[f].on, t: v }; if (isN(f)) { const K = COUP[f]; return K ? { bg: K.a, on: K.on, t: v, s: K.s } : { bg: FAMS[v % 5].a, on: FAMS[v % 5].on, t: v }; }
+  if (f === PLUS || f === DBL) return { bg: '#15120e', on: '#ff6a4a', t: f === DBL ? '×2' : '+' + v }; if (f >= ZERO) { const K = COUP[f], t = f === 18 ? '−' + v : f === 19 ? '÷2' : null; return { bg: K.a, on: K.on, t: t || <Glyph d={K.s} s={16} /> }; }
+  return { bg: f === STOP ? '#ff4b3a' : f === THREE ? '#ffb300' : f === LIFE ? '#00b58a' : '#15120e', on: f === FUSE || f === 6 ? '#ffe45c' : '#15120e', t: <Glyph d={signe(f)} s={16} /> };
+}
+export const Petite = ({ f, v, k = '' }: { f: number; v: number; k?: string }) => { const o = look(f, v); return <i className={'pt ' + k + (o.s ? ' pw' : '') + (typeof o.t === 'string' && o.t.length > 2 ? ' lg' : '')} style={{ background: o.bg, color: o.on }}>{o.t}{o.s && <Glyph d={o.s} s={9} />}</i>; };
+const fv = (c: Card): [number, number] => [fam(c), val(c)];
+/** toutes les cartes de quelqu'un, numéros d'abord ; une place vide par numéro qui manque */
+export function Ligne({ r, need = 0, out }: { r: Card[]; need?: number; out?: boolean }) {
+  const n = r.filter(c => isBase(c) ? isN(fam(c)) : fam(c) < NF), x = r.filter(c => !n.includes(c)), last = n.length - 1, L = isBase(r[0] ?? 999) ? n : [...n].sort((a, b) => fam(a) - fam(b)), vide = Math.max(0, need - n.length);
+  return <i className={'ligne' + (out ? ' ko' : '')} aria-hidden="true" style={{ '--n': Math.max(need, n.length) + x.length } as React.CSSProperties}>{L.map((c, i) => { const [f, v] = fv(c); return <Petite key={c} f={f} v={v} k={out && i === last ? 'hs' : ''} />; })}{!out && Array.from({ length: vide }, (_, i) => <i key={'v' + i} className="pt vd" />)}{x.map(c => { const [f, v] = fv(c); return <Petite key={c} f={f} v={v} k="ex" />; })}</i>;
+}
+/** Vol, Échange, Défausse, Cadeau : on touche les cartes, l'écran dit ce qui va se passer, puis on confirme */
+export function Prise({ t, P, me }: { t: Table; P: Pub; me: number }) {
+  const [a, setA] = useState<Card | null>(null), [b, setB] = useState<Card | null>(null), [q, setQ] = useState(-1), x = P.aim!.c, f = fam(x), gift = f === GIFT, who = (c: Card | null) => c === null ? -1 : P.racks.findIndex(r => r.includes(c)), nm = (p: number) => p === me ? 'toi' : P.ps[p].name, pa = who(a), pb = who(b), ok = a !== null && cardOk(P, me, f, a, b ?? undefined, q < 0 ? undefined : q);
+  const vivant = (p: number) => P.st[p] === 'in' || P.st[p] === 'safe', rows = P.ps.map((_, p) => p).filter(p => vivant(p) && P.racks[p].length && (f === STEAL ? p !== me : gift ? p === me : true)).sort((m, n) => +(n === me) - +(m === me));
+  const touch = (c: Card) => { if (f !== SWAP) { setA(a === c ? null : c); return; } if (a === c) { setA(b); setB(null); } else if (b === c) setB(null); else if (a === null) setA(c); else if (who(c) === pa) setA(c); else setB(c); };
+  /* ce que le coup va provoquer */ const fate = (p: number, c: Card, sans: Card | null) => { const r = P.racks[p].filter(z => z !== sans); return clashes(r, c) ? tally(r, P.cfg).fuse ? `${p === me ? 'Ta' : 'Sa'} Seconde chance y passera` : p === me ? `Attention, tu as déjà un ${val(c)} : tu sautes` : `${nm(p)} a déjà un ${val(c)} et saute` : ''; }, shield = (p: number) => p >= 0 && p !== me && P.racks[p].some(c => fam(c) === SHIELD) ? `Le Blindage de ${nm(p)} va bloquer le coup` : '';
+  const say = !ok ? '' : (gift ? shield(q) : shield(pa) || shield(pb)) || (f === STEAL ? fate(me, a!, null) : gift ? fate(q, a!, null) : f === SWAP ? [fate(pb, a!, b), fate(pa, b!, a)].filter(Boolean).join('. ') : ''), de = (c: Card, p: number) => `${isN(fam(c)) ? 'le ' + val(c) : BNAME(c)} ${p === me ? 'à toi' : 'de ' + nm(p)}`;
+  const label = !ok ? f === SWAP ? a === null ? 'Touche une première carte' : 'Et une carte d’une autre personne' : gift ? a === null ? 'Touche une de tes cartes' : 'À qui la donner ?' : 'Touche une carte' : f === STEAL ? `Voler ${de(a!, pa)}` : f === DROP ? `Retirer ${de(a!, pa)}` : gift ? `Donner ${isN(fam(a!)) ? 'le ' + val(a!) : BNAME(a!)} à ${nm(q)}` : 'Échanger ces deux cartes';
+  return <section className="prise" aria-label={BNAME(x)}><header><i style={{ background: COUP[f].a, color: COUP[f].on }}><Glyph d={COUP[f].s} s={26} /></i><span><b>{BNAME(x)}</b><small>{DIT[f]}</small></span></header>
+    <ul>{rows.map(p => <li key={p} className={P.st[p] === 'safe' ? 'abri' : ''}><span><Ava id={P.ps[p].av} s={30} /><b>{p === me ? 'Toi' : P.ps[p].name}</b><small>{tally(P.racks[p], P.cfg).pts} pts{P.st[p] === 'safe' ? ', à l’abri' : ''}</small></span><div>{P.racks[p].map(c => { const [g, v] = fv(c); return <button key={c} aria-label={`${BNAME(c)}, ${nm(p)}`} aria-pressed={c === a || c === b} onClick={tap(() => touch(c))}><Petite f={g} v={v} /></button>; })}</div></li>)}</ul>
+    {gift && <div className="aqui">{P.ps.map((_, p) => p).filter(p => p !== me && vivant(p)).map(p => <button key={p} aria-pressed={q === p} onClick={tap(() => setQ(p))}><Ava id={P.ps[p].av} s={38} /><b>{P.ps[p].name}</b></button>)}</div>}
+    <footer>{say && <p className={/tu sautes/.test(say) ? 'gare' : ''}>{say}.</p>}<Btn k="p big" off={!ok} on={() => t.card(a!, b ?? undefined, q < 0 ? undefined : q)}>{label}</Btn></footer></section>;
+}
+export const parCarte = (P: Pub) => !!P.aim && P.cfg.base && byCard(fam(P.aim.c));
+/** le jeu de base et les coups bas : ce qui reste dans la pioche. La hauteur des barres montre que les gros numéros reviennent plus souvent */
+export function ReleveBase({ P, v }: { P: Pub; v: number }) {
+  if (P.cfg.nomem) return <p>Il reste {P.dk} cartes dans la pioche. Le relevé est coupé pour cette partie : à chacun de compter.</p>; const C = bcounts(left(P)), jeu = P.ph === 'jeu' && P.st[v] === 'in', mine = tally(P.racks[v] || [], P.cfg).nums, d = danger(P, v, false), N = Array.from({ length: P.cfg.top + 1 }, (_, i) => C.reduce((a, k) => a + (isN(k.f) && k.v === i ? k.n : 0), 0)), T = C.filter((k, i) => !(isN(k.f) && k.f < ZERO) && (k.n > 0 || total(P, i)));
+  return <div className="rbase"><p>{P.dk} cartes dans la pioche.{jeu && !P.cfg.blind ? ` ${pc(d)} d’entre elles font sauter ${v === P.turn ? 'ce jeu' : P.ps[v].name}.` : ''}</p><Barres n={N} max={Math.max(13, ...N)} hot={jeu ? mine : []} /><ul className="autres">{T.map((k, i) => <li key={i} className={k.n ? '' : 'nul'}><Petite f={k.f} v={k.v} /><span>{isN(k.f) || (k.f >= STOP && k.f !== 18 && k.f !== 19) ? BNAME(200 + BKIND.findIndex(z => z.f === k.f && z.v === k.v) * 24) : k.f === DBL ? 'Double' : k.f === PLUS ? 'Bonus' : 'À donner'}</span><small>×{k.n}</small></li>)}</ul></div>;
+}
+const total = (P: Pub, i: number) => P.ds[i] > 0 || P.racks.some(r => r.some(c => bkind(c) === i));
+/** un numéro, une barre : autant de cartes que sa valeur */
+export const Barres = ({ n, max, hot = [] }: { n: number[]; max: number; hot?: number[] }) => <ul className="barres">{n.map((x, v) => <li key={v} className={(x ? '' : 'nul ') + (hot.includes(v) ? 'hot' : '')}><small>{x}</small><i style={{ height: 4 + x / max * 76, background: FAMS[v % 5].a }} /><b>{v}</b></li>)}</ul>;

@@ -27,9 +27,9 @@ export class Table {
   get me() { return this.mode === 'passe' ? this.P.turn : this.P.ps.findIndex(p => p.id === this.meId); }
   isAuto(p: number) { const q = this.P.ps[p]; return !!q && (!!q.bot || this.auto.has(q.id)); }
   here(p: number) { return !this.far || this.P.ps[p]?.id === this.meId || this.isAuto(p) || this.on.includes(this.P.ps[p]?.id); }
-  /** suit-on le jeu de celui qui joue ? sur un seul téléphone toujours, sinon dès qu'on ne joue plus soi-même */
-  private follows = () => this.eye < 0 && (this.mode === 'passe' || (!this.P.cfg.sync && this.me >= 0 && (this.stg.st[this.me] || this.P.st[this.me]) !== 'in'));
-  get view() { if (this.eye >= 0) return this.eye; const P = this.P, m = this.me; return P.ph === 'jeu' && P.st[P.turn] === 'in' && (this.mode === 'passe' || (!P.cfg.sync && P.st[m] !== 'in')) ? P.turn : Math.max(0, m); }
+  /** sur un seul téléphone, le mur suit la personne qui joue ; sinon il garde mon jeu, les cartes des autres sont toujours visibles au-dessus */
+  private follows = () => this.eye < 0 && this.mode === 'passe';
+  get view() { if (this.eye >= 0) return this.eye; const P = this.P; return P.ph === 'jeu' && this.mode === 'passe' && P.st[P.turn] === 'in' ? P.turn : Math.max(0, this.me); }
   /** celui qu'on attend alors qu'il n'est plus relié ; -1 sinon */
   get lost() { const P = this.P; if (!this.far || P.ph !== 'jeu') return -1; if (P.cfg.sync) return P.ps.findIndex((_, p) => P.st[p] === 'in' && !P.ch[p] && !this.here(p)); return this.here(P.turn) ? -1 : P.turn; }
   /** faux quand la liaison est coupée ou en train de revenir : ce que montre l'écran est peut-être dépassé */
@@ -50,6 +50,7 @@ export class Table {
   tool(k: 'peek' | 'purge' | 'larsen') { if (!this.myTurn) return; if (k === 'peek') { this.do('peek'); return; } this.eye = -1; this.ask = this.ask === k ? null : k; sound.brush(); this.emit(); }
   /** termine un atout : carte à jeter, ou personne visée */
   pick(x: number) { const p = this.me, a: Act = this.ask === 'purge' ? { k: 'purge', p, c: x } : { k: this.ask === 'aim' ? 'aim' : 'larsen', p, q: x }; if (!this.ask || !this.myTurn || !can(this.P, a)) return; this.ask = null; this.go(a); }
+  /** joue un Échange, un Vol, une Défausse ou un Cadeau */ card(c: Card, d?: Card, q?: number) { const a: Act = { k: 'card', p: this.me, c, ...(d === undefined ? {} : { d }), ...(q === undefined ? {} : { q }) }; if (this.ask !== 'aim' || !this.myTurn || !can(this.P, a)) return; this.ask = null; haptic.tap([14, 30, 14]); this.go(a); }
   private go(a: Act) { if (this.S) { if (!act(this.S, a)) return; this.commit(); } else { this.pend = { n: this.P.n, t: now() }; this.hub?.act({ ...a, n: this.P.n, l: this.P.racks[a.p]?.length }); this.emit(); } }
   look(p: number) { if (this.running || this.P.ph !== 'jeu') return; this.eye = p === this.view || p === (this.mode === 'passe' ? this.P.turn : this.me) ? -1 : p; sound.slide(); this.stg.sync(this.P, this.view); music.play(true); this.stg.sync(this.P, this.view); this.emit(); }
   /* ——— recevoir et raconter ——— */
@@ -94,7 +95,7 @@ export class Table {
   private keep() { if (!this.S) return; if (!this.far) store.up({ resume: this.S.ph === 'fin' ? null : { S: structuredClone(this.S), passe: this.mode === 'passe', me: this.meId } }); this.onKeep?.(); }
   /** ordre reçu d'un invité : tout est relu ici, jamais cru sur parole */
   guestAct(id: string, a: any) {
-    if (!this.S || !a || typeof a.k !== 'string') return; if (['p', 'h', 'r'].includes(a.k)) { this.order(id, a.k); return; } const p = this.P.ps.findIndex(x => x.id === id); if (p < 0) return; const o: Act | null = ['go', 'safe', 'peek'].includes(a.k) ? { k: a.k, p } : a.k === 'purge' && Number.isInteger(a.c) ? { k: 'purge', p, c: a.c } : (a.k === 'larsen' || a.k === 'aim') && Number.isInteger(a.q) ? { k: a.k, p, q: a.q } : null;
+    if (!this.S || !a || typeof a.k !== 'string') return; if (['p', 'h', 'r'].includes(a.k)) { this.order(id, a.k); return; } const p = this.P.ps.findIndex(x => x.id === id); if (p < 0) return; const o: Act | null = ['go', 'safe', 'peek'].includes(a.k) ? { k: a.k, p } : a.k === 'purge' && Number.isInteger(a.c) ? { k: 'purge', p, c: a.c } : (a.k === 'larsen' || a.k === 'aim') && Number.isInteger(a.q) ? { k: a.k, p, q: a.q } : a.k === 'card' && Number.isInteger(a.c) ? { k: 'card', p, c: a.c, ...(Number.isInteger(a.d) ? { d: a.d } : {}), ...(Number.isInteger(a.q) ? { q: a.q } : {}) } : null;
     /* un geste décidé sur un état dépassé ne compte pas : personne ne retourne une carte sans l'avoir voulu */ const late = (Number.isInteger(a.l) && a.l !== this.S.racks[p].length) || (!this.S.cfg.sync && Number.isInteger(a.n) && a.n !== this.S.n);
     if (o && !late && act(this.S, o)) this.commit(); else this.sync();
   }

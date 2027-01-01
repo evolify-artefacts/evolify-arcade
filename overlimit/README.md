@@ -18,6 +18,15 @@ Sources : livret de l'éditeur et sa foire aux questions (theop.games). La boît
 
 Tout se règle dans « Personnaliser le jeu de base » : fin aux points, aux manches ou en tournoi, objectif, numéros à réunir (5 à 8), prime, plus grand numéro, nombre de chaque carte à effet, cartes bonus, un ou deux paquets, remélange à chaque manche, temps pour choisir, indicateur de danger, relevé des cartes, cagnotte. On peut garder ses règles sous un nom et revenir à celles d'origine. Le code est dans `src/engine/base.ts`, les valeurs d'origine dans `ORIGINE` (`src/engine/rules.ts`).
 
+## Les Coups bas
+Le même jeu, avec des cartes à jouer contre les autres. Trois réglages prêts (`COUPS` dans `src/store.ts`), et chaque carte s'ajoute aussi au jeu de base, une par une.
+
+- **Coups bas** : 108 cartes, treize 13, douze 12… un 1, un 0. Zéro maudit, 7 malchance, 13 porte-chance, Vol, Échange, Défausse, Encore une, Quatre cartes (deux de chaque), −2 à −10 et ÷2. Règles tirées du livret de « Flip 7: With a Vengeance » ; noms, textes et dessins sont les nôtres. Le livret ne donne que le total de dix cartes action, d'autres sources disent deux de chaque.
+- **Grand bazar** : en plus, nos cartes. 1 en or (vaut 20), 5 double (compte pour deux numéros), Cadeau piégé, Manège, Duo, Blindage.
+- **Sans pitié** : les scores passent sous zéro et un moins se donne aussi à quelqu'un qui a sauté.
+
+Dans le code : `Cfg.x` est une suite de chiffres, un par sorte de carte à partir de `X0` (`src/engine/base.ts`). Vide, le jeu de base est exactement celui d'origine. Une carte reçue (volée, échangée, offerte) passe par `take` : elle peut faire sauter, même quelqu'un à l'abri.
+
 ## Nos modes
 
 Un autre jeu, inventé pour Overlimit. Un mur de cinq enceintes, cinq voies : Basse, Batterie, Clavier, Guitare, Voix. À son tour, on **continue** (une carte de plus) ou on **sécurise** ses points.
